@@ -229,7 +229,10 @@ function main() {
 
   let loadErrors = [];
   for (const rel of ORDER) {
-    const file = path.join(GAME, rel);
+    // Strip any ?v= cache-buster (index.html versions local scripts on
+    // every deploy so browsers/CDN fetch fresh JS); the file on disk
+    // has no query string.
+    const file = path.join(GAME, rel.split('?')[0].split('#')[0]);
     if (!fs.existsSync(file)) { loadErrors.push(rel + ' MISSING'); continue; }
     try {
       vm.runInContext(fs.readFileSync(file, 'utf8'), sandbox, { filename: rel });
