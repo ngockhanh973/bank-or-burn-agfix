@@ -37,7 +37,10 @@
           ctx.beginPath(); ctx.ellipse(0, 0, w.r * 1.8, w.r * 0.45, 0, Math.PI, Math.PI * 2); ctx.stroke();
         }
         // Name label under small worlds.
-        if (w.name && w.r < 70) {
+        // Title mode (fix 05/12): the title screen reuses this module
+        // for the world art only — world names would clutter the title
+        // frame, so they are skipped in title mode.
+        if (w.name && w.r < 70 && (!state || state.mode !== 'title')) {
           ctx.rotate(0);
           ctx.font = 'bold 11px Georgia, serif';
           ctx.textAlign = 'center';

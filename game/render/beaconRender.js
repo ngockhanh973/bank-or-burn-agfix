@@ -41,6 +41,15 @@
       }
       var showName = sy >= 272 && sy <= 672 && sx >= 90 && sx <= 1190;
       var showDock = sy >= 89 && sy <= 502 && sx >= 120 && sx <= 1160;
+      // Title mode (fix 05/12): the title screen reuses this module
+      // for its backdrop art — tower + lamp only. The name plate and
+      // DOCK line would collide with the title's mechanic line and
+      // goal text, so both are suppressed in title mode. Play, thesis,
+      // stranded and debrief are unaffected (mode !== 'title').
+      if (state && state.mode === 'title') {
+        showName = false;
+        showDock = false;
+      }
 
       ctx.save();
       // Ground glow pool under the tower.
