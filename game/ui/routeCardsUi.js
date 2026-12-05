@@ -8,15 +8,15 @@
 //   right-aligned 11px "RISK · ◆ BEACON".
 //   Target 15px bold cream: "-> Driftspire (4 sites)".
 //   Costs 14px: "Burn 1 chart · 9 oil · 0.3 sol".
-//   Fog/next 14px gold: "Fog T5 (x2.00) · Next find ~+231".
+//   Fog/next 14px gold: "Fog T5 (x2.00) · Next find ~+216 (Cache)".
 //   Note 11px muted italic: "Spends 1 lowest chart(s) from hold to warp."
 //   Button 36px tall: "BURN 1 & JUMP TO DRIFTSPIRE" 14px bold.
 // Route data comes from state.routes (array of 3: {key, name, target,
-// sites, burn, oil, sols, fogTier, fogMult, nextFind}). Defaults are
-// the exact shot-2 routes. NOTE: the brief §5j listed different route
-// numbers (12 oil / T2 / +90); the fix-shot image shows 9 oil / T5 /
-// +231, and the task orders the HUD to match the shots, so the image
-// numbers are the defaults — live state always wins over defaults.
+// sites, burn, oil, sols, fogTier, fogMult, nextFind, kind}). Defaults are
+// the exact shot-2 routes. nextFind is computed from kind x chain x fog
+// (Cache 18 / Relic 32 / Wonder 52, chain 6, fog T5 x2.00): 216 / 384 /
+// 624. The old frozen 231/300/360 did not match the formula, so the
+// defaults now carry the kind and the formula value.
 (function () {
   'use strict';
   var root = (typeof window !== 'undefined') ? window : globalThis;
@@ -25,9 +25,9 @@
 
   var X = 575, Y = 65, W = 315, H = 590;
   var DEFAULT_ROUTES = [
-    { key: 'A', name: 'NEAR LANE', target: 'Driftspire', sites: 4, burn: 1, oil: 9, sols: 0.3, fogTier: 5, fogMult: 2.00, nextFind: 231 },
-    { key: 'B', name: 'MID DRIFT', target: 'Tidedeep', sites: 4, burn: 2, oil: 6, sols: 0.4, fogTier: 5, fogMult: 2.00, nextFind: 300 },
-    { key: 'C', name: 'FAR BURN', target: 'Sablelight Verge', sites: 4, burn: 3, oil: 4, sols: 0.2, fogTier: 5, fogMult: 2.00, nextFind: 360 }
+    { key: 'A', name: 'NEAR LANE', target: 'Driftspire', sites: 4, burn: 1, oil: 9, sols: 0.3, fogTier: 5, fogMult: 2.00, nextFind: 216, kind: 'Cache' },
+    { key: 'B', name: 'MID DRIFT', target: 'Tidedeep', sites: 4, burn: 2, oil: 6, sols: 0.4, fogTier: 5, fogMult: 2.00, nextFind: 384, kind: 'Relic' },
+    { key: 'C', name: 'FAR BURN', target: 'Sablelight Verge', sites: 4, burn: 3, oil: 4, sols: 0.2, fogTier: 5, fogMult: 2.00, nextFind: 624, kind: 'Wonder' }
   ];
   var TITLE_COLORS = ['#7FD4C1', '#F5B942', '#E4572E'];
   var BTN = [
@@ -58,7 +58,7 @@
       th.font(15, 800), th.C.cream, 'left', 'alphabetic');
     th.text(ctx, 'Burn ' + r.burn + ' chart' + (r.burn === 1 ? '' : 's') + ' · ' + r.oil + ' oil · ' + r.sols + ' sol',
       x + 14, y + 84, th.font(14, 600), th.C.cream, 'left', 'alphabetic');
-    th.text(ctx, 'Fog T' + r.fogTier + ' (x' + Number(fogMult).toFixed(2) + ') · Next find ~+' + th.fmt(r.nextFind),
+    th.text(ctx, 'Fog T' + r.fogTier + ' (x' + Number(fogMult).toFixed(2) + ') · Next find ~+' + th.fmt(r.nextFind) + (r.kind ? ' (' + r.kind + ')' : ''),
       x + 14, y + 106, th.font(13, 700), th.C.gold, 'left', 'alphabetic');
     th.text(ctx, 'Spends ' + r.burn + ' lowest chart(s) from hold to warp.',
       x + 14, y + 124, 'italic 10px "Trebuchet MS", Verdana, sans-serif', th.C.muted, 'left', 'alphabetic');

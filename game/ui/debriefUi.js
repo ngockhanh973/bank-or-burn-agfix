@@ -175,6 +175,28 @@
     }
     th.button(ctx, 900, 550, 310, 115, 'NEW VOYAGE [R]', 'PLAY AGAIN · BEAT ' + th.fmt(banked) + ' CHARTS',
       { fill: th.C.gold, stroke: th.C.gold, labelSize: 24, labelColor: th.C.ink, subSize: 12, subColor: th.C.inkSoft, radius: 12 });
+
+    // Rival standings strip (fix 5): the rival sim's final standings +
+    // last-sol status, in the free strip under the bottom row (y 672-712).
+    // Reads rivalState.standings (sim-driven, leader-first); draws nothing
+    // when the rival module is absent, so the debrief never breaks.
+    (function drawRivalStrip() {
+      var RS = root.BOB && root.BOB.rivalState;
+      if (!RS || typeof RS.standings !== 'function') return;
+      var rows = null;
+      try { rows = RS.standings(state); } catch (e) { rows = null; }
+      if (!rows || !rows.length) return;
+      var parts = [];
+      for (var k = 0; k < rows.length; k++) {
+        var row = rows[k];
+        var nm = row.isPlayer ? 'YOU' : String(row.name || '').toUpperCase();
+        var s = '#' + row.rank + ' ' + nm + ' ' + th.fmt(row.banked);
+        if (row.status && !row.isPlayer) s += ' (' + row.status + ')';
+        parts.push(s);
+      }
+      th.text(ctx, 'RIVAL STANDINGS — FINAL', 70, 688, th.font(13, 800), th.C.gold, 'left', 'alphabetic');
+      th.text(ctx, parts.join('  ·  '), 70, 708, th.font(12, 700), th.C.cream, 'left', 'alphabetic');
+    })();
   }
 
   root.BOB.ui.debriefUi = { draw: draw };
