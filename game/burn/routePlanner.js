@@ -6,7 +6,11 @@
 // Calibration (thrust ~60 px/s, 1 oil/s): a 700 px leg costs ~12 oil and
 // ~0.3 sol on the near lane, matching the reference route card.
 // Find bases are the AUDITED ones (Glint 9 / Cache 18 / Relic 32 /
-// Wonder 52); next-find here uses Cache 18.
+// Wonder 52); each route hunts a DIFFERENT kind, so its next find is
+// base(kind) x chain x fog — never one shared Cache base:
+//   A Driftspire Cache 18, B Tidedeep Relic 32, C Sablelight Wonder 52.
+// At the decision shot (chain x6, fog T5 x2.00) that gives exactly
+// 216 / 384 / 624, the numbers the route cards show.
 // State read: state.ship, state.chain, state.fogTier, state.graph,
 // state.routeTarget. State written: state.routes [A, B, C], state.route.
 // Never rebuilds in shot modes: the decision shot uses the frozen
@@ -19,7 +23,8 @@
   var PX_PER_OIL = 60;    // thrust speed px/s at 1 oil/s
   var PX_PER_SOL = 2400;  // px covered per sol at cruise
   var FOG_MULTIPLIERS = [1.0, 1.25, 1.5, 1.75, 2.0];
-  var NEXT_FIND_BASE = 18; // Cache, audited base
+  var KIND_BASES = { Cache: 18, Relic: 32, Wonder: 52 }; // audited bases
+  var ROUTE_KINDS = { A: 'Cache', B: 'Relic', C: 'Wonder' };
 
   function fogMult(tier) {
     tier = Math.round(Number(tier) || 1);
@@ -71,11 +76,12 @@
       chain = chain < 1 ? 1 : (chain > 8 ? 8 : chain);
       var baseTier = Math.round(target.fogTier || state.fogTier || 1);
 
-      function nextFindAt(tier) {
-        return Math.round(NEXT_FIND_BASE * chain * fogMult(tier));
+      function nextFindAt(kind, tier) {
+        return Math.round((KIND_BASES[kind] || 18) * chain * fogMult(tier));
       }
       function route(id, label, burn, oilMul, solMul, fogTier) {
         var tier = fogTier < 1 ? 1 : (fogTier > 5 ? 5 : fogTier);
+        var kind = ROUTE_KINDS[id] || 'Cache';
         return {
           id: id,
           label: label,
@@ -84,7 +90,8 @@
           oil: Math.max(1, Math.ceil((dist / PX_PER_OIL) * oilMul)),
           sols: round1((dist / PX_PER_SOL) * solMul),
           fogTier: tier,
-          nextFind: nextFindAt(tier),
+          kind: kind,
+          nextFind: nextFindAt(kind, tier),
           distancePx: Math.round(dist)
         };
       }

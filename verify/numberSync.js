@@ -100,14 +100,14 @@ function debriefHas(snippet, label) {
 debriefHas('delta: 225, lost: 0, total: 225', 'debrief sol 1 +225 / 225');
 debriefHas('delta: 237, lost: 0, total: 462', 'debrief sol 2 +237 / 462');
 debriefHas('delta: 284, lost: 0, total: 746', 'debrief sol 3 +284 / 746');
-// Sol 4: strand loses 369 UNBANKED charts — banked delta is 0, total stays 746.
-debriefHas('delta: 0, lost: 369, total: 746', 'debrief sol 4 stranded, lost 369 unbanked / total 746');
+// Sol 4: strand loses 387 UNBANKED charts — banked delta is 0, total stays 746.
+debriefHas('delta: 0, lost: 387, total: 746', 'debrief sol 4 stranded, lost 387 unbanked / total 746');
 debriefHas('delta: 216, lost: 0, total: 962', 'debrief sol 5 +216 / 962');
 debriefHas('delta: 272, lost: 0, total: 1234', 'debrief sol 6 +272 / 1,234');
 debriefHas('bestChain: 7', 'debrief best chain x7');
 debriefHas('oilBought: 118', 'debrief oil bought 118');
 debriefHas('burned: 15', 'debrief charts burned 15');
-debriefHas('lost: 369', 'debrief lost 369');
+debriefHas('lost: 387', 'debrief lost 387');
 
 // Timeline arithmetic (BANKED deltas only; the sol-4 strand loss is unbanked
 // and does not subtract from the banked total):
@@ -139,7 +139,10 @@ function strHas(snippet, label) {
 strHas('state.chain = 7', 'stranded chain x7');
 strHas('state.oil = 0', 'stranded oil 0');
 strHas('state.banked = 746', 'stranded banked 746');
-strHas('state.strandLoss = 369', 'stranded loss 369');
+strHas('state.strandLoss = 387', 'stranded loss 387');
+strHas('state.fogTier = 4', 'stranded fog tier 4 (tier 5 arrives sol 5)');
+strHas('state.fogFrontAU = 1.7', 'stranded fog front 1.7 AU (thesis 2.1 minus 48s closing)');
+strHas('state.totals.lost = 387', 'stranded totals.lost 387');
 strHas('longDarkSeconds = 246', 'stranded Long Dark 04:06 (246s)');
 
 // ---- 7. Decision routes (gameState.js makeRoutes) ----
@@ -152,13 +155,28 @@ function routeHas(snippet, label) {
 }
 routeHas("target: 'Driftspire'", 'route A target Driftspire');
 routeHas('burn: 1, oil: 9, sols: 0.3', 'route A burn 1 / oil 9 / 0.3 sol');
-routeHas('nextFind: 231', 'route A next find +231');
+routeHas("kind: 'Cache'", 'route A kind Cache');
+routeHas("nextFind: routeFind('Cache', 6, 5)", 'route A next find computed: routeFind(Cache, 6, T5)');
+check('route A formula: Cache 18 x 6 x 2.00', 18 * 6 * 2.0, 216);
 routeHas("target: 'Tidedeep'", 'route B target Tidedeep');
 routeHas('burn: 2, oil: 6, sols: 0.4', 'route B burn 2 / oil 6 / 0.4 sol');
-routeHas('nextFind: 300', 'route B next find +300');
+routeHas("kind: 'Relic'", 'route B kind Relic');
+routeHas("nextFind: routeFind('Relic', 6, 5)", 'route B next find computed: routeFind(Relic, 6, T5)');
+check('route B formula: Relic 32 x 6 x 2.00', 32 * 6 * 2.0, 384);
 routeHas("target: 'Sablelight Verge'", 'route C target Sablelight Verge');
 routeHas('burn: 3, oil: 4, sols: 0.2', 'route C burn 3 / oil 4 / 0.2 sol');
-routeHas('nextFind: 360', 'route C next find +360');
+routeHas("kind: 'Wonder'", 'route C kind Wonder');
+routeHas("nextFind: routeFind('Wonder', 6, 5)", 'route C next find computed: routeFind(Wonder, 6, T5)');
+check('route C formula: Wonder 52 x 6 x 2.00', 52 * 6 * 2.0, 624);
+
+// ---- 8. Diagnostic fix advice is x6, never x5 (whyStranded / postmortem) ----
+const WS = read('game/diagnostic/whyStranded.js');
+const PM = read('game/diagnostic/postmortem.js');
+mustContain('game/diagnostic/whyStranded.js', "'FIX: BANK AT CHAIN x' + d.fixChain + ' WHEN OIL < ' + d.fixOil", 'whyStranded fix line reads fixChain from state');
+mustContain('game/diagnostic/whyStranded.js', 'fixChain: 6, fixOil: 20', 'whyStranded canonical fix x6 / oil 20');
+mustContain('game/diagnostic/postmortem.js', 'NEXT RUN: BANK AT CHAIN x6 WHEN OIL <20 (BUY 40 OIL FOR 25 CREDITS)', 'postmortem next run fix x6');
+check('no x5 fix advice in whyStranded.js', WS.includes('CHAIN x5'), false);
+check('no x5 fix advice in postmortem.js', PM.includes('CHAIN x5') || PM.includes('BANK AT x5'), false);
 
 // ---- summary ----
 const failed = results.filter((r) => !r.ok);

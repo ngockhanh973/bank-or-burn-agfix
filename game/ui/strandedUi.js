@@ -6,15 +6,15 @@
 //     "OIL 0/100 · HOLD 0/10 · BANKED 746/1,000 · SOL 4/6 · LONG DARK IN 04:06"
 //   Headline banner x 140-1140 (1000 wide), y 70-140 (70 tall), coral
 //   fill, cream border, white 34px bold centred:
-//     "STRANDED AT CHAIN x7 — 369 CHARTS LOST"
+//     "STRANDED AT CHAIN x7 — 387 CHARTS LOST"
 //   "x7 BROKEN" coral 28px bold near the ship (state.ship screen pos,
 //   default x 560 y 210), with three broken gold links drawn under it.
 //   "FOG WALL — ENGULFING" dark pill, coral border, 14px bold, x ~415,
 //   y ~235. (The fog wall itself is render/fog work, not UI.)
 //   WHY panel x 165-1115 (950 wide), y 435-605 (170 tall), cream fill:
 //     header 15px bold coral: "WHY YOU STRANDED — FAILURE DIAGNOSTIC"
-//     headline 21px bold ink: "JUMPED 5 SYSTEMS ON 12 OIL — RAN DRY IN FOG TIER 5"
-//     line 15px ink: "AT LOAD: CHAIN x7 · 369 CHARTS IN HOLD (2/10)"
+//     headline 21px bold ink: "JUMPED 5 SYSTEMS ON 12 OIL — RAN DRY IN FOG TIER 4"
+//     line 15px ink: "AT LOAD: CHAIN x7 · 387 CHARTS IN HOLD (3/10)"
 //     line 15px ink: "FORECAST WARNED 3 SOLS AHEAD · LAST SAFE CHANCE: ..."
 //     fix bar teal y ~545-590: "FIX: BANK AT CHAIN x6 WHEN OIL <20 (...)"
 //     15px bold gold.
@@ -22,7 +22,8 @@
 //   (CONTINUE)" x 290-680, coral "[R] NEW RUN" x 700-990, 17px bold.
 // All numbers come from state.diagnostic / state (oil 0, hold 0 after
 // the strand, banked, sol, Long Dark). Defaults are the exact shot-3
-// numbers: chain x7, 369 lost, fog tier 5, warned 3 sols ahead.
+// numbers: chain x7, 387 lost (the thesis hold), hold 3/10, fog tier 4
+// (tier 5 does not arrive until sol 5), warned 3 sols ahead, fix x6.
 (function () {
   'use strict';
   var root = (typeof window !== 'undefined') ? window : globalThis;
@@ -35,8 +36,8 @@
     var R = th.THESIS_REF;
     var d = th.pick(state, ['diagnostic'], {}) || {};
     var chain = th.num(state, ['diagnostic.chain', 'strandChain', 'chain'], 7);
-    var lost = th.num(state, ['diagnostic.lost', 'strandLost', 'holdLost'], 369);
-    var holdCount = th.num(state, ['diagnostic.holdCount'], 2);
+    var lost = th.num(state, ['diagnostic.lost', 'strandLost', 'holdLost'], 387);
+    var holdCount = th.num(state, ['diagnostic.holdCount'], 3);
     var holdMax = th.num(state, ['hold.max', 'holdMax'], R.holdMax);
     var oil = th.num(state, ['oil'], 0);
     var oilMax = th.num(state, ['oilMax'], R.oilMax);
@@ -47,7 +48,7 @@
     var darkSec = th.num(state, ['longDarkSec', 'longDarkSeconds'], 246);
     var jumps = th.num(state, ['diagnostic.jumps'], 5);
     var oilAtJump = th.num(state, ['diagnostic.oilAtJump'], 12);
-    var fogTier = th.num(state, ['diagnostic.fogTier', 'fogTier'], 5);
+    var fogTier = th.num(state, ['diagnostic.fogTier', 'fogTier'], 4);
     var warned = th.num(state, ['diagnostic.warnedSols'], 3);
     var lastSafe = th.str(state, ['diagnostic.lastSafe'], 'BANK AT BRINEGATE BEFORE TIER 5');
     var fixChain = th.num(state, ['diagnostic.fixChain'], 6);

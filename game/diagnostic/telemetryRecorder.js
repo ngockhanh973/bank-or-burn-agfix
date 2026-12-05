@@ -25,9 +25,16 @@
     record: record, ofType: ofType, lastStrand: lastStrand, ensure: ensure,
     init: function (state) {
       ensure(state);
-      if (BOB.events && BOB.events.on) {
+      // NOTE: the bus is BOB.core.events (events.js) — BOB.events was
+      // never defined, so the old init registered listeners on nothing
+      // and state.telemetry stayed empty forever. Use bus() like the
+      // other modules. (Live strands ALSO record directly from
+      // loop.doStrand / chainBreak.apply, so telemetry is real even
+      // when init was never called for this state object.)
+      var b = bus();
+      if (b && b.on) {
         ['find', 'bank', 'strand', 'jump', 'dock', 'refit', 'feat', 'sol', 'longdark', 'gameover', 'scan', 'rival', 'crew', 'skip'].forEach(function (ev) {
-          BOB.events.on(ev, function (p) { record(state, ev, p || {}); });
+          b.on(ev, function (p) { record(state, ev, p || {}); });
         });
       }
       return state;

@@ -64,7 +64,7 @@
       { sol: 1, label: 'first bank', delta: 225, total: 225 },
       { sol: 2, label: 'banked', delta: 237, total: 462 },
       { sol: 3, label: 'banked', delta: 284, total: 746 },
-      { sol: 4, label: 'stranded', delta: -369, total: 746 },
+      { sol: 4, label: 'stranded', delta: -387, total: 746 },
       { sol: 5, label: 'banked', delta: 216, total: 962 },
       { sol: 6, label: 'banked', delta: 272, total: 1234, win: true }
     ]

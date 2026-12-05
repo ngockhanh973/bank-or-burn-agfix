@@ -185,8 +185,36 @@
   }
 
   function doStrand(state, reason) {
-    var lost = state.hold.charts;
-    var chainAtStrand = state.chain;
+    // Capture the pre-loss snapshot FIRST: once the hold is zeroed and
+    // the chain resets, the numbers the diagnostic needs are gone.
+    // The snapshot feeds state.diagnostic / state.whyStranded (what the
+    // stranded UI reads) and the strand telemetry entry (what the
+    // debrief postmortem rebuilds from) — so a strand at any chain/sol
+    // shows ITS numbers, never the reference-run defaults.
+    var snap = {
+      chain: Math.round(state.chain || 1),
+      lost: state.hold.charts,
+      holdCount: state.hold.count,
+      sol: state.sol,
+      oil: state.oil,
+      fogTier: state.fogTier,
+      reason: reason || 'drift'
+    };
+    if (BOB.whyStranded && BOB.whyStranded.build) {
+      BOB.whyStranded.build(state, snap);
+    }
+    // Record the strand in telemetry directly: the recorder's event
+    // listeners are only live when something called its init() for this
+    // state object, so the emit below alone would not guarantee an
+    // entry. Direct record + emit keeps both paths true.
+    if (BOB.telemetryRecorder && BOB.telemetryRecorder.record) {
+      BOB.telemetryRecorder.record(state, 'strand', {
+        chain: snap.chain, holdLost: snap.lost, holdCount: snap.holdCount,
+        sol: snap.sol, oil: snap.oil, fogTier: snap.fogTier, reason: snap.reason
+      });
+    }
+    var lost = snap.lost;
+    var chainAtStrand = snap.chain;
     state.totals.lost += lost;
     BOB.core.saveRun.recordSol(state, state.sol, 'stranded', 0, lost);
     state.hold.charts = 0;
@@ -194,13 +222,24 @@
     state.chain = 1;
     state.strandLoss = lost;
     state.oil = 0;
-    BOB.core.events.emit('strand', { chain: chainAtStrand, holdLost: lost, reason: reason });
+    BOB.core.events.emit('strand', {
+      chain: chainAtStrand, holdLost: lost, holdCount: snap.holdCount,
+      sol: snap.sol, oil: snap.oil, fogTier: snap.fogTier, reason: reason
+    });
     BOB.audio.strandSting.play();
     state.mode = 'stranded';
   }
 
   function endRun(state, won) {
     state.summary = BOB.core.saveRun.summarize(state);
+    // Postmortem from the real run: worst strand in telemetry (or the
+    // diagnostic the strand populated) — attached to
+    // state.debrief.postmortem, the shape debriefUi reads. The builder
+    // never touches banked / timeline / refits, so it cannot change the
+    // debrief totals; it only adds the diagnostic.
+    if (BOB.postmortem && BOB.postmortem.postmortem) {
+      try { BOB.postmortem.postmortem(state); } catch (e) { /* diagnostic only */ }
+    }
     BOB.core.events.emit('gameover', { banked: state.banked, rank: state.summary.rank, won: won });
     state.mode = 'debrief';
   }
@@ -305,12 +344,26 @@
         state.mode = 'play';
       }
       if (input.wasPressed('T') && state.dockedAt) {
-        // Time-skip to dawn: burns the rest of the sol, advances the fog.
-        var skipCost = Math.min(state.hold.charts, 10);
-        state.hold.charts -= skipCost;
-        BOB.core.solClock.advanceSol(state);
-        BOB.core.events.emit('skip', { solsSkipped: 1, cost: skipCost });
-        state.mode = 'play';
+        // Time-skip to dawn — ONE path only: timeSkip.execute() is the
+        // same function the skip button shows the cost for, so the cost
+        // on the button IS the cost T pays. The button's cost is
+        // FOREGONE finds (~264 charts at 66 s left: the find window
+        // being burned), never a deduction from the hold — the old
+        // inline code deducted min(hold, 10) charts AND advanced the
+        // sol itself, so T and the button disagreed on what a skip
+        // costs. execute() advances the sol, fog +1 tier, resets the
+        // sol clock and emits 'skip' + 'sol'; if it refuses (sol 6),
+        // stay on the decision screen.
+        var skipped = null;
+        if (BOB.timeSkip && BOB.timeSkip.execute) {
+          skipped = BOB.timeSkip.execute(state);
+        }
+        if (skipped) {
+          // Effects only on a real skip (execute() refuses at sol 6).
+          if (BOB.skipEffects && BOB.skipEffects.start) BOB.skipEffects.start(state);
+          state._skipArmed = false;
+          state.mode = 'play';
+        }
       }
       if (input.wasPressed('O')) buyOil(state);
       updateAmbient(dt, state);
@@ -1159,7 +1212,7 @@
       text(ctx, 'Burn ' + rt.burn + ' chart' + (rt.burn > 1 ? 's' : '') + ' · ' + rt.oil +
         ' oil · ' + rt.sols + ' sol', 566, ry + 72, 13, '#F2E8D5', '700');
       text(ctx, 'Fog T' + rt.fogTier + ' (x' + BOB.core.constants.FOG_MULTIPLIERS[rt.fogTier - 1].toFixed(2) +
-        ') · Next find ~+' + rt.nextFind, 566, ry + 96, 13, '#7ED957', '700');
+        ') · Next find ~+' + rt.nextFind + (rt.kind ? ' (' + rt.kind + ')' : ''), 566, ry + 96, 13, '#7ED957', '700');
       panel(ctx, 566, ry + 112, 276, 28, routeColors[r], routeColors[r]);
       text(ctx, 'BURN ' + rt.burn + ' & JUMP TO ' + rt.target.toUpperCase(), 704, ry + 127, 12,
         '#12292E', '900', 'center');
@@ -1271,6 +1324,26 @@
   function drawStrandedScene(ctx, state) {
     var fmt = BOB.core.math2d.formatClock;
     var num = BOB.core.math2d.formatNumber;
+    // Diagnostic numbers — every one from state.diagnostic (populated
+    // by loop.doStrand / chainBreak.apply from the real strand, or by
+    // setupStranded for the shot), never a hard-coded literal.
+    // Canonical defaults when no diagnostic exists: chain x7, 387 lost,
+    // hold 3/10, fog tier 4, warned 3 sols, fix at chain x6.
+    var dg = state.diagnostic || {};
+    var dChain = (typeof dg.chain === 'number') ? dg.chain : state.chain;
+    var dLost = (typeof dg.lost === 'number') ? dg.lost : state.strandLoss;
+    var dHoldCount = (typeof dg.holdCount === 'number') ? dg.holdCount : 3;
+    var dFogTier = (typeof dg.fogTier === 'number') ? dg.fogTier : state.fogTier;
+    var dJumps = (typeof dg.jumps === 'number') ? dg.jumps : 5;
+    var dOilAtJump = (typeof dg.oilAtJump === 'number') ? dg.oilAtJump : 12;
+    var dWarned = (typeof dg.warnedSols === 'number') ? dg.warnedSols : 3;
+    var dLastSafe = dg.lastSafe || 'BANK AT BRINEGATE BEFORE TIER 5';
+    var dFixChain = (typeof dg.fixChain === 'number') ? dg.fixChain : 6;
+    var dFixOil = (typeof dg.fixOil === 'number') ? dg.fixOil : 20;
+    var dFogMult = BOB.core.constants.FOG_MULTIPLIERS[
+      Math.max(1, Math.min(5, dFogTier)) - 1].toFixed(2);
+    var dGlintVal = (state.glints && state.glints[0] && state.glints[0].value) ||
+      state.nextFindValue || 32;
     drawGasGiant(ctx, 1060, 250, 120);
     // Fog wall has swallowed half the frame.
     drawFogWall(ctx, state, 0.15);
@@ -1299,7 +1372,7 @@
       ctx.stroke();
     }
     ctx.restore();
-    text(ctx, 'PYRE CALDERA · FOG T5 (x2.00)', 980, 460, 14, '#F5B942', '800', 'center');
+    text(ctx, 'PYRE CALDERA · FOG T' + dFogTier + ' (x' + dFogMult + ')', 980, 460, 14, '#F5B942', '800', 'center');
     text(ctx, 'Volcanic Magma World', 980, 482, 12, '#F2E8D5', '600', 'center');
 
     // Top strip.
@@ -1309,26 +1382,26 @@
 
     // Huge stranded headline.
     panel(ctx, 140, 76, 1000, 64, '#B03A24', '#F2E8D5');
-    text(ctx, 'STRANDED AT CHAIN x' + state.chain + ' — ' + state.strandLoss + ' CHARTS LOST',
+    text(ctx, 'STRANDED AT CHAIN x' + dChain + ' — ' + dLost + ' CHARTS LOST',
       640, 109, 30, '#FFFFFF', '900', 'center');
 
     // Ship drifting, chain broken.
-    text(ctx, 'x' + state.chain + ' BROKEN', 640, 250, 26, '#E4572E', '900', 'center');
+    text(ctx, 'x' + dChain + ' BROKEN', 640, 250, 26, '#E4572E', '900', 'center');
     panel(ctx, 430, 258, 180, 26, 'rgba(10, 26, 30, 0.9)', '#E4572E');
     text(ctx, 'FOG WALL — ENGULFING', 520, 272, 12, '#F2E8D5', '800', 'center');
     drawShip(ctx, 640, 330, 0.2, 0, false);
-    drawGlint(ctx, 830, 420, 'CACHE +36');
+    drawGlint(ctx, 830, 420, 'CACHE +' + dGlintVal);
 
     // WHY YOU STRANDED diagnostic.
     panel(ctx, 140, 470, 1000, 150, '#F2E8D5', '#E4572E');
     text(ctx, 'WHY YOU STRANDED  —  FAILURE DIAGNOSTIC', 160, 492, 15, '#B03A24', '900');
-    text(ctx, 'JUMPED 5 SYSTEMS ON 12 OIL — RAN DRY IN FOG TIER 5', 160, 524, 18, '#12292E', '900');
-    text(ctx, 'AT LOAD: CHAIN x' + state.chain + ' · ' + state.strandLoss + ' CHARTS IN HOLD (2/10)',
+    text(ctx, 'JUMPED ' + dJumps + ' SYSTEMS ON ' + dOilAtJump + ' OIL — RAN DRY IN FOG TIER ' + dFogTier, 160, 524, 18, '#12292E', '900');
+    text(ctx, 'AT LOAD: CHAIN x' + dChain + ' · ' + dLost + ' CHARTS IN HOLD (' + dHoldCount + '/10)',
       160, 552, 14, '#12292E', '700');
-    text(ctx, 'FORECAST WARNED 3 SOLS AHEAD · LAST SAFE CHANCE: BANK AT BRINEGATE BEFORE TIER 5',
+    text(ctx, 'FORECAST WARNED ' + dWarned + ' SOLS AHEAD · LAST SAFE CHANCE: ' + dLastSafe,
       160, 576, 14, '#12292E', '700');
     panel(ctx, 160, 590, 960, 24, '#0E3A3A', '#0E3A3A');
-    text(ctx, 'FIX: BANK AT CHAIN x6 WHEN OIL <20 (BUY 40 OIL FOR 25 CREDITS)',
+    text(ctx, 'FIX: BANK AT CHAIN x' + dFixChain + ' WHEN OIL <' + dFixOil + ' (BUY 40 OIL FOR 25 CREDITS)',
       640, 603, 13, '#F2E8D5', '800', 'center');
 
     // Buttons.
@@ -1384,19 +1457,31 @@
       ctx.arc(tx, 300, 10, 0, Math.PI * 2);
       ctx.fill();
       text(ctx, 'SOL ' + (t + 1), tx, 278, 12, '#F5B942', '800', 'center');
-      // A strand shows its unbanked loss (-369); other sols show the banked delta.
+      // A strand shows its unbanked loss (-387); other sols show the banked delta.
       var shown = entry.lost ? '-' + entry.lost : (entry.delta >= 0 ? '+' : '') + entry.delta;
       text(ctx, labels[t] + ' ' + shown, tx, 330, 12, '#F2E8D5', '700', 'center');
       text(ctx, 'Total ' + num(entry.total), tx, 352, 12, '#7ED3C0', '700', 'center');
     }
 
-    // Postmortem.
+    // Postmortem — every number from state.debrief.postmortem (built by
+    // postmortem.js from the real run: worst strand in telemetry, or the
+    // diagnostic the strand populated), never a hard-coded literal.
+    // Canonical defaults when no postmortem exists: lost 387 at sol 4,
+    // pushed to x7 in fog tier 4, warned 3 sols, fix at chain x6.
+    var pm = (state.debrief && state.debrief.postmortem) || {};
+    var pmLost = (typeof pm.lost === 'number') ? pm.lost : 387;
+    var pmSol = (typeof pm.sol === 'number') ? pm.sol : 4;
+    var pmChain = (typeof pm.chain === 'number') ? pm.chain : 7;
+    var pmTier = (typeof pm.fogTier === 'number') ? pm.fogTier : 4;
+    var pmWarned = (typeof pm.warnedSols === 'number') ? pm.warnedSols : 3;
+    var pmLastSafe = pm.lastSafe || 'BANK AT BRINEGATE BEFORE TIER 5';
+    var pmNextRun = pm.nextRun || 'NEXT RUN: BANK AT CHAIN x6 WHEN OIL <20 (BUY 40 OIL FOR 25 CREDITS)';
     panel(ctx, 70, 386, 1140, 118, '#F2E8D5', '#E4572E');
     text(ctx, 'POSTMORTEM & RUN DIAGNOSTIC', 90, 408, 14, '#B03A24', '900');
-    text(ctx, 'LOST 369 CHARTS AT SOL 4 — PUSHED TO x7 IN FOG TIER 5', 90, 438, 18, '#12292E', '900');
-    text(ctx, 'FORECAST WARNED 3 SOLS AHEAD · LAST SAFE CHANCE: BANK AT BRINEGATE BEFORE TIER 5',
+    text(ctx, 'LOST ' + pmLost + ' CHARTS AT SOL ' + pmSol + ' — PUSHED TO x' + pmChain + ' IN FOG TIER ' + pmTier, 90, 438, 18, '#12292E', '900');
+    text(ctx, 'FORECAST WARNED ' + pmWarned + ' SOLS AHEAD · LAST SAFE CHANCE: ' + pmLastSafe,
       90, 466, 14, '#12292E', '700');
-    text(ctx, 'NEXT RUN: BANK AT CHAIN x6 WHEN OIL <20 (BUY 40 OIL FOR 25 CREDITS)',
+    text(ctx, pmNextRun,
       90, 492, 14, '#B03A24', '800');
 
     // Three-icon guide + new voyage button.

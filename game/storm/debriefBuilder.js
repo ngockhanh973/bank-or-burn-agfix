@@ -4,7 +4,7 @@
    banked, rank S Chartmaster, sols 6/6, sites 30/96, best chain x7,
    refits 5/12, feats 40/60, oil bought 118, charts burned 15.
    Timeline, per sol: banked gain and charts lost are separate columns —
-   sol 4 stranded and lost 369 of HOLD, so banked stays 746 that sol.
+   sol 4 stranded and lost 387 of HOLD, so banked stays 746 that sol.
    Banked gains sum to the total: 225 + 237 + 284 + 0 + 216 + 272 = 1,234.
    Running totals: 225, 462, 746, 746, 962, 1,234. */
 (function () {
@@ -13,7 +13,7 @@
     { sol: 1, banked: 225, lost: 0, total: 225, note: 'first bank' },
     { sol: 2, banked: 237, lost: 0, total: 462, note: 'first chain x4' },
     { sol: 3, banked: 284, lost: 0, total: 746, note: 'fog tier 3' },
-    { sol: 4, banked: 0, lost: 369, total: 746, note: 'stranded — 369 lost' },
+    { sol: 4, banked: 0, lost: 387, total: 746, note: 'stranded — 387 lost' },
     { sol: 5, banked: 216, lost: 0, total: 962, note: 'outer beacon lost' },
     { sol: 6, banked: 272, lost: 0, total: 1234, note: 'Long Dark — win' }
   ];
@@ -46,6 +46,13 @@
       timeline: timeline
     };
     state.debrief = debrief;
+    // Postmortem from the real run (worst strand in telemetry, or the
+    // diagnostic the strand populated) — attached here so every path
+    // that builds a debrief (Long Dark, endRun) carries it, and
+    // debriefUi reads state.debrief.postmortem, never a hard-code.
+    if (BOB.postmortem && BOB.postmortem.postmortem) {
+      try { BOB.postmortem.postmortem(state); } catch (e) { /* diagnostic only */ }
+    }
     return debrief;
   }
   function verifyTimeline(debrief) {

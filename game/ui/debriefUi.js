@@ -77,10 +77,10 @@
     var burned = th.num(state, ['debrief.chartsBurned', 'chartsBurned'], D.chartsBurned);
     var timeline = th.arr(state, ['debrief.timeline', 'timeline'], null) || D.timeline;
     var pm = th.pick(state, ['debrief.postmortem'], {}) || {};
-    var pmLost = th.num(state, ['debrief.postmortem.lost'], 369);
+    var pmLost = th.num(state, ['debrief.postmortem.lost'], 387);
     var pmSol = th.num(state, ['debrief.postmortem.sol'], 4);
     var pmChain = th.num(state, ['debrief.postmortem.chain'], 7);
-    var pmTier = th.num(state, ['debrief.postmortem.fogTier'], 5);
+    var pmTier = th.num(state, ['debrief.postmortem.fogTier'], 4);
     var pmWarned = th.num(state, ['debrief.postmortem.warnedSols'], 3);
     var pmLastSafe = th.str(state, ['debrief.postmortem.lastSafe'], 'BANK AT BRINEGATE BEFORE TIER 5');
     var pmFix = th.str(state, ['debrief.postmortem.nextRun'],

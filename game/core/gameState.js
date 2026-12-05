@@ -93,16 +93,34 @@
     ];
   }
 
+  // Next-find value for a route kind: base(kind) x chain x fog tier.
+  // The one formula of the game (chainMultiplier.valueFor), computed
+  // from constants so the shot numbers can never drift from the code:
+  // Cache 18 x chain 6 x fog T5 (x2.00) = 216, Relic 32 x 6 x 2 = 384,
+  // Wonder 52 x 6 x 2 = 624.
+  function routeFind(kind, chain, fogTier) {
+    var base = consts().FIND_BASE[kind] || 0;
+    var mult = consts().FOG_MULTIPLIERS[
+      Math.max(1, Math.min(5, fogTier || 1)) - 1];
+    return Math.round(base * chain * mult);
+  }
+
   function makeRoutes() {
     // The three routes of the decision shot (values from the reference
-    // shot: burn / oil / sols / fog tier / next find).
+    // shot: burn / oil / sols / fog tier). nextFind is COMPUTED from
+    // the route kind at chain x6 in fog tier 5 — never a frozen literal:
+    // A Driftspire Cache 216, B Tidedeep Relic 384, C Sablelight Wonder 624.
+    // kind is carried on the route so the card can name what the number is.
     return [
       { id: 'A', label: 'NEAR LANE', target: 'Driftspire', sites: 4,
-        burn: 1, oil: 9, sols: 0.3, fogTier: 5, nextFind: 231 },
+        burn: 1, oil: 9, sols: 0.3, fogTier: 5, kind: 'Cache',
+        nextFind: routeFind('Cache', 6, 5) },
       { id: 'B', label: 'MID DRIFT', target: 'Tidedeep', sites: 4,
-        burn: 2, oil: 6, sols: 0.4, fogTier: 5, nextFind: 300 },
+        burn: 2, oil: 6, sols: 0.4, fogTier: 5, kind: 'Relic',
+        nextFind: routeFind('Relic', 6, 5) },
       { id: 'C', label: 'FAR BURN', target: 'Sablelight Verge', sites: 4,
-        burn: 3, oil: 4, sols: 0.2, fogTier: 5, nextFind: 360 }
+        burn: 3, oil: 4, sols: 0.2, fogTier: 5, kind: 'Wonder',
+        nextFind: routeFind('Wonder', 6, 5) }
     ];
   }
 
@@ -243,10 +261,15 @@
     return state;
   }
 
-  // Shot 3 reference numbers: stranded at chain x7, 369 charts lost,
-  // oil 0/100, hold 0/10, banked 746/1,000, sol 4/6, Long Dark 04:06,
-  // fog tier 5, forecast warned 3 sols ahead, last safe chance bank at
-  // Brinegate before tier 5.
+  // Shot 3 reference numbers: stranded at chain x7, 387 charts lost
+  // (the whole thesis hold — hold 387, count 3/10 — so the strand loss
+  // EQUALS the thesis hold, never 369), oil 0/100, hold 0/10, banked
+  // 746/1,000, sol 4/6, Long Dark 04:06, fog tier 4 (tierAtSol(4) = 4;
+  // tier 5 does not arrive until sol 5), fog front 1.7 AU (thesis 2.1 AU
+  // at Long Dark 04:54 minus 48 s of closing at 1.0 AU per 120 s sol),
+  // forecast warned 3 sols ahead, last safe chance bank at Brinegate
+  // before tier 5 (tier 5 arrives sol 5 — the deadline, not the
+  // current tier, so the wording stays).
   function setupStranded(seed) {
     var state = baseShotState(seed);
     state.mode = 'stranded';
@@ -262,20 +285,34 @@
     state.refits = ['engine-t1', 'scanner-t1'];
     state.featsDone = 29;
     state.sitesVisited = 21;
-    state.fogTier = 5;
-    state.fogFrontAU = 0.6;
-    state.nextFindValue = 36;
-    state.strandLoss = 369;
-    state.totals.lost = 369;
+    state.fogTier = 4;
+    state.fogFrontAU = 1.7;
+    state.nextFindValue = 32;
+    state.strandLoss = 387;
+    state.totals.lost = 387;
     state.totals.bestChain = 7;
     state.glints = [
-      { x: 820, y: 420, kind: 'Cache', base: 18, value: 36, found: false }
+      // The one glint left in reach: a Cache at post-strand chain x1 in
+      // fog tier 4 — 18 x 1 x 1.75 = 31.5, rounded to 32 (was 36, the
+      // tier-5 value 18 x 1 x 2.00).
+      { x: 820, y: 420, kind: 'Cache', base: 18, value: 32, found: false }
     ];
     state.log = [
-      'S4 Jumped 5 systems on 12 oil — ran dry in fog tier 5',
+      'S4 Jumped 5 systems on 12 oil — ran dry in fog tier 4',
       'S4 Forecast warned 3 sols ahead',
       'S4 Last safe chance: bank at Brinegate before tier 5'
     ];
+    // Diagnostic comes from the same canonical snapshot the live strand
+    // path builds (whyStranded.build), so the shot and live play show
+    // the same numbers from the same fields — never a second hard-code.
+    if (BOB.whyStranded && BOB.whyStranded.build) {
+      BOB.whyStranded.build(state, {
+        chain: 7, lost: 387, holdCount: 3, sol: 4, oil: 0,
+        fogTier: 4, jumps: 5, oilAtJump: 12, warnedSols: 3,
+        lastSafe: 'BANK AT BRINEGATE BEFORE TIER 5',
+        fixChain: 6, fixOil: 20
+      });
+    }
     BOB.state = state;
     BOB.core.camera.init(state);
     return state;
@@ -307,8 +344,15 @@
     state.log = [
       'S6 Long Dark arrived — run complete',
       'S6 Banked +272 (WIN) — total 1,234',
-      'S4 Lost 369 charts at sol 4 — pushed to x7 in fog tier 5'
+      'S4 Lost 387 charts at sol 4 — pushed to x7 in fog tier 4'
     ];
+    // Postmortem from the canonical run (postmortem.build): the same
+    // builder the live endRun path calls, so the shot and live play
+    // read the same fields — lost 387, sol 4, chain x7, fog tier 4,
+    // warned 3 sols, fix: bank at chain x6 when oil < 20.
+    if (BOB.postmortem && BOB.postmortem.postmortem) {
+      BOB.postmortem.postmortem(state);
+    }
     BOB.state = state;
     BOB.core.camera.init(state);
     return state;

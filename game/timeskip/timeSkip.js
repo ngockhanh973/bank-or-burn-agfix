@@ -64,8 +64,16 @@
     if (typeof state.solSecondsLeft === 'number') state.solSecondsLeft = SOL_SECONDS;
     // Fog advances exactly as a normal sol change: +1 tier, front closes.
     state.fogTier = Math.min(5, (state.fogTier || 1) + 1);
+    // The canonical front distance is state.fogFrontAU (solClock closes
+    // it 1.0 AU per sol; fogTimeline.auAtSol). execute() used to close
+    // only the legacy fogFront / fogFrontAu fields and never fogFrontAU,
+    // so a skip left the HUD front distance unmoved while a natural sol
+    // change moved it — a skip must behave exactly like a sol change.
+    if (typeof state.fogFrontAU === 'number') state.fogFrontAU = Math.max(0, state.fogFrontAU - 1.0);
     if (typeof state.fogFront === 'number') state.fogFront = Math.max(0, state.fogFront - FOG_FRONT_STEP_AU);
     if (typeof state.fogFrontAu === 'number') state.fogFrontAu = Math.max(0, state.fogFrontAu - FOG_FRONT_STEP_AU);
+    // New sol: strand warnings reset, exactly as solClock.advanceSol does.
+    state.strandWarningsUsed = 0;
     // The find window of the old sol is gone: any unbanked hold stays (it
     // is already banked — you are docked), but the clock is spent.
     state.docked = true; // still docked at the same beacon at dawn

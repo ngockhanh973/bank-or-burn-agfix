@@ -41,7 +41,7 @@
   // Record one sol's banked delta into the timeline. Positive for a bank.
   // A strand loses UNBANKED hold charts, so its banked delta is 0 and the
   // loss is recorded separately in entry.lost — the banked total never
-  // drops on a strand (sol 4: delta 0, lost 369, total stays 746). The
+  // drops on a strand (sol 4: delta 0, lost 387, total stays 746). The
   // timeline's banked deltas must always add up to the banked total.
   function recordSol(state, sol, label, delta, lost) {
     if (!state.totals) state.totals = freshTotals();
@@ -82,14 +82,14 @@
       bestChain: 7,
       oilBought: 118,
       burned: 15,
-      lost: 369,
+      lost: 387,
       timeline: [
         { sol: 1, label: 'first bank', delta: 225, lost: 0, total: 225 },
         { sol: 2, label: 'banked', delta: 237, lost: 0, total: 462 },
         { sol: 3, label: 'banked', delta: 284, lost: 0, total: 746 },
-        // Sol 4: stranded, lost 369 UNBANKED charts — banked delta 0,
+        // Sol 4: stranded, lost 387 UNBANKED charts — banked delta 0,
         // total stays 746. Banked deltas sum: 225+237+284+0+216+272 = 1,234.
-        { sol: 4, label: 'stranded', delta: 0, lost: 369, total: 746 },
+        { sol: 4, label: 'stranded', delta: 0, lost: 387, total: 746 },
         { sol: 5, label: 'banked', delta: 216, lost: 0, total: 962 },
         { sol: 6, label: 'banked (WIN)', delta: 272, lost: 0, total: 1234 }
       ]

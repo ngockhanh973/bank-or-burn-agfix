@@ -85,6 +85,12 @@
 
     // Apply the strand loss once. Returns the charts lost (0 if nothing
     // was at risk). Safe to call twice: the second call is a no-op.
+    // The diagnostic is populated here too — this is the strand path
+    // the drift monitor drives (loop.doStrand is the other one) — from
+    // the SAME pre-loss snapshot, so whichever path fires, the stranded
+    // UI shows the real numbers. Guard: a double delivery after
+    // doStrand already ran finds the hold at 0; it must NOT overwrite
+    // the real diagnostic with a 0-loss snapshot.
     apply: function (state, reason) {
       if (!state) return 0;
       if (state.strandApplied) return 0;
@@ -92,6 +98,25 @@
       state.stranded = true;
       var lost = (state.hold && typeof state.hold.charts === 'number') ? state.hold.charts : 0;
       var chainAtLoss = Math.round(state.chain || 1);
+      if (lost > 0 || !state.diagnostic) {
+        var snap = {
+          chain: chainAtLoss, lost: lost,
+          holdCount: (state.hold && state.hold.count) || 0,
+          sol: state.sol, oil: state.oil, fogTier: state.fogTier,
+          reason: reason || 'drift'
+        };
+        if (typeof BOB !== 'undefined' && BOB.whyStranded && BOB.whyStranded.build) {
+          try { BOB.whyStranded.build(state, snap); } catch (e) { /* diagnostic only */ }
+        }
+        if (lost > 0 && typeof BOB !== 'undefined' && BOB.telemetryRecorder && BOB.telemetryRecorder.record) {
+          try {
+            BOB.telemetryRecorder.record(state, 'strand', {
+              chain: snap.chain, holdLost: lost, holdCount: snap.holdCount,
+              sol: snap.sol, oil: snap.oil, fogTier: snap.fogTier, reason: snap.reason
+            });
+          } catch (e) { /* telemetry only */ }
+        }
+      }
       if (!state.totals || typeof state.totals !== 'object') state.totals = {};
       if (typeof state.totals.lost !== 'number') state.totals.lost = 0;
       state.totals.lost += lost;
@@ -115,6 +140,10 @@
       emit('strand', {
         chain: Math.round(state.chain || 1),
         holdLost: (state.hold && state.hold.charts) || 0,
+        holdCount: (state.hold && state.hold.count) || 0,
+        sol: state.sol || 1,
+        oil: state.oil || 0,
+        fogTier: state.fogTier || 1,
         reason: reason || 'drift'
       });
       return chainBreak.apply(state, reason || 'drift');
