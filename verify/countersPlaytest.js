@@ -115,7 +115,7 @@ const ORDER = [
   'ui/decisionModalUi.js', 'ui/discoveryLogUi.js', 'ui/firstMoveHint.js', 'ui/forecastPanelUi.js',
   'ui/pauseUi.js', 'ui/refitShopUi.js', 'ui/routeCardsUi.js', 'ui/starChartUi.js',
   'ui/strandedUi.js', 'ui/debriefUi.js', 'ui/controlsGridUi.js', 'ui/tooltipUi.js',
-  'ui/titleScreenUi.js',
+  'ui/titleScreenUi.js', 'ui/thesisHeroUi.js',
   'core/loop.js', 'core/boot.js'
 ];
 

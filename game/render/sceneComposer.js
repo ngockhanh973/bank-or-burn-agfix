@@ -315,10 +315,19 @@
       // UI last. Thesis / play / paused get the full HUD; stranded and
       // debrief get only their overlay (their own top strip replaces
       // the thesis top bar, matching the reference shots).
-      if (state.mode === 'thesis' || state.mode === 'play' || state.mode === 'paused') {
+      // P1-shot1 (verdict L7, 06/12): in THESIS mode the 13px rule line,
+      // the 5-pill top row and the 25px decision banner are replaced by
+      // the one-glance hero band (thesisHeroUi: 64px headline + 24px
+      // sub-line) — all three were unreadable at 300px and the headline
+      // was buried. Live play / paused keep the old HUD pixel-identical.
+      if (state.mode === 'thesis') {
+        if (U.thesisHeroUi && U.thesisHeroUi.draw) U.thesisHeroUi.draw(ctx, state);
+      } else if (state.mode === 'play' || state.mode === 'paused') {
         if (U.topBar && U.topBar.draw) U.topBar.draw(ctx, state);
         if (U.oneRuleBanner && U.oneRuleBanner.draw) U.oneRuleBanner.draw(ctx, state);
         if (U.decisionBanner && U.decisionBanner.draw) U.decisionBanner.draw(ctx, state);
+      }
+      if (state.mode === 'thesis' || state.mode === 'play' || state.mode === 'paused') {
         // Fix 4: crew strip on thesis/play only — never on title
         // (own frame), decision/stranded/debrief (own screens).
         if (state.mode === 'thesis' || state.mode === 'play') drawThesisCrewStrip(ctx, state);

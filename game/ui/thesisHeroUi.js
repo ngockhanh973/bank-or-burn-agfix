@@ -1,0 +1,95 @@
+// thesisHeroUi.js — the one-glance hero band of the thesis shot (shot 1).
+// Fresh code, written from the L7 verdict (proxy, 05/12) + the reference
+// shot 1. Verdict L7: BANK OR BURN won both legs vs CINDER ATLAS, but
+// Title/300px LOST BOTH legs (-2, -1) — the same weakness as L4/L5/L6.
+// Both judges agreed: shot 1 was a dark map crowded with small panels
+// and the headline was buried; CINDER won the category with one huge
+// yellow headline + one huge number readable in one glance at 300px
+// ("FOUND THE STONE ORCHARD +3,600 ATLAS", "THE ATLAS 43,818").
+// This band is the fix, THESIS MODE ONLY: it replaces the 13px rule
+// line (oneRuleBanner), the 5-pill top row (topBar, values 23px) and
+// the 25px decision banner (decisionBanner) on the thesis screen, with
+// ONE headline at 64px + ONE sub-line at 24px. Live play keeps
+// topBar/oneRuleBanner/decisionBanner pixel-identical (sceneComposer
+// gates this module to state.mode === 'thesis').
+//   Headline 64px gold (auto-fit down to 44px), centred, 1 line:
+//     "BANK +387 OR BURN FOR +189" — the dilemma itself, with both
+//     numbers in it: bank the hold safe now, or burn charts chasing
+//     one more find. Every number comes from state (hold.charts,
+//     nextFind); fallbacks are the ARCHITECTURE thesis ref.
+//   Sub-line 24px cream, centred, 1 line:
+//     "CHAIN x6 · BANKED 746/1,000 · STRAND -387" — chain, banked vs
+//     the 1,000 goal, and what a strand costs (the hold at risk).
+// Geometry (1280x720): plate x 24-1256 (1232 wide), y 14-164 (150
+// tall), dark fill + gold 2px border. It ends 4px clear of the fog
+// front label plate (fogRender.drawWall starts it at y 168) and well
+// clear of the site-marker labels (~y 230) and the crew strip (y 262).
+// The scene below (ship + beacon + gas giant) stays fully visible as
+// the bright hero — contrast, not brightness, carries the read: gold
+// on near-black, the same pattern the 300px lesson in MEMORY.md
+// records from the SKERROW / FOOTFALL winners.
+(function () {
+  'use strict';
+  var root = (typeof window !== 'undefined') ? window : globalThis;
+  root.BOB = root.BOB || {};
+  root.BOB.ui = root.BOB.ui || {};
+
+  var X = 24, Y = 14, W = 1232, H = 150;
+  var CX = X + W / 2;
+
+  function draw(ctx, state) {
+    var th = root.BOB.ui.theme;
+    if (!th) return;
+    var R = th.THESIS_REF;
+    var chain = th.num(state, ['chain', 'chainLevel', 'chain.level'], R.chain);
+    var holdCharts = th.num(state, ['hold.charts', 'holdCharts', 'hold.value'], R.holdCharts);
+    var nextFind = th.num(state, ['nextFind', 'chain.nextFind', 'forecast.nextFind'], R.nextFind);
+    var banked = th.num(state, ['banked'], R.banked);
+    var goal = th.num(state, ['bankedGoal', 'goal'], R.bankedGoal);
+
+    var headline = 'BANK ' + th.fmtSigned(holdCharts) + ' OR BURN FOR ' + th.fmtSigned(nextFind);
+    var sub = 'CHAIN x' + chain + ' · BANKED ' + th.fmt(banked) + '/' + th.fmt(goal) +
+      ' · STRAND -' + th.fmt(holdCharts);
+
+    th.panel(ctx, X, Y, W, H, {
+      fill: 'rgba(6, 28, 27, 0.94)', stroke: th.C.gold, strokeWidth: 2, radius: 14
+    });
+
+    // Headline: start at 64px, step down only if the line would run
+    // past the plate in the widest fallback font (same auto-fit shape
+    // as the crew strip in sceneComposer). The shot-1 line fits at
+    // 64px in Trebuchet (~900px) and in the fallback (~1,040px).
+    var size = 64;
+    function headlineWidth(px) {
+      var w = 0;
+      ctx.font = th.headlineFont(px);
+      try { w = ctx.measureText(headline).width || 0; } catch (e) { w = 0; }
+      if (!w || w < headline.length * 3) w = headline.length * px * 0.6;
+      return w;
+    }
+    while (size > 44 && headlineWidth(size) > W - 80) size -= 2;
+
+    ctx.save();
+    ctx.shadowColor = 'rgba(245, 185, 66, 0.55)';
+    ctx.shadowBlur = 22;
+    th.text(ctx, headline, CX, Y + 70, th.headlineFont(size), th.C.gold, 'center', 'alphabetic');
+    ctx.restore();
+
+    // Gold rule under the headline.
+    ctx.save();
+    ctx.strokeStyle = th.C.gold;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(CX - 200, Y + 94);
+    ctx.lineTo(CX + 200, Y + 94);
+    ctx.stroke();
+    ctx.restore();
+
+    th.text(ctx, sub, CX, Y + 126, th.font(24, 800), th.C.cream, 'center', 'alphabetic');
+
+    // Debug read-back for the capture harness.
+    try { root.BOB._thesisHero = { fontPx: size, headline: headline, sub: sub }; } catch (e) {}
+  }
+
+  root.BOB.ui.thesisHeroUi = { draw: draw, X: X, Y: Y, W: W, H: H };
+})();
