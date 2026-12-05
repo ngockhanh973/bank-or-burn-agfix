@@ -48,6 +48,12 @@
     var key = r.key || r.id || 'ABC'[i] || '?';
     var name = r.name || r.label || '';
     var fogMult = (typeof r.fogMult === 'number') ? r.fogMult : th.FOG[th.clamp(r.fogTier || 1, 1, 5)].mult;
+    // A taken route (rival claimed its target; routePlanner flagged it)
+    // is offered flagged, never as a runnable route: the warning the
+    // planner already computed replaces the "Spends..." note, and the
+    // button is a disabled grey "SITE TAKEN", not a jump command.
+    // Display-only — the flag/select refusal lives in routePlanner.
+    var taken = !!(r.taken || r.blocked);
     th.panel(ctx, x, y, w, h, {
       fill: th.C.panelDark, stroke: 'rgba(245, 185, 66, 0.4)', strokeWidth: 1.2, radius: 10, shadow: false
     });
@@ -60,15 +66,26 @@
       x + 14, y + 84, th.font(14, 600), th.C.cream, 'left', 'alphabetic');
     th.text(ctx, 'Fog T' + r.fogTier + ' (x' + Number(fogMult).toFixed(2) + ') · Next find ~+' + th.fmt(r.nextFind) + (r.kind ? ' (' + r.kind + ')' : ''),
       x + 14, y + 106, th.font(13, 700), th.C.gold, 'left', 'alphabetic');
-    th.text(ctx, 'Spends ' + r.burn + ' lowest chart(s) from hold to warp.',
-      x + 14, y + 124, 'italic 10px "Trebuchet MS", Verdana, sans-serif', th.C.muted, 'left', 'alphabetic');
+    if (taken) {
+      th.text(ctx, r.warning || 'SITE TAKEN — REROUTE',
+        x + 14, y + 124, th.font(11, 800), th.C.coral, 'left', 'alphabetic');
+    } else {
+      th.text(ctx, 'Spends ' + r.burn + ' lowest chart(s) from hold to warp.',
+        x + 14, y + 124, 'italic 10px "Trebuchet MS", Verdana, sans-serif', th.C.muted, 'left', 'alphabetic');
+    }
     var b = BTN[i % 3];
     // Button is 10px wider and the label 12px (was 14px): the longest
     // label ("BURN 3 & JUMP TO SABLELIGHT VERGE", 285px at 13px) did
     // not fit the 263px button in the wide fallback font.
-    th.button(ctx, x + 10, y + h - 46, w - 20, 34,
-      'BURN ' + r.burn + ' & JUMP TO ' + String(r.target).toUpperCase(), null,
-      { fill: b.fill, stroke: b.stroke, labelSize: 12, labelColor: b.label });
+    if (taken) {
+      th.button(ctx, x + 10, y + h - 46, w - 20, 34,
+        'SITE TAKEN', null,
+        { fill: 'rgba(120, 130, 125, 0.22)', stroke: 'rgba(160, 165, 160, 0.45)', labelSize: 12, labelColor: '#9AA5A0' });
+    } else {
+      th.button(ctx, x + 10, y + h - 46, w - 20, 34,
+        'BURN ' + r.burn + ' & JUMP TO ' + String(r.target).toUpperCase(), null,
+        { fill: b.fill, stroke: b.stroke, labelSize: 12, labelColor: b.label });
+    }
   }
 
   function draw(ctx, state, rect) {

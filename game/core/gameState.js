@@ -254,11 +254,42 @@
   }
 
   // Shot 2: same run as thesis, star chart + routes + refit shop open.
+  // P0 re-stage (05/12): the rival interaction must be VISIBLE in the
+  // decision shot — the judge could not see it in the 4-shot set.
+  // Vexa took Driftspire (route A's target) at sol 4 and now leads the
+  // player, so the chart, the route card and the forecast all show it
+  // in one frame. Numbers (all consistent inside the shot): player
+  // banked 746 (unchanged); Vexa 905 = 746 + 159, so the forecast gap
+  // flips to "VEXA MARLOWE LEADS YOU BY 159". Corin 388 / Juno 291
+  // unchanged. Vexa stays first in the array so the forecast panel
+  // (which reads rivals[0]) names the leader. Vexa 905 is consistent
+  // with the debrief (Vexa 1,091 at sol 6 — banked only grows).
+  // The blocked route is not the active pick: reroute to B (Tidedeep).
   function setupDecision(seed) {
     var state = setupThesis(seed);
     state.mode = 'decision';
-    state.route = state.routes[0];
+    state.rivals = [
+      { id: 'vexa', name: 'Vexa Marlowe', banked: 905, color: '#E4572E', skill: 0.80, lastGain: 393, lastStranded: false, lastLost: 0 },
+      { id: 'corin', name: 'Corin Ash', banked: 388, color: '#7ED957', skill: 0.61, lastGain: 153, lastStranded: false, lastLost: 0 },
+      { id: 'juno', name: 'Juno Reyes', banked: 291, color: '#7FB3D5', skill: 0.46, lastGain: 115, lastStranded: false, lastLost: 0 }
+    ];
+    // Vexa took Driftspire (route A's target). The chart dims the site
+    // and labels it; the planner flags route A (taken/blocked, nextFind
+    // 0) via the real markTakenRoutes — the same call rivalAi makes at
+    // claim time, so the staged flag is the live flag, not a hard-code.
+    state.takenSites = { Driftspire: { by: 'vexa', byName: 'Vexa Marlowe', sol: 4 } };
+    if (BOB.burn && BOB.burn.routePlanner && BOB.burn.routePlanner.markTakenRoutes) {
+      BOB.burn.routePlanner.markTakenRoutes(state);
+    }
+    // Reroute: the blocked route is not selectable (select() refuses
+    // it), so the active pick is B (Tidedeep). state.route drives
+    // input; selectedRoute/routeIndex drives the chart line.
+    state.route = state.routes[1];
+    state.selectedRoute = 1;
+    state.routeIndex = 1;
     state.log = [
+      'S4 Vexa Marlowe took Driftspire — reroute.',
+      'S4 Vexa Marlowe banked +393 — now leads by 159.',
       'S4 Forecast: Sablelight swallowed in 1 sol (Sol 5)',
       'S4 If you find 2 more: chain x8, +410 — if you strand: -387',
       'S4 Best now: bank at chain x6 — +387 safe, next find only +189'

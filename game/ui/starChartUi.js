@@ -200,14 +200,24 @@
         ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(242, 232, 213, 0.5)'; ctx.stroke();
         ctx.restore();
       }
-      // TAKEN BY label: below the dot first, then right, then left —
+      // TAKEN BY label: below the dot first, then FAR BELOW (a second
+      // line under the beacon's own label), then right, then left —
       // same free-slot rule as the beacon labels, so it never overlaps
-      // a label already placed.
+      // a label already placed. The far-below slot is the one that is
+      // actually free for a taken beacon: the beacon's own label
+      // occupies the plain below slot, and Brinegate sits 72px left
+      // of Driftspire on the same row, so right/left both collide
+      // with its label. (05/12: without it all 3 slots were blocked
+      // and the label fell back onto Brinegate, unreadable.)
       if (tk) {
-        var tLabel = 'TAKEN BY ' + String(tk.byName || tk.by || 'RIVAL').toUpperCase();
+        // First name only ("VEXA", not "VEXA MARLOWE"): the full name
+        // is ~150px wide and crowds the chart; the forecast panel
+        // already names the rival in full.
+        var tLabel = 'TAKEN BY ' + String(tk.byName || tk.by || 'RIVAL').split(' ')[0].toUpperCase();
         var tw = labelWidth(tLabel);
         var tTries = [
           { x: cx, y: cy + 22, align: 'center', box: { x0: cx - tw / 2, y0: cy + 11, x1: cx + tw / 2, y1: cy + 23 } },
+          { x: cx, y: cy + 38, align: 'center', box: { x0: cx - tw / 2, y0: cy + 27, x1: cx + tw / 2, y1: cy + 39 } },
           { x: cx + 12, y: cy + 4, align: 'left', box: { x0: cx + 12, y0: cy - 7, x1: cx + 12 + tw, y1: cy + 5 } },
           { x: cx - 12, y: cy + 4, align: 'right', box: { x0: cx - 12 - tw, y0: cy - 7, x1: cx - 12, y1: cy + 5 } }
         ];
