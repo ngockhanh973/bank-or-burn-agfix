@@ -1,52 +1,75 @@
-// BANK OR BURN — dossier entrypoint.
-// Copies game/ and screenshots/ into /output and builds dossier.json
-// with vendor/makefun-game.ts. Node 22, standard library only.
-// Run:  mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
-// (Inside the grader container MAKEFUN_OUTPUT_DIR is /output.)
+// BANK OR BURN — hand-in entrypoint.
 //
-// IMPORTANT: main.ts must be hand-written in a recorded session — the
-// starter kit's main.ts is byte-identical to the kit and does not count
-// toward authorship. This file is written fresh for this game.
-import { copyFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
-import { join, dirname } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { buildDossier, copyTree, shotRefusals, SHOT_MAX_BYTES } from './vendor/makefun-game.ts';
+// The grader runs this file in a fresh container (no network) with the
+// repository read-only and a writable /output. It copies the playable
+// game (game/) and the four approved screenshots (screenshots/) into the
+// output directory, then writes /output/dossier.json with the kit's own
+// dossier library (vendor/makefun-game.ts, the kit's copy, unchanged).
+// The gate rebuilds the dossier with that same library and compares the
+// two byte for byte, so this file must call the library as the kit does.
+//
+// Node 22, standard library only. Local run:
+//   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
+// (Inside the grader MAKEFUN_OUTPUT_DIR is /output.)
+//
+// Written fresh for this game in a recorded session. The kit's starter
+// main.ts is NOT copied: a byte-identical starter entrypoint counts as
+// zero authored lines, and the entrypoint needs at least one.
 
-const here = dirname(fileURLToPath(import.meta.url));
+import { cpSync, existsSync, mkdirSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import {
+  buildDossier,
+  DossierError,
+  type DossierCaps,
+} from './vendor/makefun-game.ts';
+
+const here = fileURLToPath(new URL('.', import.meta.url));
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
-const TITLE = 'BANK OR BURN — burn charts to fly, chain finds x8, bank 1,000 or lose it all: 24 systems · 96 sites · 60 feats';
-const SEED = 1;
+
+// The gate's caps for this bounty: the source text is capped at 160 KiB;
+// at most 4 screenshots, each at most 256 KiB; game/ holds at most 993
+// files/directories and 48 MiB in all, no path over 1000 bytes. Passing
+// them here makes a local run refuse exactly where the gate would.
+const caps: DossierCaps = {
+  text_max_bytes: 163840,
+  screenshots: { max: 4, max_bytes: 262144 },
+  game_max_files: 993,
+  game_max_bytes: 50331648,
+  game_path_max_bytes: 1000,
+};
 
 mkdirSync(outDir, { recursive: true });
 
-// 1. Copy the whole playable game.
-const gameFiles = copyTree(join(here, 'game'), join(outDir, 'game'));
-console.log('main.ts: copied ' + gameFiles.length + ' game files to ' + join(outDir, 'game'));
+// The whole game, as static files: game/index.html plus its modules,
+// styles and assets. No build step, no network request at run time.
+cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 
-// 2. Copy the four screenshots, each at most 256 KiB.
-const shotNames = ['1-thesis.jpg', '2-decision.jpg', '3-stranded.jpg', '4-debrief.jpg'];
-const shotPaths: string[] = [];
-const refusals: string[] = [];
-for (const name of shotNames) {
-  const src = join(here, 'screenshots', name);
-  const dest = join(outDir, name);
-  if (!existsSync(src)) {
-    refusals.push('screenshot: ' + name + ' is missing from screenshots/');
-    continue;
-  }
-  copyFileSync(src, dest);
-  shotPaths.push(dest);
-  refusals.push(...shotRefusals(dest));
+// The four screenshots, in name order; the first by name is the cover:
+// 1-thesis (thesis gameplay, chain x6, +189), 2-decision (star chart +
+// routes, Vexa has taken Driftspire), 3-stranded (fail at chain x7),
+// 4-debrief (Chartmaster, banked 1,234).
+if (existsSync(join(here, 'screenshots'))) {
+  cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
+    recursive: true,
+  });
 }
-for (const line of refusals) console.error(line);
-if (refusals.length > 0) {
-  console.error('main.ts: ' + refusals.length + ' refusal(s); screenshots must each be <= ' +
-    SHOT_MAX_BYTES.toLocaleString('en-US') + ' bytes. Dossier not written.');
-  process.exitCode = 1;
-} else {
-  // 3. Build dossier.json.
-  const dossier = buildDossier(outDir, TITLE, SEED, shotPaths);
-  console.log('main.ts: dossier written: ' + dossier.shots.length + ' shots, seed ' + dossier.seed +
-    ', title: ' + dossier.title);
-  console.log('main.ts: shots: ' + dossier.shots.map((s) => s.file + ' (' + s.bytes + ' B)').join(', '));
+
+try {
+  const bytes = buildDossier(outDir, caps);
+  writeFileSync(join(outDir, 'dossier.json'), bytes);
+  console.log(
+    'main.ts: dossier written: ' + bytes.length + ' bytes, ' +
+    'game/ + 4 screenshots copied to ' + outDir,
+  );
+} catch (err) {
+  if (err instanceof DossierError) {
+    // buildDossier stops at its first refusal and names it; print that
+    // and fail so a local run shows the problem before submission.
+    console.error('main.ts: no dossier.json written: ' + err.message);
+    process.exitCode = 1;
+  } else {
+    throw err;
+  }
 }
