@@ -56,6 +56,16 @@
       BOB.rivalState.newSol(state);
       BOB.rivalAi.advanceSol(state);
     }
+    // Fog swallows named sites (Fix 3-4): the front has just stepped
+    // one AU closer, so every chart system it has now passed is lost —
+    // logged by name, dimmed on the chart, its routes flagged. Same
+    // choke point as the rival advance, so it fires exactly once per
+    // sol in live play (the module's _fogSwallowSol guard makes a
+    // second call for the same sol a no-op); shot states never swallow.
+    if (typeof BOB !== 'undefined' && BOB.fog && BOB.fog.fogSwallow &&
+        BOB.fog.fogSwallow.applySol) {
+      BOB.fog.fogSwallow.applySol(state);
+    }
     // Crew night-sols flip; strand warnings reset.
     state.strandWarningsUsed = 0;
     BOB.core.events.emit('sol', { sol: state.sol, fogTier: state.fogTier, fogFrontAU: state.fogFrontAU });

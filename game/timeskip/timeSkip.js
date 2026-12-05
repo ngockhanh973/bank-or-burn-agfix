@@ -93,6 +93,12 @@
     // sol was already advanced through solClock.
     if (BOB.rivalState) BOB.rivalState.newSol(state);
     if (BOB.rivalAi) BOB.rivalAi.advanceSol(state);
+    // A skip is a sol change like any other: the fog front steps one AU
+    // closer, so the same swallow runs here (guarded once-per-sol, so a
+    // skip into a sol solClock already advanced is a no-op).
+    if (BOB.fog && BOB.fog.fogSwallow && BOB.fog.fogSwallow.applySol) {
+      BOB.fog.fogSwallow.applySol(state);
+    }
     if (BOB.crew) {
       (state.crew || []).forEach(function (m) {
         m.warningsThisSol = 0;

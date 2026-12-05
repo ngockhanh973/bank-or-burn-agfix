@@ -1136,7 +1136,12 @@
     text(ctx, '"The fog took the last runner at chain x7. — Don\'t be the next."',
       36, 602, 12, '#F2E8D5', '600');
     for (var l = 0; l < Math.min(3, state.log.length); l += 1) {
-      text(ctx, '· ' + state.log[l], 36, 626 + l * 20, 13, '#F2E8D5', '600');
+      // Fix 3-4: same object-entry fix as discoveryLogUi — lines added
+      // through discoveryLog.add are {sol, text} objects; String() on
+      // one draws "[object Object]". Plain strings draw unchanged.
+      var le = state.log[l];
+      var lline = (le && typeof le === 'object') ? (le.text || '') : le;
+      text(ctx, '· ' + lline, 36, 626 + l * 20, 13, '#F2E8D5', '600');
     }
 
     // Controls grid, bottom right, 8 keys in a 2 x 4 grid.

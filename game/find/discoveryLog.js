@@ -18,7 +18,11 @@
     var log = ensure(state);
     return log.slice(-(n || 3));
   }
-  function lines(state) { return ensure(state).map(function (e) { return e.text; }); }
+  // Fix 3-4: state.log mixes {sol, text} objects (discoveryLog.add)
+  // with plain strings (loop.js unshifts, staged shot logs) — map an
+  // object to its text so callers never see undefined / '[object
+  // Object]'. Strings pass through unchanged.
+  function lines(state) { return ensure(state).map(function (e) { return (e && typeof e === 'object') ? (e.text || '') : e; }); }
   BOB.discoveryLog = {
     add: add, last: last, lines: lines, ensure: ensure,
     init: function (state) { ensure(state); return state; },

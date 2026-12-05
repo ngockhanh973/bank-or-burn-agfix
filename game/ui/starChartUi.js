@@ -210,10 +210,21 @@
       // with its label. (05/12: without it all 3 slots were blocked
       // and the label fell back onto Brinegate, unreadable.)
       if (tk) {
-        // First name only ("VEXA", not "VEXA MARLOWE"): the full name
-        // is ~150px wide and crowds the chart; the forecast panel
-        // already names the rival in full.
-        var tLabel = 'TAKEN BY ' + String(tk.byName || tk.by || 'RIVAL').split(' ')[0].toUpperCase();
+        // Fix 3-4: a fog-swallowed site reads 'LOST TO FOG' in muted
+        // fog grey-green — never 'TAKEN BY …' in coral, so the two
+        // causes are unmistakable at a glance. The dot is dimmed the
+        // same way (the taken branch above), only the words + colour
+        // differ. First name only ("VEXA", not "VEXA MARLOWE"): the
+        // full name is ~150px wide and crowds the chart; the forecast
+        // panel already names the rival in full.
+        var tLabel, tColor;
+        if (tk.fog) {
+          tLabel = 'LOST TO FOG';
+          tColor = th.C.muted;
+        } else {
+          tLabel = 'TAKEN BY ' + String(tk.byName || tk.by || 'RIVAL').split(' ')[0].toUpperCase();
+          tColor = th.C.coral;
+        }
         var tw = labelWidth(tLabel);
         var tTries = [
           { x: cx, y: cy + 22, align: 'center', box: { x0: cx - tw / 2, y0: cy + 11, x1: cx + tw / 2, y1: cy + 23 } },
@@ -226,7 +237,7 @@
           if (labelFree(tTries[u].box)) { tPick = tTries[u]; break; }
           tPick = tTries[u];
         }
-        th.text(ctx, tLabel, tPick.x, tPick.y, th.font(11, 800), th.C.coral, tPick.align, 'alphabetic');
+        th.text(ctx, tLabel, tPick.x, tPick.y, th.font(11, 800), tColor, tPick.align, 'alphabetic');
         placedLabels.push(tPick.box);
       }
       if (s.current) {

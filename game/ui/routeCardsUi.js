@@ -51,7 +51,8 @@
     // A taken route (rival claimed its target; routePlanner flagged it)
     // is offered flagged, never as a runnable route: the warning the
     // planner already computed replaces the "Spends..." note, and the
-    // button is a disabled grey "SITE TAKEN", not a jump command.
+    // button is a disabled grey "SITE TAKEN" ("SITE LOST" when the fog
+    // swallowed the target — Fix 3-4), not a jump command.
     // Display-only — the flag/select refusal lives in routePlanner.
     var taken = !!(r.taken || r.blocked);
     th.panel(ctx, x, y, w, h, {
@@ -79,7 +80,7 @@
     // not fit the 263px button in the wide fallback font.
     if (taken) {
       th.button(ctx, x + 10, y + h - 46, w - 20, 34,
-        'SITE TAKEN', null,
+        (r.fogLost || r.takenBy === 'FOG') ? 'SITE LOST' : 'SITE TAKEN', null,
         { fill: 'rgba(120, 130, 125, 0.22)', stroke: 'rgba(160, 165, 160, 0.45)', labelSize: 12, labelColor: '#9AA5A0' });
     } else {
       th.button(ctx, x + 10, y + h - 46, w - 20, 34,

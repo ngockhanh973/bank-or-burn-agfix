@@ -15,9 +15,10 @@
 // state.routeTarget, state.takenSites. State written: state.routes [A, B, C], state.route.
 // Never rebuilds in shot modes: the decision shot uses the frozen
 // reference routes from gameState.makeRoutes().
-// A route whose target a rival has taken (state.takenSites, Fix 1) is
-// flagged taken/blocked with label 'SITE TAKEN' and nextFind 0 —
-// offered flagged, never as a normal route; select() refuses it.
+// A route whose target a rival has taken — or the fog has swallowed
+// (state.takenSites, Fix 1 / Fix 3-4) — is flagged taken/blocked with
+// label 'SITE TAKEN' ('SITE LOST' for fog) and nextFind 0 — offered
+// flagged, never as a normal route; select() refuses it.
 // Events: none.
 (function () {
   'use strict';
@@ -52,14 +53,16 @@
     return taken[canonName(targetId)] || null;
   }
 
-  // Flag every route whose target a rival has taken. The card renders
-  // label + nextFind with no edit (routeCardsUi): the title becomes
-  // 'ROUTE A — SITE TAKEN' and the find reads ~+0, because the rival
-  // stripped the site. The original lane name is kept in `lane`, the
-  // full warning in `warning` ('SITE TAKEN — REROUTE'), and select()
-  // refuses a flagged route — it is offered flagged, never as a normal
-  // route. Untaken targets pass through untouched, so the audited
-  // 216/384/624 numbers never change.
+  // Flag every route whose target a rival has taken (or the fog has
+  // swallowed). The card renders label + nextFind with no edit
+  // (routeCardsUi): the title becomes 'ROUTE A — SITE TAKEN' and the
+  // find reads ~+0, because the rival stripped the site — or
+  // 'ROUTE A — SITE LOST' when the fog swallowed it (entry.fog). The
+  // original lane name is kept in `lane`, the full warning in
+  // `warning` ('SITE TAKEN — REROUTE' / 'SWALLOWED BY FOG — REROUTE'),
+  // and select() refuses a flagged route — it is offered flagged, never
+  // as a normal route. Untaken targets pass through untouched, so the
+  // audited 216/384/624 numbers never change.
   function flagTakenRoutes(state, routes) {
     if (!Array.isArray(routes)) return routes;
     for (var i = 0; i < routes.length; i++) {
@@ -72,8 +75,19 @@
       r.blocked = true;
       r.takenBy = entry.byName || entry.by;
       r.takenSol = entry.sol;
-      r.label = 'SITE TAKEN';
-      r.warning = 'SITE TAKEN — REROUTE';
+      // Fix 3-4: a fog-swallowed target is flagged EXACTLY like a
+      // rival-taken one (taken/blocked, nextFind 0, select() refuses) —
+      // only the words differ, so the card never confuses the two
+      // causes: 'SITE LOST' / 'SWALLOWED BY FOG — REROUTE' vs
+      // 'SITE TAKEN' / 'SITE TAKEN — REROUTE'.
+      if (entry.fog) {
+        r.fogLost = true;
+        r.label = 'SITE LOST';
+        r.warning = 'SWALLOWED BY FOG — REROUTE';
+      } else {
+        r.label = 'SITE TAKEN';
+        r.warning = 'SITE TAKEN — REROUTE';
+      }
       r.nextFind = 0;
     }
     return routes;

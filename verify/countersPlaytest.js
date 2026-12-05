@@ -83,7 +83,7 @@ const ORDER = [
   'burn/burnLedger.js', 'burn/burnEffects.js', 'burn/coursePlotter.js',
   'oil/oilTank.js', 'oil/thrustPhysics.js', 'oil/oilShop.js', 'oil/driftMonitor.js',
   'oil/oilTelemetry.js', 'oil/oilParticles.js',
-  'fog/fogTiers.js', 'fog/fogTimeline.js', 'fog/fogFront.js', 'fog/fogWall.js', 'fog/fogBanks.js',
+  'fog/fogTiers.js', 'fog/fogTimeline.js', 'fog/fogFront.js', 'fog/fogSwallow.js', 'fog/fogWall.js', 'fog/fogBanks.js',
   'fog/fogDrift.js', 'fog/fogVisibility.js', 'fog/fogHazards.js', 'fog/fogShaderCanvas.js', 'fog/fogPressure.js',
   'beacon/beaconData.js', 'beacon/beaconState.js', 'beacon/docking.js', 'beacon/banking.js',
   'beacon/beaconDoom.js', 'beacon/beaconRouteHint.js', 'beacon/beaconServices.js', 'beacon/beaconLights.js',

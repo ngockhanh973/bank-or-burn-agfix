@@ -64,7 +64,14 @@
     for (i = 0; i < recent.length; i++) {
       y = Y + 43 + i * 22;
       th.text(ctx, '•', X + 12, y, th.font(13, 800), th.C.gold, 'left', 'alphabetic');
-      th.text(ctx, String(recent[i]), X + 26, y, th.font(13, 600), th.C.cream, 'left', 'alphabetic');
+      // Fix 3-4: discoveryLog.add stores {sol, text} objects, not
+      // strings — String(entry) used to draw "[object Object]" for
+      // every find / feat / fog-swallow line in live play. Render the
+      // text of an object entry; plain strings (shot logs, loop.js
+      // unshifts) draw unchanged.
+      var entry = recent[i];
+      var line = (entry && typeof entry === 'object') ? (entry.text || '') : entry;
+      th.text(ctx, String(line), X + 26, y, th.font(13, 600), th.C.cream, 'left', 'alphabetic');
     }
   }
 

@@ -25,6 +25,15 @@
       ? state.fogFrontAU
       : Math.max(0, startAU - (newSol - 1) * 1.0);
     events.push('Fog advances to tier ' + tier + '. Front ' + au.toFixed(1) + ' AU — closing.');
+    // Fix 3-4: the front has passed chart systems — the fog swallows
+    // them by name (discovery log + takenSites + route flags, via
+    // fogSwallow). Guarded once-per-sol, so this is a no-op when the
+    // live choke points (solClock / timeSkip) already swallowed this
+    // sol; this module is unwired in the live loop today, so the call
+    // is the semantic home, not the live trigger.
+    if (BOB.fog && BOB.fog.fogSwallow && BOB.fog.fogSwallow.applySol) {
+      BOB.fog.fogSwallow.applySol(state);
+    }
     if (newSol === 5 && state.beacons) {
       var outer = null;
       state.beacons.forEach(function (b) { if (b.lit && !b.doomed) outer = b; });
