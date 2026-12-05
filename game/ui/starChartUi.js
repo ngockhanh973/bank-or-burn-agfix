@@ -308,6 +308,19 @@
       }
     }
 
+    // P1-depth (verdict L7, 06/12): one line naming the four find tiers
+    // and their base values, so the depth leg can see the second value
+    // system behind the route cards' Cache/Relic/Wonder kinds. Display
+    // only: the bases come from th.FIND_BASE (Glint 9 / Cache 18 /
+    // Relic 32 / Wonder 52 — the audited numbers; +189 = 18 x 6 x 1.75).
+    // It sits in the empty band between the plot bottom (y 489) and the
+    // legend (baseline 523): baseline 505, 12px, 440px in the widest
+    // fallback font, clear of the lowest system label (ends ~y 485).
+    var fb = th.FIND_BASE || { Glint: 9, Cache: 18, Relic: 32, Wonder: 52 };
+    th.text(ctx, 'FIND VALUES — GLINT ' + fb.Glint + ' · CACHE ' + fb.Cache +
+      ' · RELIC ' + fb.Relic + ' · WONDER ' + fb.Wonder + ' (× CHAIN × FOG)',
+      rect.x + 16, rect.y + rect.h - 40, th.font(12, 800), th.C.gold, 'left', 'alphabetic');
+
     // Legend.
     var lx = rect.x + 16, ly = rect.y + rect.h - 22;
     for (k = 1; k <= 5; k++) {
