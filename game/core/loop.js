@@ -60,14 +60,21 @@
       fpsTime = 0;
     }
     // Fixed-step accumulator: gameplay advances in 1/60s steps.
+    // Snapshot discrete presses once per frame (input.beginFrame) and
+    // consume them after each step (input.endStep), so one keypress acts
+    // exactly once even when a frame runs several steps.
+    BOB.core.input.beginFrame();
     acc += dt;
     var steps = 0;
     while (acc >= STEP && steps < 5) {
       update(STEP, state);
+      BOB.core.input.endStep();
       acc -= STEP;
       steps += 1;
     }
     if (steps === 5) acc = 0;
+    // The render clock: time-based flicker/pulse/twinkle all read it.
+    state.time = state.playTime;
     draw(state);
     BOB.core.input.endFrame();
   }
@@ -242,16 +249,31 @@
   // ---- per-tick update (play mode only; shot modes are frozen scenes) ----
   function update(dt, state) {
     if (!state) return;
-    if (state.mode === 'thesis' || state.mode === 'stranded' || state.mode === 'debrief') {
+    var input = BOB.core.input;
+    // Frozen shot modes still breathe; stranded / debrief overlays have
+    // working buttons (F tows, R starts a new run) so the player is
+    // never stuck on a dead screen.
+    if (state.mode === 'thesis') {
+      updateAmbient(dt, state);
+      return;
+    }
+    if (state.mode === 'stranded') {
+      if (input.wasPressed('R')) { BOB.core.gameState.resetRun(state.seed); return; }
+      if (input.wasPressed('F')) { towToBeacon(state); return; }
+      updateAmbient(dt, state);
+      return;
+    }
+    if (state.mode === 'debrief') {
+      if (input.wasPressed('R')) { BOB.core.gameState.resetRun(state.seed); return; }
       updateAmbient(dt, state);
       return;
     }
     if (state.mode === 'paused') {
-      if (BOB.core.input.wasPressed('P') || BOB.core.input.wasPressed('ESCAPE')) state.mode = 'play';
+      if (input.wasPressed('P') || input.wasPressed('ESCAPE')) state.mode = 'play';
+      if (input.wasPressed('R')) { BOB.core.gameState.resetRun(state.seed); return; }
       return;
     }
     state.playTime += dt;
-    var input = BOB.core.input;
 
     if (input.wasPressed('P') || input.wasPressed('ESCAPE')) { state.mode = 'paused'; return; }
     if (input.wasPressed('R')) { BOB.core.gameState.resetRun(state.seed); return; }
@@ -291,6 +313,15 @@
       return;
     }
 
+    // --- click-to-course autopilot (bug 6): a canvas click plots a
+    // course and the ship flies it on its own until it arrives or the
+    // player takes the stick (W/A/D/S clears the course). ---
+    var click = input.consumeClick();
+    if (click && click.y >= 90) { // ignore clicks on the top bar
+      var target = BOB.core.camera.toWorld(click.x, click.y);
+      state.course = { x: target.x, y: target.y };
+      BOB.core.events.emit('course', { x: target.x, y: target.y });
+    }
     // --- thrust / turn / brake ---
     var ship = state.ship;
     var engineBonus = 0;
@@ -300,10 +331,35 @@
           BOB.core.constants.REFIT_ENGINE_BONUS[parseInt(state.refits[i].slice(-1), 10) - 1]);
       }
     }
+    // Autopilot: turn toward the plotted course and thrust when roughly
+    // aligned; coast in close so the ship settles on the target.
+    var autoThrust = false;
+    var manual = input.isDown('W') || input.isDown('A') || input.isDown('D') || input.isDown('S');
+    if (state.course && manual) state.course = null; // player took over
+    if (state.course) {
+      var cdx = state.course.x - ship.x, cdy = state.course.y - ship.y;
+      var cdist = Math.hypot(cdx, cdy);
+      if (cdist < 50) {
+        state.course = null;
+        ship.vx *= 0.25; ship.vy *= 0.25; // settle on the target
+        BOB.core.events.emit('course', { arrived: true });
+      } else {
+        var want = Math.atan2(cdy, cdx);
+        var cdiff = want - ship.heading;
+        while (cdiff > Math.PI) cdiff -= Math.PI * 2;
+        while (cdiff < -Math.PI) cdiff += Math.PI * 2;
+        var cturn = Math.max(-1, Math.min(1, cdiff * 2.5));
+        ship.heading += cturn * BOB.core.constants.TURN_RATE * dt;
+        if (Math.abs(cdiff) < 0.6 && state.oil > 0) {
+          // Far: thrust when aligned. Close: only if slow, else coast.
+          if (cdist > 120 || Math.hypot(ship.vx, ship.vy) < 90) autoThrust = true;
+        }
+      }
+    }
     var thrusting = false;
     if (input.isDown('A')) ship.heading -= BOB.core.constants.TURN_RATE * dt;
     if (input.isDown('D')) ship.heading += BOB.core.constants.TURN_RATE * dt;
-    if (input.isDown('W') && state.oil > 0) {
+    if ((input.isDown('W') || autoThrust) && state.oil > 0) {
       thrusting = true;
       var cost = BOB.core.constants.OIL_THRUST_PER_SECOND * dt * (1 - engineBonus);
       // Ileen Voss, Fears the Dark: extra oil in fog tier 4+ unless near
@@ -321,9 +377,13 @@
       ship.vy += Math.sin(ship.heading) * acc * dt;
       BOB.core.events.emit('thrust', { oilSpent: cost });
       if (Math.random() < 0.6) {
-        state.particles.push({ x: ship.x - Math.cos(ship.heading) * 30, y: ship.y - Math.sin(ship.heading) * 30, life: 0.5, max: 0.5 });
+        // The plume renderer reads state.thrustParticles; the old code
+        // pushed into state.particles, which nothing ever drew.
+        state.thrustParticles = state.thrustParticles || [];
+        state.thrustParticles.push({ x: ship.x - Math.cos(ship.heading) * 78, y: ship.y - Math.sin(ship.heading) * 78, life: 0.45, maxLife: 0.45, size: 2 + Math.random() * 2.5 });
       }
     }
+    state.thrusting = thrusting;
     if (input.isDown('S')) {
       ship.vx *= Math.pow(BOB.core.constants.BRAKE_RATE, dt * 60);
       ship.vy *= Math.pow(BOB.core.constants.BRAKE_RATE, dt * 60);
@@ -345,21 +405,43 @@
     ship.x = BOB.core.math2d.clamp(ship.x, 40, BOB.core.camera.worldWidth - 40);
     ship.y = BOB.core.math2d.clamp(ship.y, 40, BOB.core.camera.worldHeight - 40);
 
-    // --- scan ping ---
+    // --- scan ping: the ring must actually draw (scanPingRender needs
+    // age/maxAge, which the old code never set), and the scan must
+    // reveal the finds it covers (lit green diamonds + a bearing tick)
+    // long enough for the player to fly to them. ---
     state.scanCooldown = Math.max(0, state.scanCooldown - dt);
     if (input.wasPressed('SPACE')) {
       if (state.scanCooldown <= 0) {
         state.scanCooldown = BOB.core.constants.SCAN_COOLDOWN_SECONDS;
         var r = scanRadius(state);
-        state.scanPing = { x: ship.x, y: ship.y, r: 10, maxR: r, alpha: 0.9 };
+        var bearing = null;
+        var bestD = Infinity;
+        for (var gi = 0; gi < state.glints.length; gi += 1) {
+          var gg = state.glints[gi];
+          if (gg.found) continue;
+          var gd = BOB.core.math2d.distance(ship.x, ship.y, gg.x, gg.y);
+          if (gd <= r) {
+            gg.lit = true;
+            gg.revealUntil = state.playTime + 8; // visible long enough to reach
+            if (gd < bestD) { bestD = gd; bearing = Math.atan2(gg.y - ship.y, gg.x - ship.x); }
+          }
+        }
+        state.scanPing = { x: ship.x, y: ship.y, r: 10, maxR: r, alpha: 0.9, age: 0, maxAge: r / 260, bearing: bearing };
         BOB.core.events.emit('scan', { radius: r });
         BOB.audio.pingSound.play();
       }
     }
     if (state.scanPing) {
-      state.scanPing.r += dt * 260;
-      state.scanPing.alpha = Math.max(0, 0.9 * (1 - state.scanPing.r / state.scanPing.maxR));
-      if (state.scanPing.r >= state.scanPing.maxR) state.scanPing = null;
+      var ping = state.scanPing;
+      ping.age += dt;
+      ping.r += dt * 260;
+      ping.alpha = Math.max(0, 0.9 * (1 - ping.r / ping.maxR));
+      if (ping.age >= ping.maxAge || ping.r >= ping.maxR) state.scanPing = null;
+    }
+    // Revealed glints dim again once their reveal window ends.
+    for (var ri = 0; ri < state.glints.length; ri += 1) {
+      var rg = state.glints[ri];
+      if (rg.lit && rg.revealUntil != null && state.playTime > rg.revealUntil) rg.lit = false;
     }
 
     // --- glints: spawn, then collect on contact ---
@@ -420,9 +502,10 @@
       state.popups[p].life -= dt;
       if (state.popups[p].life <= 0) state.popups.splice(p, 1);
     }
-    for (var q = state.particles.length - 1; q >= 0; q -= 1) {
-      state.particles[q].life -= dt;
-      if (state.particles[q].life <= 0) state.particles.splice(q, 1);
+    var tp = state.thrustParticles || [];
+    for (var q = tp.length - 1; q >= 0; q -= 1) {
+      tp[q].life -= dt;
+      if (tp[q].life <= 0) tp.splice(q, 1);
     }
 
     BOB.core.camera.update(dt, state);
@@ -432,8 +515,31 @@
   function updateAmbient(dt, state) {
     state.playTime += dt;
     if (state.scanPing) {
-      state.scanPing.r = 120 + Math.sin(state.playTime * 1.5) * 40;
+      // Loop the ping age so the ring keeps expanding (scanPingRender
+      // draws from age/maxAge); keep r in sync for the fallback path.
+      var ping = state.scanPing;
+      if (ping.maxAge == null) ping.maxAge = (ping.maxR || 320) / 260;
+      if (ping.age == null) ping.age = 0;
+      ping.age += dt;
+      if (ping.age >= ping.maxAge) ping.age = 0;
+      ping.r = (ping.maxR || 320) * (0.15 + 0.85 * (ping.age / ping.maxAge));
+      ping.alpha = 0.9 * (1 - ping.age / ping.maxAge);
     }
+  }
+
+  // The stranded tow: the stranded overlay offers "F TOW TO BEACON"
+  // for 20 oil. The ship wakes up next to the brightest beacon with a
+  // minimum oil reserve and the run continues (chain kept).
+  function towToBeacon(state) {
+    var near = nearestBeacon(state);
+    if (!near.beacon) return;
+    state.ship.x = near.beacon.x + 120;
+    state.ship.y = near.beacon.y;
+    state.ship.vx = 0;
+    state.ship.vy = 0;
+    state.oil = Math.max(20, state.oil);
+    state.mode = 'play';
+    BOB.core.events.emit('tow', { beacon: near.beacon.id });
   }
 
   // ---- draw dispatch ----

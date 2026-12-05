@@ -37,17 +37,22 @@
   ];
 
   function routeCard(ctx, th, x, y, w, h, r, i) {
+    // Live state routes use {id, label, fogTier} (no key/name/fogMult);
+    // staged defaults use {key, name, fogMult}. Normalise both shapes.
+    var key = r.key || r.id || 'ABC'[i] || '?';
+    var name = r.name || r.label || '';
+    var fogMult = (typeof r.fogMult === 'number') ? r.fogMult : th.FOG[th.clamp(r.fogTier || 1, 1, 5)].mult;
     th.panel(ctx, x, y, w, h, {
       fill: th.C.panelDark, stroke: 'rgba(245, 185, 66, 0.4)', strokeWidth: 1.2, radius: 10, shadow: false
     });
-    th.text(ctx, 'ROUTE ' + r.key + ' — ' + r.name, x + 14, y + 26,
+    th.text(ctx, 'ROUTE ' + key + ' — ' + name, x + 14, y + 26,
       th.font(16, 800), TITLE_COLORS[i % 3], 'left', 'alphabetic');
     th.text(ctx, 'RISK · ◆ BEACON', x + w - 14, y + 24, th.font(11, 700), th.C.coralSoft, 'right', 'alphabetic');
     th.text(ctx, '-> ' + r.target + ' (' + r.sites + ' sites)', x + 14, y + 52,
       th.font(15, 800), th.C.cream, 'left', 'alphabetic');
     th.text(ctx, 'Burn ' + r.burn + ' chart' + (r.burn === 1 ? '' : 's') + ' · ' + r.oil + ' oil · ' + r.sols + ' sol',
       x + 14, y + 76, th.font(14, 600), th.C.cream, 'left', 'alphabetic');
-    th.text(ctx, 'Fog T' + r.fogTier + ' (x' + Number(r.fogMult).toFixed(2) + ') · Next find ~+' + th.fmt(r.nextFind),
+    th.text(ctx, 'Fog T' + r.fogTier + ' (x' + Number(fogMult).toFixed(2) + ') · Next find ~+' + th.fmt(r.nextFind),
       x + 14, y + 100, th.font(14, 700), th.C.gold, 'left', 'alphabetic');
     th.text(ctx, 'Spends ' + r.burn + ' lowest chart(s) from hold to warp.',
       x + 14, y + 122, 'italic 11px "Trebuchet MS", Verdana, sans-serif', th.C.muted, 'left', 'alphabetic');

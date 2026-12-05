@@ -76,8 +76,15 @@
       640, 116, th.headlineFont(34), th.C.white, 'center', 'alphabetic');
 
     // Broken chain label near the ship.
-    var shipX = th.num(state, ['ship.screenX', 'ship.x'], 560);
-    var shipY = th.num(state, ['ship.screenY', 'ship.y'], 210);
+    // The ship's screen position: staged shots already carry screen
+    // coords, but in live play ship.x/y are world coords and must go
+    // through the camera or the label lands off-screen.
+    var shipScreen = null;
+    if (!state.shot && state.ship && root.BOB.core && root.BOB.core.camera && root.BOB.core.camera.toScreen) {
+      shipScreen = root.BOB.core.camera.toScreen(state.ship.x, state.ship.y);
+    }
+    var shipX = shipScreen ? shipScreen.x : th.num(state, ['ship.screenX', 'ship.x'], 560);
+    var shipY = shipScreen ? shipScreen.y : th.num(state, ['ship.screenY', 'ship.y'], 210);
     th.text(ctx, 'x' + chain + ' BROKEN', shipX, shipY, th.headlineFont(28), th.C.coral, 'center', 'alphabetic');
     ctx.save();
     ctx.strokeStyle = th.C.gold; ctx.lineWidth = 3;

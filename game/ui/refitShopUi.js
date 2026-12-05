@@ -61,10 +61,29 @@
     if (!th) return;
     rect = rect || { x: X, y: Y, w: W, h: H };
     var R = th.THESIS_REF;
-    var refits = th.arr(state, ['refits'], null) || DEFAULT_REFITS;
+    // Live state refits are id strings ('engine-t1', 'scanner-t2');
+    // the shop cards need catalog objects. Normalise: string ids (or
+    // none yet) build the shop from the reference catalog with owned
+    // ids installed; a missing refits field keeps the catalog as-is.
+    var raw = th.arr(state, ['refits'], null);
+    var refits;
+    if (raw && raw.length && typeof raw[0] === 'object') {
+      refits = raw;
+    } else if (raw) {
+      var owned = {};
+      var oi;
+      for (oi = 0; oi < raw.length; oi++) owned[raw[oi]] = true;
+      refits = DEFAULT_REFITS.map(function (d) {
+        var copy = {}, k;
+        for (k in d) copy[k] = d[k];
+        copy.installed = !!owned[d.line.toLowerCase() + '-t' + d.tier];
+        return copy;
+      });
+    } else {
+      refits = DEFAULT_REFITS;
+    }
     var installedCount = 0, i;
     for (i = 0; i < refits.length; i++) if (refits[i].installed) installedCount++;
-    if (!th.arr(state, ['refits'], null)) installedCount = R.refits;
     var credits = th.num(state, ['credits'], R.credits);
     var oil = th.num(state, ['oil'], R.oil);
     var oilMax = th.num(state, ['oilMax'], R.oilMax);

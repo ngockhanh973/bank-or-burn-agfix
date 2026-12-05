@@ -156,6 +156,7 @@
     state.solSecondsLeft = 66;
     state.longDarkSeconds = 294; // 04:54
     state.ship = { x: 640, y: 400, heading: 0, vx: 60, vy: 0 };
+  state.thrusting = true; // the reference thesis shows the thrust flame
     state.oil = 66;
     state.chain = 6;
     state.hold = { charts: 387, count: 3, max: 10 };

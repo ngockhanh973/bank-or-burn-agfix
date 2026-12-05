@@ -48,13 +48,28 @@
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = 'rgba(10,25,20,0.7)';
-        var label = '+' + (g.value != null ? g.value : 189);
+        // The label is the real next-find value: an explicit value on
+        // the glint wins (staged caches +189, stranded cache +36);
+        // spawned glints carry value 0 and must be priced live from
+        // state (base x chain x fog), never shown as "+0".
+        var v = (g.value != null && g.value > 0) ? g.value : glintRender._liveValue(state, g);
+        var label = '+' + v;
         var w = ctx.measureText(label).width;
         ctx.fillRect(g.x + r + 8, g.y - 13, w + 10, 26);
         ctx.fillStyle = '#7dff9e';
         ctx.fillText(label, g.x + r + 13, g.y + 1);
         ctx.restore();
       });
+    },
+
+    _liveValue: function (state, g) {
+      // Same formula as the collect path in loop.js (base x chain x fog).
+      var C = (ROOT.core && ROOT.core.constants) || null;
+      var base = (C && C.FIND_BASE && C.FIND_BASE[g.kind]) || 10;
+      var chain = (state && state.chain) || 1;
+      var fog = (state && state.fogTier) || 1;
+      var mult = (C && C.FOG_MULTIPLIERS) ? C.FOG_MULTIPLIERS[Math.max(0, Math.min(4, fog - 1))] : 1;
+      return Math.round(base * chain * mult);
     },
 
     _hex: function (hex) {

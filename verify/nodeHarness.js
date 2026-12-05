@@ -40,8 +40,10 @@ function fakeCanvas(w, h) {
   const c = {
     width: w || 1280, height: h || 720,
     style: {}, dataset: {},
+    _listeners: {},
     getContext: (kind) => (kind === '2d' ? fakeContext(c) : null),
-    addEventListener() {}, removeEventListener() {},
+    addEventListener(ev, fn) { (c._listeners[ev] = c._listeners[ev] || []).push(fn); },
+    removeEventListener() {},
     getBoundingClientRect: () => ({ left: 0, top: 0, width: c.width, height: c.height }),
     toDataURL: () => 'data:image/png;base64,'
   };
@@ -266,6 +268,26 @@ async function main() {
   function keyDown(k) { (listeners.keydown || []).forEach((fn) => fn({ key: k, preventDefault() {} })); }
   function keyUp(k) { (listeners.keyup || []).forEach((fn) => fn({ key: k, preventDefault() {} })); }
   function tap(k) { keyDown(k); drive(2); keyUp(k); drive(2); }
+  // Drive frames with an exact multiple of the 1/60s step as the frame
+  // time, so a frame runs a known EVEN number of steps (2 or 4): the
+  // old input latch toggled a mode once per step, so an even-step frame
+  // cancelled a single keypress and the toggle never landed.
+  function driveDt(n, ms) {
+    let errs = 0;
+    for (let f = 0; f < n; f++) {
+      playTs += ms;
+      try {
+        if (rafCallback) { const cb = rafCallback; rafCallback = null; cb(playTs); }
+        else if (BOB.core.loop && BOB.core.loop.tick) BOB.core.loop.tick(playTs);
+      } catch (e) {
+        errs += 1;
+        if (errs <= 3) console.log('  PLAY TICK FAIL: ' + (e.stack || e.message).split('\n').slice(0, 2).join(' | '));
+      }
+    }
+    return errs;
+  }
+  function tapDt(k, ms) { keyDown(k); driveDt(1, ms); keyUp(k); driveDt(1, 16); }
+  function mouseDown(x, y) { (mainCanvas._listeners.mousedown || []).forEach((fn) => fn({ clientX: x, clientY: y, preventDefault() {} })); }
   try {
     BOB.core.gameState.resetRun(1);
     let s = BOB.state;
@@ -327,6 +349,144 @@ async function main() {
     failures += playFail;
   } catch (e) {
     console.log('  FAIL play test threw: ' + (e.stack || e.message).split('\n').slice(0, 3).join(' | '));
+    failures += 1;
+  }
+
+  // ---- live fixes (bugs 1-6): the ship must be visible, one press must
+  // act exactly once, the decision screen must be a real screen, the
+  // scan must reveal finds, and click-to-course must fly + dock + bank.
+  console.log('--- live fixes (bugs 1-6) ---');
+  let fixFail = 0;
+  try {
+    // (a) bug 1: the ship is drawn through the camera in live play and
+    // its screen position lands inside the canvas.
+    BOB.core.gameState.resetRun(1);
+    let s = BOB.state;
+    let camApply = 0, shipDraw = 0;
+    const origApply = BOB.core.camera.apply;
+    BOB.core.camera.apply = function (ctx) { camApply += 1; return origApply.call(BOB.core.camera, ctx); };
+    const origShipDraw = BOB.render.shipRender.draw;
+    BOB.render.shipRender.draw = function (ctx, st) { shipDraw += 1; return origShipDraw.call(BOB.render.shipRender, ctx, st); };
+    const eA = drive(60);
+    const sp = BOB.core.camera.toScreen(s.ship.x, s.ship.y);
+    BOB.core.camera.apply = origApply;
+    BOB.render.shipRender.draw = origShipDraw;
+    if (eA > 0) { console.log('  FAIL (a) ship-visible errors: ' + eA); fixFail += 1; }
+    if (camApply === 0) { console.log('  FAIL (a) camera.apply never called in live play (ship off-canvas)'); fixFail += 1; }
+    if (shipDraw === 0) { console.log('  FAIL (a) shipRender.draw never called in live play'); fixFail += 1; }
+    if (sp.x < 0 || sp.x > 1280 || sp.y < 0 || sp.y > 720) { console.log('  FAIL (a) ship screen pos off-canvas: (' + sp.x.toFixed(0) + ',' + sp.y.toFixed(0) + ')'); fixFail += 1; }
+    else if (camApply > 0 && shipDraw > 0) console.log('  PASS (a) ship visible: camera.apply x' + camApply + ', shipRender.draw x' + shipDraw + ', screen (' + sp.x.toFixed(0) + ',' + sp.y.toFixed(0) + ')');
+
+    // (b) bug 3: M and P each toggle exactly once per press, even when
+    // a frame runs 2 steps (33.3ms) or 4 steps (66.7ms).
+    BOB.core.gameState.resetRun(1);
+    s = BOB.state;
+    tapDt('m', 1000 / 30); // 2 steps
+    if (s.mode !== 'decision') { console.log('  FAIL (b) M @2 steps did not open decision (mode ' + s.mode + ')'); fixFail += 1; }
+    tapDt('m', 1000 / 30);
+    if (s.mode !== 'play') { console.log('  FAIL (b) M @2 steps did not return to play (mode ' + s.mode + ')'); fixFail += 1; }
+    tapDt('p', 2000 / 30); // 4 steps
+    if (s.mode !== 'paused') { console.log('  FAIL (b) P @4 steps did not pause (mode ' + s.mode + ')'); fixFail += 1; }
+    tapDt('p', 2000 / 30);
+    if (s.mode !== 'play') { console.log('  FAIL (b) P @4 steps did not un-pause (mode ' + s.mode + ')'); fixFail += 1; }
+    else console.log('  PASS (b) M/P toggle exactly once per press @2 and @4 steps/frame');
+
+    // (c) bug 2: setupDecision sets mode='decision' and the decision
+    // screen draws the star chart + routes + refit (not the thesis HUD).
+    const uiCount = {};
+    const uiOrig = {};
+    for (const n of ['starChartUi', 'routeCardsUi', 'refitShopUi', 'forecastPanelUi', 'topBar', 'decisionBanner']) {
+      const mod = BOB.ui && BOB.ui[n];
+      if (mod && mod.draw) {
+        uiOrig[n] = mod.draw;
+        mod.draw = (function (name, fn) { return function (ctx, st) { uiCount[name] = (uiCount[name] || 0) + 1; return fn.call(mod, ctx, st); }; })(n, mod.draw);
+      }
+    }
+    BOB.core.gameState.setupShot('decision', 1);
+    s = BOB.state;
+    if (s.mode !== 'decision') { console.log('  FAIL (c) setupDecision did not set mode=decision (mode ' + s.mode + ')'); fixFail += 1; }
+    const eC = drive(10);
+    for (const n of Object.keys(uiOrig)) BOB.ui[n].draw = uiOrig[n];
+    if (eC > 0) { console.log('  FAIL (c) decision draw errors: ' + eC); fixFail += 1; }
+    const decDraws = ['starChartUi', 'routeCardsUi', 'refitShopUi', 'forecastPanelUi'].filter((n) => (uiCount[n] || 0) > 0);
+    if (decDraws.length < 4) { console.log('  FAIL (c) decision screen missing panels: drew ' + JSON.stringify(uiCount)); fixFail += 1; }
+    if ((uiCount.topBar || 0) > 0 || (uiCount.decisionBanner || 0) > 0) { console.log('  FAIL (c) decision screen still draws the thesis HUD: ' + JSON.stringify(uiCount)); fixFail += 1; }
+    else if (decDraws.length === 4) console.log('  PASS (c) decision screen draws starChart+routes+refit+forecast, no thesis HUD');
+
+    // (d) bug 4: Space sets a real ping (age/maxAge) and reveals the
+    // finds inside the scan radius as lit green diamonds.
+    BOB.core.gameState.resetRun(1);
+    s = BOB.state;
+    drive(5);
+    const gl0 = (s.glints || [])[0];
+    if (!gl0) { console.log('  FAIL (d) no glints'); fixFail += 1; }
+    else {
+      s.ship.x = gl0.x; s.ship.y = gl0.y; s.ship.vx = 0; s.ship.vy = 0;
+      drive(2);
+      tap(' ');
+      if (!s.scanPing) { console.log('  FAIL (d) scan ping missing'); fixFail += 1; }
+      else {
+        if (typeof s.scanPing.age !== 'number' || typeof s.scanPing.maxAge !== 'number') { console.log('  FAIL (d) scanPing lacks age/maxAge: ' + JSON.stringify(s.scanPing)); fixFail += 1; }
+        const lit = (s.glints || []).filter((g) => g.lit).length;
+        if (lit < 1) { console.log('  FAIL (d) scan revealed 0 glints'); fixFail += 1; }
+        else console.log('  PASS (d) scan: ping age/maxAge set, ' + lit + ' glint(s) lit, bearing ' + (s.scanPing.bearing == null ? 'none' : s.scanPing.bearing.toFixed(2)));
+      }
+    }
+
+    // (e)+(f) bugs 5+6: collect 1 glint, click a distant lit beacon,
+    // autopilot flies there, F banks the hold and resets the chain.
+    BOB.core.gameState.resetRun(1);
+    s = BOB.state;
+    drive(5);
+    const g1 = (s.glints || [])[0];
+    if (!g1) { console.log('  FAIL (e) no glints to collect'); fixFail += 1; }
+    else {
+      s.ship.x = g1.x; s.ship.y = g1.y; s.ship.vx = 0; s.ship.vy = 0;
+      drive(5);
+      if (s.chain < 2) { console.log('  FAIL (e) collect did not raise chain (chain ' + s.chain + ')'); fixFail += 1; }
+      else {
+        const litB = (s.beacons || []).filter((bb) => bb.lit);
+        const target = litB.length ? litB[litB.length - 1] : (s.beacons || [])[0];
+        if (!target) { console.log('  FAIL (e) no beacons'); fixFail += 1; }
+        else {
+          // Park the ship 600px west of the beacon (on-screen, far).
+          s.ship.x = Math.max(60, target.x - 600); s.ship.y = target.y;
+          s.ship.vx = 0; s.ship.vy = 0;
+          drive(40); // let the camera settle on the ship
+          const scr = BOB.core.camera.toScreen(target.x, target.y);
+          mouseDown(scr.x, scr.y);
+          const eClick = drive(2);
+          if (eClick > 0) { console.log('  FAIL (f) click errors: ' + eClick); fixFail += 1; }
+          if (!s.course) { console.log('  FAIL (f) click did not set a course'); fixFail += 1; }
+          else {
+            const courseErr = Math.hypot(s.course.x - target.x, s.course.y - target.y);
+            if (courseErr > 5) { console.log('  FAIL (f) click->world off by ' + courseErr.toFixed(1) + 'px'); fixFail += 1; }
+            else console.log('  PASS (f) click->world: course set within ' + courseErr.toFixed(1) + 'px of the beacon');
+            // Fly until the autopilot arrives (course clears) or 15s.
+            let arrived = false;
+            for (let f = 0; f < 900 && !arrived; f++) {
+              drive(1);
+              if (!s.course) arrived = true;
+            }
+            const dNow = Math.hypot(s.ship.x - target.x, s.ship.y - target.y);
+            if (!arrived) { console.log('  FAIL (e) autopilot never arrived (dist ' + dNow.toFixed(0) + 'px after 15s)'); fixFail += 1; }
+            else if (dNow > 140) { console.log('  FAIL (e) autopilot arrived but ship is ' + dNow.toFixed(0) + 'px from the beacon (>140 dock range)'); fixFail += 1; }
+            else {
+              console.log('  PASS (e) autopilot arrived: ship ' + dNow.toFixed(0) + 'px from the beacon');
+              drive(3); // let dockedAt update
+              const bankedBefore = s.banked, chainBefore = s.chain;
+              tap('f');
+              if (s.banked <= bankedBefore) { console.log('  FAIL (e) F did not bank (' + bankedBefore + ' -> ' + s.banked + ', dockedAt=' + (s.dockedAt && s.dockedAt.name) + ')'); fixFail += 1; }
+              else if (s.chain !== 1) { console.log('  FAIL (e) bank did not reset chain (chain ' + chainBefore + ' -> ' + s.chain + ')'); fixFail += 1; }
+              else console.log('  PASS (e) dock+bank via autopilot: banked ' + bankedBefore + ' -> ' + s.banked + ', chain -> 1');
+            }
+          }
+        }
+      }
+    }
+    failures += fixFail;
+  } catch (e) {
+    console.log('  FAIL live-fixes threw: ' + (e.stack || e.message).split('\n').slice(0, 3).join(' | '));
     failures += 1;
   }
 
