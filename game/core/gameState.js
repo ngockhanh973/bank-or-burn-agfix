@@ -281,6 +281,24 @@
     if (BOB.burn && BOB.burn.routePlanner && BOB.burn.routePlanner.markTakenRoutes) {
       BOB.burn.routePlanner.markTakenRoutes(state);
     }
+    // Fix 3-4 staging (05/12, shot 2 only): the fog ALSO swallowed
+    // Velvetfall this sol — the same live call the sol rollover makes
+    // (fogSwallow.swallowSite), so the chart dims it and labels it
+    // 'LOST TO FOG' in muted fog grey-green next to Driftspire's coral
+    // 'TAKEN BY VEXA'. Velvetfall is the pick: x 0.20, left of the
+    // sol-4 front (0.50) so the live rule would eat it too, and ~100px
+    // from Driftspire on the shot-2 chart so the two labels never
+    // collide. It is NOT a route target, so no route is re-flagged:
+    // route A stays SITE TAKEN, B/C keep 384/624, B stays the pick.
+    // (Sablelight/Tidedeep would flag a route, but Sablelight sits
+    // right of the front at sol 4 and the forecast strip still says
+    // it is swallowed in 1 sol; Tidedeep is the active reroute pick.)
+    if (BOB.fog && BOB.fog.fogSwallow && BOB.fog.fogSwallow.swallowSite) {
+      BOB.fog.fogSwallow.swallowSite(state, 'Velvetfall', 4);
+    }
+    if (BOB.burn && BOB.burn.routePlanner && BOB.burn.routePlanner.markTakenRoutes) {
+      BOB.burn.routePlanner.markTakenRoutes(state);
+    }
     // Reroute: the blocked route is not selectable (select() refuses
     // it), so the active pick is B (Tidedeep). state.route drives
     // input; selectedRoute/routeIndex drives the chart line.
@@ -292,7 +310,8 @@
       'S4 Vexa Marlowe banked +393 — now leads by 159.',
       'S4 Forecast: Sablelight swallowed in 1 sol (Sol 5)',
       'S4 If you find 2 more: chain x8, +410 — if you strand: -387',
-      'S4 Best now: bank at chain x6 — +387 safe, next find only +189'
+      'S4 Best now: bank at chain x6 — +387 safe, next find only +189',
+      'S4 FOG SWALLOWED VELVETFALL — SITE LOST'
     ];
     return state;
   }

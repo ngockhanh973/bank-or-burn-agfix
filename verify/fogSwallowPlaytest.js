@@ -15,8 +15,10 @@
 //   - unflagged routes keep the audited 216 / 384 / 624;
 //   - the discovery-log panel renders the swallow line as text, not
 //     '[object Object]';
-//   - staged shots are untouched (decision: Vexa took Driftspire,
-//     route A 'SITE TAKEN'; thesis: no takenSites; debrief: 1234).
+//   - staged shots: decision stages ONE fog site (Velvetfall, sol 4)
+//     alongside Vexa's Driftspire take — chart shows BOTH labels,
+//     route A stays 'SITE TAKEN', B/C keep 384/624, B stays the pick;
+//     thesis: no takenSites; debrief: 1234.
 // Usage: node verify/fogSwallowPlaytest.js — exit 0 only if every check passes.
 'use strict';
 
@@ -340,20 +342,28 @@ async function main() {
     ' | player banked ' + s.banked + ' (untouched by swallow)');
   check('diagnostic counters module intact', !!BOB.diagnosticCounters, true);
 
-  // ================= Staged shots untouched =================
-  console.log('--- staged shots untouched ---');
+  // ================= Staged shots: decision stages ONE fog site =================
+  // (05/12 shot-2 staging: Velvetfall fog-swallowed alongside Vexa's
+  // Driftspire take — chart must show BOTH labels, routes untouched.)
+  console.log('--- staged shots: decision stages Velvetfall fog-swallow ---');
   BOB.core.gameState.setupShot('decision', 1);
   s = BOB.state;
-  check('decision takenSites still Vexa/Driftspire', JSON.stringify(s.takenSites),
-    JSON.stringify({ Driftspire: { by: 'vexa', byName: 'Vexa Marlowe', sol: 4 } }));
+  check('decision takenSites Vexa/Driftspire + fog/Velvetfall', JSON.stringify(s.takenSites),
+    JSON.stringify({ Driftspire: { by: 'vexa', byName: 'Vexa Marlowe', sol: 4 },
+      Velvetfall: { by: 'fog', byName: 'FOG', sol: 4, fog: true } }));
   check('decision route A label still SITE TAKEN', s.routes[0].label, 'SITE TAKEN');
   check('decision route A nextFind still 0', s.routes[0].nextFind, 0);
   check('decision route B nextFind still 384', s.routes[1].nextFind, 384);
   check('decision route C nextFind still 624', s.routes[2].nextFind, 624);
+  check('decision route B still the active pick', s.selectedRoute, 1);
+  check('decision log has FOG SWALLOWED VELVETFALL line',
+    s.log.some((t) => t.indexOf('FOG SWALLOWED VELVETFALL — SITE LOST') >= 0), true);
   check('decision banked still 746', s.banked, 746);
   const decChart = captureDraw('starChartUi', s);
   check('decision chart still TAKEN BY VEXA', decChart.some((t) => t === 'TAKEN BY VEXA'), true);
-  check('decision chart has no LOST TO FOG', decChart.some((t) => t.indexOf('LOST TO FOG') >= 0), false);
+  check('decision chart now LOST TO FOG (Velvetfall)', decChart.some((t) => t.indexOf('LOST TO FOG') >= 0), true);
+  check('decision chart exactly one LOST TO FOG label',
+    decChart.filter((t) => t.indexOf('LOST TO FOG') >= 0).length, 1);
   BOB.core.gameState.setupShot('thesis', 1);
   s = BOB.state;
   check('thesis has no takenSites', JSON.stringify(s.takenSites || {}), '{}');
