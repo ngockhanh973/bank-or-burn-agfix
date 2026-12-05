@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign make.fun entry — best-space-exploration-game-20261204-1200 (commit 8c172d9)</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 32px auto; padding: 0 16px; color: #111; }
+  h1 { font-size: 20px; }
+  pre { background: #f4f4f4; border: 1px solid #ddd; padding: 12px; white-space: pre-wrap; word-break: break-word; font-size: 13px; }
+  button { font-size: 16px; padding: 12px 20px; cursor: pointer; }
+  #sig { background: #eef7ee; border: 1px solid #9ccc9c; padding: 12px; word-break: break-all; font-size: 13px; display: none; }
+  #err { color: #b00; }
+  .note { color: #555; font-size: 13px; }
+  .warn { background: #fff8e1; border: 1px solid #e6c200; padding: 12px; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>Sign make.fun entry — best-space-exploration-game-20261204-1200</h1>
+<p><b>Commit being signed: <code>8c172d9088947527a50c0ea34a9be048d6e8d7cb</code></b> (C1 — the submission commit). This page itself is NOT part of the submission; it is only a signing helper hosted on GitHub Pages.</p>
+<p class="warn"><b>Time-sensitive:</b> this message is only valid for <b>10 minutes</b> from its <i>Issued At</i> time. The Nonce and Issued At below are generated fresh in your browser when this page loads — check that <i>Issued At</i> is within the last few minutes before signing. If more than ~9 minutes have passed since the page loaded, click <b>Regenerate message</b> to get a fresh one, then sign immediately and send the signature back to Muse right away so it can submit within the 10-minute window.</p>
+<p class="note">This page signs <b>only</b> the exact entry message below with your Phantom / Solflare wallet. Nothing is sent anywhere. The message is 9 lines, LF line breaks, no trailing newline. Sign it, then copy the base58 signature and send it back to Muse.</p>
+<h2>Message to sign (exact bytes)</h2>
+<pre id="msg"></pre>
+<p class="note" id="meta"></p>
+<p><button id="regenBtn">Regenerate message (fresh Nonce + Issued At)</button>
+<button id="signBtn">Sign with Phantom / Solflare</button></p>
+<p id="err"></p>
+<h2>Signature (base58) — copy this and send it to Muse</h2>
+<pre id="sig"></pre>
+<p class="note">Variant note: this page signs the <b>GitHub variant</b> (Repo + Commit lines), for submission with --repo-url. A source-bundle variant would use a <code>Source:</code> line (bundle sha256) in place of Repo — that variant is NOT what this page signs.</p>
+<script>
+const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+function base58encode(bytes) {
+  let zeros = 0;
+  while (zeros < bytes.length && bytes[zeros] === 0) zeros++;
+  const digits = [0];
+  for (let i = zeros; i < bytes.length; i++) {
+    let carry = bytes[i];
+    for (let j = 0; j < digits.length; j++) {
+      carry += digits[j] << 8;
+      digits[j] = carry % 58;
+      carry = (carry / 58) | 0;
+    }
+    while (carry > 0) { digits.push(carry % 58); carry = (carry / 58) | 0; }
+  }
+  let out = "1".repeat(zeros);
+  for (let i = digits.length - 1; i >= 0; i--) out += ALPHABET[digits[i]];
+  return out;
+}
+function freshNonce() {
+  const b = new Uint8Array(16);
+  crypto.getRandomValues(b);
+  return Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
+}
+function buildMessage() {
+  const lines = [
+    'make.fun entry v1',
+    'Domain: make.fun',
+    'Competition: best-space-exploration-game-20261204-1200',
+    'Repo: https://github.com/ngockhanh973/bank-or-burn-agfix',
+    'Commit: 8c172d9088947527a50c0ea34a9be048d6e8d7cb',
+    'Transcripts: e8f60ce89eb8e60ac8a2c415d1fa665da4fca8a5dbb1fe221a63e47b216c0ef6',
+    'Wallet: BhNVcWifP83Zhan9BF2agy7qpBnbumx5XYjGyNmrkJmt',
+    'Nonce: ' + freshNonce(),
+    'Issued At: ' + new Date().toISOString()
+  ];
+  return lines.join('\n'); // LF joins, no trailing newline
+}
+function renderMessage() {
+  const msg = buildMessage();
+  document.getElementById('msg').textContent = msg;
+  document.getElementById('meta').textContent =
+    'Message: ' + new TextEncoder().encode(msg).length + ' bytes, 9 lines, LF, no trailing newline. ' +
+    'Generated in your browser at page load — nothing was fetched from a server.';
+  document.getElementById('sig').textContent = '';
+  document.getElementById('sig').style.display = 'none';
+  document.getElementById('err').textContent = '';
+}
+renderMessage();
+document.getElementById('regenBtn').addEventListener('click', renderMessage);
+document.getElementById('signBtn').addEventListener('click', async () => {
+  const err = document.getElementById('err');
+  const sigBox = document.getElementById('sig');
+  err.textContent = '';
+  try {
+    const provider = window.solana || window.phantom?.solana;
+    if (!provider) { err.textContent = 'No Solana wallet found in this browser. Open this page in Chrome where Phantom / Solflare is installed and unlocked.'; return; }
+    if (provider.connect) { try { await provider.connect(); } catch (e) {} }
+    const msg = document.getElementById('msg').textContent;
+    const encoded = new TextEncoder().encode(msg);
+    const res = await provider.signMessage(encoded, 'utf8');
+    const sigBytes = res.signature || res;
+    const b58 = base58encode(new Uint8Array(sigBytes));
+    sigBox.textContent = b58;
+    sigBox.style.display = 'block';
+  } catch (e) {
+    err.textContent = 'Signing failed: ' + (e && e.message ? e.message : e);
+  }
+});
+</script>
+</body>
+</html>
