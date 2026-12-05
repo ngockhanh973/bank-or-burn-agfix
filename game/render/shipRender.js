@@ -97,10 +97,15 @@
 
       ctx.restore();
 
-      // Ship name, small caps above the hull (not rotated).
+      // Ship name, small caps above the hull (not rotated). Dark
+      // outline so the pale text stays readable where the bright
+      // ringed planet / orbit ring passes behind it.
       ctx.save();
       ctx.font = 'bold 13px Georgia, serif';
       ctx.textAlign = 'center';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(8,20,24,0.9)';
+      ctx.strokeText('LV "PALE LANTERN"', ship.x, ship.y - 52);
       ctx.fillStyle = 'rgba(242,232,213,0.85)';
       ctx.fillText('LV "PALE LANTERN"', ship.x, ship.y - 52);
       ctx.restore();

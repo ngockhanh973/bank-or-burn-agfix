@@ -64,7 +64,12 @@
     var sites = th.num(state, ['debrief.sites', 'sites'], D.sites);
     var sitesTotal = th.num(state, ['debrief.sitesTotal', 'sitesTotal'], D.sitesTotal);
     var bestChain = th.num(state, ['debrief.bestChain'], D.bestChain);
-    var refits = th.num(state, ['debrief.refits', 'refits'], D.refits);
+    // refits is an ARRAY of id strings in live state; th.num() on an
+    // array returns the DEBRIEF_REF fallback (5), so the debrief
+    // always showed 5/12. Count the array (same fix as topBar.js).
+    var refitsRaw = th.pick(state, ['debrief.refits', 'refits'], undefined);
+    var refits = Array.isArray(refitsRaw) ? refitsRaw.length
+      : th.num(state, ['debrief.refits', 'refits'], D.refits);
     var refitsTotal = th.num(state, ['debrief.refitsTotal', 'refitsTotal'], D.refitsTotal);
     var feats = th.num(state, ['debrief.feats', 'feats'], D.feats);
     var featsTotal = th.num(state, ['debrief.featsTotal', 'featsTotal'], D.featsTotal);

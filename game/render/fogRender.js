@@ -85,18 +85,26 @@
       }
       ctx.closePath(); ctx.fill();
 
-      // Label: distance + CLOSING, pinned just right of the wall.
+      // Label: distance + CLOSING, pinned just right of the wall and
+      // BELOW the decision banner (y 92-156). It used to sit at y 96,
+      // directly under the banner's 0.94-opaque fill, so the whole
+      // label was hidden except a sliver + ghost text at the banner's
+      // left edge. Now at y 168 it clears the banner. labelX is
+      // clamped so the 268px plate stays inside the canvas.
       var au = (state && state.fogFrontAU != null) ? state.fogFrontAU : 2.1;
-      var labelX = Math.min(wallX + 18, 1080);
+      var labelX = Math.max(12, Math.min(wallX + 18, 1012));
       ctx.font = 'bold 17px Georgia, serif';
       ctx.textAlign = 'left';
       ctx.fillStyle = 'rgba(10,20,24,0.65)';
-      ctx.fillRect(labelX - 6, 96, 268, 52);
+      // Plate 56 tall (was 52): the two baselines at 190/212 need room
+      // for either textBaseline ('alphabetic' in a real browser, where
+      // save/restore resets it; the Node recorder leaves 'middle').
+      ctx.fillRect(labelX - 6, 168, 268, 56);
       ctx.fillStyle = '#ff8a5c';
-      ctx.fillText('FOG FRONT ' + au.toFixed(1) + ' AU', labelX, 118);
+      ctx.fillText('FOG FRONT ' + au.toFixed(1) + ' AU', labelX, 190);
       ctx.fillStyle = '#f2e8d5';
       ctx.font = 'bold 15px Georgia, serif';
-      ctx.fillText((TIER_NAMES[tier] || '') + '  —  CLOSING', labelX, 140);
+      ctx.fillText((TIER_NAMES[tier] || '') + '  —  CLOSING', labelX, 212);
       ctx.restore();
     },
 

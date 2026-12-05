@@ -20,7 +20,12 @@
     'S4 Burned 1 chart -> Brinegate (T4)',
     'S4 Hollow Star Sextant Crate +180 at chain x5'
   ];
-  var DEFAULT_QUOTE = '"The fog took the last runner at chain x7. — Don\'t be the next."';
+  // Shortened 05/12: the old quote was 350px at 11px italic in the
+  // widest fallback font, but only 244px fits between the header and
+  // the panel edge, so right-align + clip cut its BEGINNING ('...k
+  // the last runner at chain x7.'). This first clause (233px) fits
+  // whole. Any longer override is truncated from the right (see draw).
+  var DEFAULT_QUOTE = '"The fog took the last runner at chain x7."';
 
   function draw(ctx, state) {
     var th = root.BOB.ui.theme;
@@ -35,11 +40,24 @@
       strokeWidth: 1.2, radius: 10, shadow: false
     });
     th.smallCaps(ctx, 'DISCOVERY LOG', X + 12, Y + 19, 13, th.C.gold, 'left');
-    // Story callout, right-aligned, clipped to the panel width.
+    // Story callout on the header row. Right-aligned when it fits;
+    // a longer override is truncated from the RIGHT with an ellipsis
+    // so its beginning stays visible (right-align + clip used to cut
+    // the beginning off at the left). The clip rect stays as a
+    // backstop only; the explicit truncation is what keeps the text
+    // inside the panel.
+    var quoteFont = 'italic 11px "Trebuchet MS", Verdana, sans-serif';
+    var quoteX0 = X + 128, quoteX1 = X + W - 12;
     ctx.save();
-    ctx.beginPath(); ctx.rect(X + 128, Y + 4, W - 140, 20); ctx.clip();
-    th.text(ctx, quote, X + W - 12, Y + 19, 'italic 11px "Trebuchet MS", Verdana, sans-serif',
-      th.C.creamDim, 'right', 'alphabetic');
+    ctx.beginPath(); ctx.rect(quoteX0, Y + 4, W - 140, 20); ctx.clip();
+    ctx.font = quoteFont;
+    if (ctx.measureText(quote).width <= quoteX1 - quoteX0) {
+      th.text(ctx, quote, quoteX1, Y + 19, quoteFont, th.C.creamDim, 'right', 'alphabetic');
+    } else {
+      var q = quote;
+      while (q.length > 1 && ctx.measureText(q + '…').width > quoteX1 - quoteX0) q = q.slice(0, -1);
+      th.text(ctx, q + '…', quoteX0, Y + 19, quoteFont, th.C.creamDim, 'left', 'alphabetic');
+    }
     ctx.restore();
 
     var i, y;

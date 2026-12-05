@@ -85,7 +85,11 @@
     }
     var shipX = shipScreen ? shipScreen.x : th.num(state, ['ship.screenX', 'ship.x'], 560);
     var shipY = shipScreen ? shipScreen.y : th.num(state, ['ship.screenY', 'ship.y'], 210);
-    th.text(ctx, 'x' + chain + ' BROKEN', shipX, shipY, th.headlineFont(28), th.C.coral, 'center', 'alphabetic');
+    // 'x7 BROKEN' was drawn at the ship's centre, straight across the
+    // hull. Drop it below the ship (shipY+78): clear of the hull
+    // (bottom ~shipY+17) and of the broken links at shipY+34, and
+    // above the WHY panel (starts y=435 in the shot).
+    th.text(ctx, 'x' + chain + ' BROKEN', shipX, shipY + 78, th.headlineFont(28), th.C.coral, 'center', 'alphabetic');
     ctx.save();
     ctx.strokeStyle = th.C.gold; ctx.lineWidth = 3;
     var i;
@@ -96,11 +100,15 @@
     }
     ctx.restore();
 
-    // Fog wall label.
-    th.panel(ctx, 415, 235, 170, 28, {
+    // Fog wall label. The text is 196px at 14px bold in the widest
+    // fallback font, but the pill was only 170 wide, so the 'F' was
+    // cut by the pill's left border. Pill widened to 224 (text + 28
+    // padding) and shifted left to centre x=480, so it ends at 592,
+    // clear of the big gold chain number (starts ~611).
+    th.panel(ctx, 368, 235, 224, 28, {
       fill: th.C.panelDarker, stroke: th.C.coral, strokeWidth: 1.5, radius: 7, shadow: false
     });
-    th.text(ctx, 'FOG WALL — ENGULFING', 500, 254, th.font(14, 800), th.C.cream, 'center', 'alphabetic');
+    th.text(ctx, 'FOG WALL — ENGULFING', 480, 254, th.font(14, 800), th.C.cream, 'center', 'alphabetic');
 
     // WHY YOU STRANDED panel.
     th.panel(ctx, 165, 435, 950, 170, {

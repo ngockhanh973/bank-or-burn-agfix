@@ -38,9 +38,20 @@
       }
       ctx.restore();
 
-      // Big gold number above the ship.
+      // Big gold number above the ship. When docked, the ship sits on
+      // the beacon, so the number (centred on the ship at -84) lands
+      // on the beacon name plate (centred on the beacon at -93,
+      // plate -112..-86) — 'x1' covered 'BRINEGATE', 'x2' covered
+      // 'SABLELIGHT'. Offset the number horizontally AWAY from the
+      // docked beacon: 120px puts its centre past the plate
+      // half-width (~80px for the longest name) + the number
+      // half-width (~28px) + margin, whatever the ship's dock offset.
+      var numX = ship.x;
+      if (state && state.dockedAt && typeof state.dockedAt.x === 'number') {
+        numX = ship.x + (ship.x >= state.dockedAt.x ? 120 : -120);
+      }
       ctx.save();
-      ctx.translate(ship.x, ship.y - 84);
+      ctx.translate(numX, ship.y - 84);
       ctx.scale(pulse, pulse);
       ctx.font = 'bold 44px Georgia, serif';
       ctx.textAlign = 'center';
@@ -60,9 +71,14 @@
       // sits at -52, so -36 leaves a 7px clear ink gap below it and
       // stays above the hull/mast (top ~-32). Was overlapping the
       // name by 63px (cosmeticCheck before/after diff).
+      // Dark outline (05/12): the pale caption washes out where the
+      // bright ringed planet / orbit ring passes behind it.
       ctx.save();
       ctx.font = 'bold 12px Georgia, serif';
       ctx.textAlign = 'center';
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = 'rgba(8,20,24,0.9)';
+      ctx.strokeText('C H A I N', ship.x, ship.y - 36);
       ctx.fillStyle = 'rgba(242,232,213,0.9)';
       ctx.fillText('C H A I N', ship.x, ship.y - 36);
       ctx.restore();
