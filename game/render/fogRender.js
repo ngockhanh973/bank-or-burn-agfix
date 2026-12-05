@@ -96,7 +96,14 @@
       // y 168-224 sits exactly on the title's mechanic line (y 208),
       // so the label is skipped in title mode. Wall art unchanged.
       if (!state || state.mode !== 'title') {
-        var au = (state && state.fogFrontAU != null) ? state.fogFrontAU : 2.1;
+        // Fix 3 (05/12): no hard-coded 2.1 fallback — AU is a pure
+        // function of sol (start 6.0, −1.0/sol per solClock), so a
+        // missing fogFrontAU is derived from sol (sol 4 = 3.0); 3.0
+        // when sol is unknown too (= the sol-4 shot value).
+        var startAU = 6.0;
+        try { if (ROOT.core && ROOT.core.constants && ROOT.core.constants.FOG_FRONT_START_AU != null) startAU = ROOT.core.constants.FOG_FRONT_START_AU; } catch (e) { /* keep 6.0 */ }
+        var au = (state && state.fogFrontAU != null) ? state.fogFrontAU
+          : (state && state.sol != null) ? Math.max(0, startAU - (state.sol - 1) * 1.0) : 3.0;
         var labelX = Math.max(12, Math.min(wallX + 18, 1012));
         ctx.font = 'bold 17px Georgia, serif';
         ctx.textAlign = 'left';

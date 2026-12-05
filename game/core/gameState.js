@@ -209,7 +209,8 @@
   // Shot 1 reference numbers (ARCHITECTURE.md): chain x6, hold 3/10 at
   // risk +387, banked 746/1,000, oil 66/100, sol 4/6, Long Dark 04:54,
   // feats 29/60, sites 21/96, refits 2/12, credits 576, next find +189,
-  // strand -387, two caches +189 each, fog front 2.1 AU closing.
+  // strand -387, two caches +189 each, fog front 3.0 AU closing
+  // (6.0 start − 3 sols × 1.0/sol — AU is a pure function of sol, Fix 3).
   function setupThesis(seed) {
     var state = baseShotState(seed);
     state.mode = 'thesis';
@@ -227,7 +228,11 @@
     state.featsDone = 29;
     state.sitesVisited = 21;
     state.fogTier = 4;
-    state.fogFrontAU = 2.1;
+    // Fix 3 (05/12): AU is a pure function of sol — FOG_FRONT_START_AU
+    // 6.0, solClock steps −1.0/sol, so sol 4 = 6.0 − 3×1.0 = 3.0. The old
+    // 2.1 came from the retired continuous-time model and disagreed with
+    // the stranded shot (1.7) at the same sol 4. Both shots now set 3.0.
+    state.fogFrontAU = 3.0;
     state.nextFindValue = 189;
     state.strandLoss = 387;
     state.glints = makeGlintsForThesis();
@@ -265,8 +270,11 @@
   // (the whole thesis hold — hold 387, count 3/10 — so the strand loss
   // EQUALS the thesis hold, never 369), oil 0/100, hold 0/10, banked
   // 746/1,000, sol 4/6, Long Dark 04:06, fog tier 4 (tierAtSol(4) = 4;
-  // tier 5 does not arrive until sol 5), fog front 1.7 AU (thesis 2.1 AU
-  // at Long Dark 04:54 minus 48 s of closing at 1.0 AU per 120 s sol),
+  // tier 5 does not arrive until sol 5), fog front 3.0 AU — same as the
+  // thesis shot: AU is a pure function of sol (6.0 − 3×1.0 = 3.0 at
+  // sol 4), so the 48 s Long Dark gap (04:54 → 04:06) changes seconds
+  // left, never AU. The old 1.7 (thesis 2.1 minus 48 s of closing) came
+  // from the retired continuous-time model and is deleted with it.
   // forecast warned 3 sols ahead, last safe chance bank at Brinegate
   // before tier 5 (tier 5 arrives sol 5 — the deadline, not the
   // current tier, so the wording stays).
@@ -286,7 +294,9 @@
     state.featsDone = 29;
     state.sitesVisited = 21;
     state.fogTier = 4;
-    state.fogFrontAU = 1.7;
+    // Fix 3 (05/12): same sol 4 as the thesis shot, so the same AU —
+    // 6.0 − 3×1.0 = 3.0. See the thesis comment above; the old 1.7 is gone.
+    state.fogFrontAU = 3.0;
     state.nextFindValue = 32;
     state.strandLoss = 387;
     state.totals.lost = 387;
@@ -345,7 +355,9 @@
     // Vexa 1091 (+299) / Corin 1000 (+317) / Juno 848 (+272). All three
     // banked on sol 6 (no strand), and all stay below the player's 1,234
     // — the player holds the lead to win by 143. lastGain drives the
-    // "BANKED +X" status in the debrief standings strip.
+    // debrief strip label, relabelled there (Fix 3) as "SOL 6 LAST BANK
+    // +X": lastGain is the sol-6 bank amount (addBanked sets lastGain =
+    // amount; newSol never resets it), not the rival's total.
     state.rivals = [
       { id: 'vexa', name: 'Vexa Marlowe', banked: 1091, color: '#E4572E', skill: 0.80, lastGain: 299, lastStranded: false, lastLost: 0 },
       { id: 'corin', name: 'Corin Ash', banked: 1000, color: '#7ED957', skill: 0.61, lastGain: 317, lastStranded: false, lastLost: 0 },

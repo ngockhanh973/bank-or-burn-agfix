@@ -79,7 +79,7 @@ thesisHas("state.refits = ['engine-t1', 'scanner-t1']", 'thesis refits 2/12');
 thesisHas('state.credits = 576', 'thesis credits 576');
 thesisHas('state.nextFindValue = 189', 'thesis next find +189');
 thesisHas('state.strandLoss = 387', 'thesis strand -387');
-thesisHas('state.fogFrontAU = 2.1', 'thesis fog front 2.1 AU');
+thesisHas('state.fogFrontAU = 3.0', 'thesis fog front 3.0 AU (6.0 start - 3 sols x 1.0/sol)');
 // The two thesis caches live in makeGlintsForThesis, not setupThesis.
 mustContain('game/core/gameState.js', "kind: 'Cache', base: 18, value: 189", 'thesis caches Cache 18, +189 each');
 
@@ -141,7 +141,7 @@ strHas('state.oil = 0', 'stranded oil 0');
 strHas('state.banked = 746', 'stranded banked 746');
 strHas('state.strandLoss = 387', 'stranded loss 387');
 strHas('state.fogTier = 4', 'stranded fog tier 4 (tier 5 arrives sol 5)');
-strHas('state.fogFrontAU = 1.7', 'stranded fog front 1.7 AU (thesis 2.1 minus 48s closing)');
+strHas('state.fogFrontAU = 3.0', 'stranded fog front 3.0 AU (same sol 4 as thesis — AU is a pure function of sol)');
 strHas('state.totals.lost = 387', 'stranded totals.lost 387');
 strHas('longDarkSeconds = 246', 'stranded Long Dark 04:06 (246s)');
 

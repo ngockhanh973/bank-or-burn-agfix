@@ -191,7 +191,18 @@
         var row = rows[k];
         var nm = row.isPlayer ? 'YOU' : String(row.name || '').toUpperCase();
         var s = '#' + row.rank + ' ' + nm + ' ' + th.fmt(row.banked);
-        if (row.status && !row.isPlayer) s += ' (' + row.status + ')';
+        // Fix 3 (05/12): statusLine's 'BANKED +299' reads as if 299 were
+        // the rival's total — but 1,091 is the total and 299 is only her
+        // LAST bank (sol 6). Relabel HERE, in the debrief strip only
+        // (rivalState.js untouched): 'SOL 6 LAST BANK +299'. lastGain is
+        // the most recent addBanked amount, and newSol deliberately never
+        // resets it, so at the sol-6 debrief it is exactly the sol-6 bank.
+        // STRANDED / NO BANK YET statuses are already unambiguous.
+        var status = row.status || '';
+        if (status.indexOf('BANKED +') === 0) {
+          status = 'SOL ' + (state.sol || 6) + ' LAST BANK +' + status.slice(8);
+        }
+        if (status && !row.isPlayer) s += ' (' + status + ')';
         parts.push(s);
       }
       th.text(ctx, 'RIVAL STANDINGS — FINAL', 70, 688, th.font(13, 800), th.C.gold, 'left', 'alphabetic');
