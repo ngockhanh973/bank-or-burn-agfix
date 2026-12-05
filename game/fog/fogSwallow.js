@@ -25,9 +25,8 @@
 //
 // Route deaths on the linear front, for a live run: A Driftspire (x
 // 0.44) at sol 4, B Tidedeep (0.58) at sol 5, C Sablelight (0.72) at
-// sol 6. The staged forecast line ('Sablelight swallowed in 1 sol
-// (Sol 5)') is frozen shot text; the live rule eats Sablelight one sol
-// later, at sol 6. Nothing else changes: no AU, tier, banked, chain or
+// sol 6. The staged forecast line ('Sablelight swallowed in 2 sols
+// (Sol 6)') now matches the live rule. Nothing else changes: no AU, tier, banked, chain or
 // route number is written here — fogFrontAU stays the solClock value
 // (sol 4 = 3.0 AU), and unflagged routes keep 216 / 384 / 624.
 //

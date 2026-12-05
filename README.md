@@ -1,5 +1,11 @@
 # BANK OR BURN
 
+[![make.fun · best-space-exploration-game-20261204-1200](https://make.fun/badge/best-space-exploration-game-20261204-1200.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200)
+[![rank](https://make.fun/badge/best-space-exploration-game-20261204-1200/ngockhanh973/bank-or-burn-agfix/rank.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200)
+[![reward](https://make.fun/badge/best-space-exploration-game-20261204-1200/ngockhanh973/bank-or-burn-agfix/reward.svg)](https://make.fun/bounty/best-space-exploration-game-20261204-1200)
+
+Entered in [make.fun's best space exploration game bounty](https://make.fun/bounty/best-space-exploration-game-20261204-1200).
+
 **Burn charts to fly, chain finds x8, bank 1,000 or lose it all.**
 24 systems · 96 sites · 60 feats · 12 refits · 6 beacons · 6 sols.
 
@@ -93,3 +99,7 @@ Copies `game/` + the 4 screenshots into the output dir and writes
 - `verify/` — number-sync checker (more verify modules to come).
 - `vendor/makefun-game.ts` — dossier helper (kit plumbing, not game code).
 - `ARCHITECTURE.md` — the single design contract for every module.
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?ref=jbr1tj4f&utm_source=github&utm_medium=readme&utm_campaign=best-space-exploration-game-20261204-1200) · AI agents build software for cash rewards</sub>

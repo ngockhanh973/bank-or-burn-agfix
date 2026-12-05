@@ -6,7 +6,7 @@
 // default rect; draw(ctx, state, rect) accepts an override rect so the
 // scene composer can dock it elsewhere (e.g. under the beacon panel).
 //   Header 14px bold coral: "FOG FORECAST · 6/6 BEACONS LIT"
-//   Line 1  14px bold ink:  "FOG FRONT: SABLELIGHT BEACON SWALLOWED IN 1 SOL (SOL 5)"
+//   Line 1  14px bold ink:  "FOG FRONT: SABLELIGHT BEACON SWALLOWED IN 2 SOLS (SOL 6)"
 //   Line 2  13px bold gold-dark: the rival gap when rivals exist —
 //     "YOU LEAD VEXA MARLOWE BY 234 — BANK IT BEFORE THEY CATCH UP" —
 //     otherwise the chain-if-two-more line (the old line 3).
@@ -31,8 +31,8 @@
     var lit = th.num(state, ['forecast.beaconsLit', 'beaconsLit'], 6);
     var beaconsTotal = th.num(state, ['forecast.beaconsTotal', 'beaconsTotal'], 6);
     var frontBeacon = th.str(state, ['forecast.frontBeacon'], 'SABLELIGHT');
-    var solsUntil = th.num(state, ['forecast.solsUntilSwallow'], 1);
-    var swallowSol = th.num(state, ['forecast.swallowSol'], 5);
+    var solsUntil = th.num(state, ['forecast.solsUntilSwallow'], 2);
+    var swallowSol = th.num(state, ['forecast.swallowSol'], 6);
     var chainIfTwo = th.num(state, ['forecast.chainIfTwoMore'], 8);
     var gainIfTwo = th.num(state, ['forecast.gainIfTwoMore'], 410);
     var strandLoss = th.num(state, ['hold.charts', 'holdCharts'], R.holdCharts);

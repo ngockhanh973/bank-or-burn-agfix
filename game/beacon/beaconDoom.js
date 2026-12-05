@@ -4,7 +4,7 @@
 // as storm/stormEvents.js, so the two converge on the same beacon): on
 // sol 5 the outermost lit beacon — farthest from the home beacon
 // Brinegate (1600, 900) — is doomed. That is Sablelight, matching the
-// decision-shot forecast ("Sablelight swallowed in 1 sol (Sol 5)") and
+// decision-shot forecast ("Sablelight swallowed in 2 sols (Sol 6)") and
 // the sol-5 arc beat ("outer beacon lost"). Doom is permanent and this
 // module only ever sets it; it never clears it. If the ship is docked
 // at the beacon when it is doomed, it is cast off.

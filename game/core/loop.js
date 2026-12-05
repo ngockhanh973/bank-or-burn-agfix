@@ -1198,7 +1198,7 @@
     // Forecast strip under the chart.
     panel(ctx, 20, 582, 500, 118, '#F2E8D5', '#E4572E');
     text(ctx, 'FOG FORECAST · 6/6 BEACONS LIT', 36, 604, 13, '#E4572E', '800');
-    text(ctx, 'FOG FRONT: SABLELIGHT BEACON SWALLOWED IN 1 SOL (SOL 5)', 36, 630, 14, '#12292E', '800');
+    text(ctx, 'FOG FRONT: SABLELIGHT BEACON SWALLOWED IN 2 SOLS (SOL 6)', 36, 630, 14, '#12292E', '800');
     text(ctx, 'EVACUATE OUTER VERGE NOW (+2 CHARTS BURN TO DRIFTSPIRE)', 36, 654, 13, '#12292E', '700');
     text(ctx, 'IF YOU FIND 2 MORE: CHAIN x8, +410 — IF YOU STRAND: -' + state.strandLoss,
       36, 680, 13, '#E4572E', '800');

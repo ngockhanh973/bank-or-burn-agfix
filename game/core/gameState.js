@@ -292,7 +292,7 @@
     // route A stays SITE TAKEN, B/C keep 384/624, B stays the pick.
     // (Sablelight/Tidedeep would flag a route, but Sablelight sits
     // right of the front at sol 4 and the forecast strip still says
-    // it is swallowed in 1 sol; Tidedeep is the active reroute pick.)
+    // it is swallowed in 2 sols (Sol 6); Tidedeep is the active reroute pick.)
     if (BOB.fog && BOB.fog.fogSwallow && BOB.fog.fogSwallow.swallowSite) {
       BOB.fog.fogSwallow.swallowSite(state, 'Velvetfall', 4);
     }
@@ -308,7 +308,7 @@
     state.log = [
       'S4 Vexa Marlowe took Driftspire — reroute.',
       'S4 Vexa Marlowe banked +393 — now leads by 159.',
-      'S4 Forecast: Sablelight swallowed in 1 sol (Sol 5)',
+      'S4 Forecast: Sablelight swallowed in 2 sols (Sol 6)',
       'S4 If you find 2 more: chain x8, +410 — if you strand: -387',
       'S4 Best now: bank at chain x6 — +387 safe, next find only +189',
       'S4 FOG SWALLOWED VELVETFALL — SITE LOST'
