@@ -56,11 +56,15 @@
       ctx.restore();
 
       // Small "CHAIN" caption under the number so it reads at 300px.
+      // Baseline -36 (was -52): the ship name 'LV "PALE LANTERN"'
+      // sits at -52, so -36 leaves a 7px clear ink gap below it and
+      // stays above the hull/mast (top ~-32). Was overlapping the
+      // name by 63px (cosmeticCheck before/after diff).
       ctx.save();
       ctx.font = 'bold 12px Georgia, serif';
       ctx.textAlign = 'center';
       ctx.fillStyle = 'rgba(242,232,213,0.9)';
-      ctx.fillText('C H A I N', ship.x, ship.y - 52);
+      ctx.fillText('C H A I N', ship.x, ship.y - 36);
       ctx.restore();
     }
   };
