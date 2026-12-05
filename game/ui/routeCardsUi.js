@@ -1,16 +1,18 @@
 // routeCardsUi.js — the three route cards, middle column of shot 2.
 // Fresh code, written from ARCHITECTURE.md + the reference shot 2.
+// P2 (verdict L8): the cards were the densest small text on shot 2 —
+// six rows per card at 11-16px, unreadable at 384x240. Each card now
+// has FOUR rows: title 18px, target 16px, ONE big next-find line
+// ("NEXT FIND" 13px over "+384" 40px gold + kind/fog suffix 14px),
+// costs 14px, button. The "RISK · ◆ BEACON" line and the 10px
+// "Spends..." note are gone — the fog tier lives in the big line's
+// suffix and the beacon is on the star chart, so nothing the player
+// decides on is lost. A taken route keeps its coral warning in place
+// of the costs line and a grey SITE TAKEN button.
 // Measured from shot 2 (1280x720): panel x 575-890 (315 wide),
-// y 65-655 (590 tall). Header 15px bold gold y ~92:
-// "PICK 1 OF 3 ROUTES (BURN CHARTS)". Three cards, each ~170 tall:
-//   Card A y 102-272, B y 282-452, C y 462-632 (approx, gap 10).
-//   Title 16px bold (A teal, B gold, C coral): "ROUTE A — NEAR LANE",
-//   right-aligned 11px "RISK · ◆ BEACON".
-//   Target 15px bold cream: "-> Driftspire (4 sites)".
-//   Costs 14px: "Burn 1 chart · 9 oil · 0.3 sol".
-//   Fog/next 14px gold: "Fog T5 (x2.00) · Next find ~+216 (Cache)".
-//   Note 11px muted italic: "Spends 1 lowest chart(s) from hold to warp."
-//   Button 36px tall: "BURN 1 & JUMP TO DRIFTSPIRE" 14px bold.
+// y 117-707 (590 tall, shifted down 52px under the P2 hero header).
+// Header 15px bold gold: "PICK 1 OF 3 ROUTES (BURN CHARTS)".
+// Three cards, each 177 tall, gap 8.
 // Route data comes from state.routes (array of 3: {key, name, target,
 // sites, burn, oil, sols, fogTier, fogMult, nextFind, kind}). Defaults are
 // the exact shot-2 routes. nextFind is computed from kind x chain x fog
@@ -23,7 +25,7 @@
   root.BOB = root.BOB || {};
   root.BOB.ui = root.BOB.ui || {};
 
-  var X = 575, Y = 65, W = 315, H = 590;
+  var X = 575, Y = 117, W = 315, H = 590;
   var DEFAULT_ROUTES = [
     { key: 'A', name: 'NEAR LANE', target: 'Driftspire', sites: 4, burn: 1, oil: 9, sols: 0.3, fogTier: 5, fogMult: 2.00, nextFind: 216, kind: 'Cache' },
     { key: 'B', name: 'MID DRIFT', target: 'Tidedeep', sites: 4, burn: 2, oil: 6, sols: 0.4, fogTier: 5, fogMult: 2.00, nextFind: 384, kind: 'Relic' },
@@ -39,53 +41,77 @@
   function routeCard(ctx, th, x, y, w, h, r, i) {
     // Live state routes use {id, label, fogTier} (no key/name/fogMult);
     // staged defaults use {key, name, fogMult}. Normalise both shapes.
-    // LAYOUT (cosmetic fix 05/12): the title and the "RISK · ◆ BEACON"
-    // label shared one line and overlapped in the wide fallback font
-    // (title 207px + label 104px > 263px inner width), so the risk
-    // label now has its OWN line under the title and every row below
-    // shifts down; the card is 177 tall (was 168) to keep the same
-    // 7px clear of the button. No word or number changed.
+    // LAYOUT P2 (verdict L8): four rows, not six. Title 18px (y+26),
+    // target 16px (y+52), "NEXT FIND" 13px label (y+76) over the big
+    // number 40px gold (baseline y+108) with the kind + fog suffix
+    // 14px on the same baseline, costs 14px (y+130), button 32 tall
+    // (y+h-40, ends 8px clear of the card bottom). The big number is
+    // the whole card: at 384x240 it reads as ~12px, the only route
+    // number the judge needs in one glance. A taken route shows the
+    // same big line greyed ("+0") with the coral warning in place of
+    // the costs line — the flag/select refusal lives in routePlanner,
+    // this is display-only.
     var key = r.key || r.id || 'ABC'[i] || '?';
     var name = r.name || r.label || '';
     var fogMult = (typeof r.fogMult === 'number') ? r.fogMult : th.FOG[th.clamp(r.fogTier || 1, 1, 5)].mult;
-    // A taken route (rival claimed its target; routePlanner flagged it)
-    // is offered flagged, never as a runnable route: the warning the
-    // planner already computed replaces the "Spends..." note, and the
-    // button is a disabled grey "SITE TAKEN" ("SITE LOST" when the fog
-    // swallowed the target — Fix 3-4), not a jump command.
-    // Display-only — the flag/select refusal lives in routePlanner.
     var taken = !!(r.taken || r.blocked);
     th.panel(ctx, x, y, w, h, {
       fill: th.C.panelDark, stroke: 'rgba(245, 185, 66, 0.4)', strokeWidth: 1.2, radius: 10, shadow: false
     });
-    th.text(ctx, 'ROUTE ' + key + ' — ' + name, x + 14, y + 22,
-      th.font(16, 800), TITLE_COLORS[i % 3], 'left', 'alphabetic');
-    th.text(ctx, 'RISK · ◆ BEACON', x + 14, y + 40, th.font(11, 700), th.C.coralSoft, 'left', 'alphabetic');
-    th.text(ctx, '-> ' + r.target + ' (' + r.sites + ' sites)', x + 14, y + 62,
-      th.font(15, 800), th.C.cream, 'left', 'alphabetic');
-    th.text(ctx, 'Burn ' + r.burn + ' chart' + (r.burn === 1 ? '' : 's') + ' · ' + r.oil + ' oil · ' + r.sols + ' sol',
-      x + 14, y + 84, th.font(14, 600), th.C.cream, 'left', 'alphabetic');
-    th.text(ctx, 'Fog T' + r.fogTier + ' (x' + Number(fogMult).toFixed(2) + ') · Next find ~+' + th.fmt(r.nextFind) + (r.kind ? ' (' + r.kind + ')' : ''),
-      x + 14, y + 106, th.font(13, 700), th.C.gold, 'left', 'alphabetic');
+    th.text(ctx, 'ROUTE ' + key + ' — ' + name, x + 14, y + 26,
+      th.font(18, 800), TITLE_COLORS[i % 3], 'left', 'alphabetic');
+    th.text(ctx, '-> ' + r.target + ' (' + r.sites + ' sites)', x + 14, y + 52,
+      th.font(16, 800), th.C.cream, 'left', 'alphabetic');
+    // The big next-find line: label above, value 40px, kind + fog
+    // tier as a 14px suffix on the same baseline. The suffix is
+    // measured off the number so it never overlaps in the wide
+    // fallback font ("+624" 40px + " WONDER · FOG T5 (x2.00)" fits
+    // the 287px inner width; the longest live value "+9,999" steps
+    // the number down to 34px instead of clipping).
+    var bigVal = th.fmtSigned(r.nextFind);
+    var bigSize = 40;
+    var suffix = (r.kind ? r.kind.toUpperCase() + ' · ' : '') + 'FOG T' + r.fogTier +
+      ' (x' + Number(fogMult).toFixed(2) + ')';
+    function textWidth(s, f, px) {
+      var wd = 0;
+      ctx.font = f;
+      try { wd = ctx.measureText(s).width || 0; } catch (e) { wd = 0; }
+      if (!wd || wd < s.length * 3) wd = s.length * px * 0.6;
+      return wd;
+    }
+    // Both parts measured in the real font (the VM has no Trebuchet,
+    // so the fallback width is the real width): the number steps down
+    // only when number + gap + suffix truly exceed the 263px inner
+    // width. Staged "+384" + "RELIC · FOG T5 (x2.00)" fits at 40px.
+    var suffixW = textWidth(suffix, th.font(14, 700), 14);
+    function bigWidth(px) {
+      return textWidth(bigVal, th.headlineFont(px), px);
+    }
+    while (bigSize > 30 && bigWidth(bigSize) + 10 + suffixW > w - 28) bigSize -= 2;
+    th.text(ctx, 'NEXT FIND', x + 14, y + 76, th.font(13, 800), th.C.gold, 'left', 'alphabetic');
+    th.text(ctx, bigVal, x + 14, y + 108, th.headlineFont(bigSize),
+      taken ? th.C.muted : th.C.gold, 'left', 'alphabetic');
+    th.text(ctx, suffix, x + 14 + bigWidth(bigSize) + 10, y + 108,
+      th.font(14, 700), taken ? th.C.muted : th.C.cream, 'left', 'alphabetic');
     if (taken) {
       th.text(ctx, r.warning || 'SITE TAKEN — REROUTE',
-        x + 14, y + 124, th.font(11, 800), th.C.coral, 'left', 'alphabetic');
+        x + 14, y + 130, th.font(14, 800), th.C.coral, 'left', 'alphabetic');
     } else {
-      th.text(ctx, 'Spends ' + r.burn + ' lowest chart(s) from hold to warp.',
-        x + 14, y + 124, 'italic 10px "Trebuchet MS", Verdana, sans-serif', th.C.muted, 'left', 'alphabetic');
+      th.text(ctx, 'Burn ' + r.burn + ' chart' + (r.burn === 1 ? '' : 's') + ' · ' + r.oil + ' oil · ' + r.sols + ' sol',
+        x + 14, y + 130, th.font(14, 600), th.C.cream, 'left', 'alphabetic');
     }
     var b = BTN[i % 3];
-    // Button is 10px wider and the label 12px (was 14px): the longest
-    // label ("BURN 3 & JUMP TO SABLELIGHT VERGE", 285px at 13px) did
-    // not fit the 263px button in the wide fallback font.
+    // Button is 10px wider and the label 13px: the longest label
+    // ("BURN 3 & JUMP TO SABLELIGHT VERGE", 285px at 13px) did not fit
+    // the 263px button in the wide fallback font at 14px.
     if (taken) {
-      th.button(ctx, x + 10, y + h - 46, w - 20, 34,
+      th.button(ctx, x + 10, y + h - 40, w - 20, 32,
         (r.fogLost || r.takenBy === 'FOG') ? 'SITE LOST' : 'SITE TAKEN', null,
         { fill: 'rgba(120, 130, 125, 0.22)', stroke: 'rgba(160, 165, 160, 0.45)', labelSize: 12, labelColor: '#9AA5A0' });
     } else {
-      th.button(ctx, x + 10, y + h - 46, w - 20, 34,
+      th.button(ctx, x + 10, y + h - 40, w - 20, 32,
         'BURN ' + r.burn + ' & JUMP TO ' + String(r.target).toUpperCase(), null,
-        { fill: b.fill, stroke: b.stroke, labelSize: 12, labelColor: b.label });
+        { fill: b.fill, stroke: b.stroke, labelSize: 13, labelColor: b.label });
     }
   }
 
@@ -97,8 +123,10 @@
     th.panel(ctx, rect.x, rect.y, rect.w, rect.h, {
       fill: 'rgba(6, 28, 27, 0.55)', stroke: 'rgba(245, 185, 66, 0.5)', strokeWidth: 1.5, radius: 12
     });
-    // Header 14px (was 15px): 311px in the wide fallback font, 10px
-    // past the panel edge; 14px is 290px and fits with 11px to spare.
+    // Header stays 14px: 311px in the wide fallback font at 15px,
+    // 10px past the panel edge — the VM has no Trebuchet MS, so the
+    // fallback width is the real width. 14px is 290px and fits with
+    // 11px to spare. The big numbers live in the cards, not here.
     th.text(ctx, 'PICK 1 OF 3 ROUTES (BURN CHARTS)', rect.x + 14, rect.y + 26,
       th.font(14, 800), th.C.gold, 'left', 'alphabetic');
     var cardH = 177, gap = 8, y = rect.y + 38, i;

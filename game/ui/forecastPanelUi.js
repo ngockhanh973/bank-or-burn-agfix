@@ -1,6 +1,7 @@
 // forecastPanelUi.js — the fog forecast panel (mechanic #5, track B).
 // A cream panel on the decision screen (shot 2), bottom of the left
-// column: x 28-548 (520 wide), y 556-640 (84 tall) by default; the
+// column: x 28-548 (520 wide), y 605-689 (84 tall) by default (P2,
+// was y 556-640 — shifted down under the hero header); the
 // scene composer may dock it elsewhere through draw(ctx, state, rect).
 // Cream fill, coral header, dark ink text. Exactly TWO lines under
 // the header (fix 2+6, 05/12 — the decision shot was drowning in
@@ -24,7 +25,7 @@
   root.BOB = root.BOB || {};
   root.BOB.ui = root.BOB.ui || {};
 
-  var DEF = { x: 28, y: 556, w: 520, h: 84 };
+  var DEF = { x: 28, y: 605, w: 520, h: 84 };
 
   // The rival gap line, or null when there is no rival to compare
   // against. gap > 0 means the player leads; gap < 0 means the named
@@ -75,18 +76,32 @@
       fill: th.C.cream, stroke: th.C.coral, strokeWidth: 1.5, radius: 10, shadow: false
     });
     var x = rect.x + 14, y = rect.y;
+    // P2: header 14px -> 17px, line 1 14px -> 16px, line 2 13px ->
+    // 15px — the forecast is the rival-gap decision ("VEXA LEADS BY
+    // 130 — BANK NOW"), it has to read at 384x240. Both body lines
+    // auto-fit down (to 13px) when a live value runs long, so they
+    // never clip past the panel. Line 1 drops the word "BEACON"
+    // ("SABLELIGHT SWALLOWED..." — the header already says beacons):
+    // with it the 16px line is 554px in the wide fallback font, past
+    // the 492px inner width; without it, 474px, inside. No number
+    // changed — sols until swallow (2) and the swallow sol (6) stay.
+    function fitSize(s, start, min) {
+      var size = start, wd = 0;
+      while (size > min) {
+        ctx.font = th.font(size, 800);
+        try { wd = ctx.measureText(s).width || 0; } catch (e) { wd = 0; }
+        if (!wd || wd < s.length * 3) wd = s.length * size * 0.6;
+        if (wd <= rect.w - 28) return size;
+        size -= 1;
+      }
+      return min;
+    }
     th.text(ctx, 'FOG FORECAST · ' + lit + '/' + beaconsTotal + ' BEACONS LIT',
-      x, y + 22, th.font(14, 800), th.C.coralDeep, 'left', 'alphabetic');
-    // Line 1 at 14px (was 16px): the 16px line is 614px in the wide
-    // fallback font, 66px past its 520px panel and into the route-C
-    // button (which the taller route cards now put on this row, y 615-629).
-    // At 14px it is 537px in the fallback (ends x 579, 18px clear of the
-    // button at x 597) and ~467px in Trebuchet (ends x 509, inside the
-    // panel). No word or number changed.
-    th.text(ctx, 'FOG FRONT: ' + frontBeacon + ' BEACON SWALLOWED IN ' + solsUntil +
-      ' SOL (SOL ' + swallowSol + ')',
-      x, y + 46, th.font(14, 800), th.C.ink, 'left', 'alphabetic');
-    th.text(ctx, line2, x, y + 68, th.font(13, 800),
+      x, y + 24, th.font(17, 800), th.C.coralDeep, 'left', 'alphabetic');
+    var line1 = 'FOG FRONT: ' + frontBeacon + ' SWALLOWED IN ' + solsUntil +
+      ' SOL (SOL ' + swallowSol + ')';
+    th.text(ctx, line1, x, y + 52, th.font(fitSize(line1, 16, 13), 800), th.C.ink, 'left', 'alphabetic');
+    th.text(ctx, line2, x, y + 76, th.font(fitSize(line2, 15, 13), 800),
       gapLine ? th.C.coralDeep : '#8A6D1B', 'left', 'alphabetic');
   }
 

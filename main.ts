@@ -47,9 +47,17 @@ mkdirSync(outDir, { recursive: true });
 cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 
 // The four screenshots, in name order; the first by name is the cover:
-// 1-thesis (thesis gameplay, chain x6, +189), 2-decision (star chart +
-// routes, Vexa has taken Driftspire), 3-stranded (fail at chain x7),
-// 4-debrief (Chartmaster, banked 1,299 = 1,234 finds + 65 interest).
+// 1-thesis (thesis gameplay, chain x6, +189 — P2 adds the discovery
+// banner "FOUND THE BRINE CACHE +189" under the hero band),
+// 2-decision (star chart + routes, Vexa has taken Driftspire — P2
+// hero header "BANK +387 OR PUSH FOR +384" + roomier route cards
+// with 40px next-find numbers), 3-stranded (fail at chain x7),
+// 4-debrief (Chartmaster, banked 1,299 = 1,234 finds + 65 interest —
+// P2 timeline deltas 18px, postmortem headline 24px).
+// P2 acceptance, verified by eye: shots 2 and 4 read at 384x240 —
+// the headline and the big decision numbers (+387/+384, +0/+384/
+// +624, timeline +225…+272) in one glance, small panel text aside,
+// which matches how the winning entries read at that size.
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,

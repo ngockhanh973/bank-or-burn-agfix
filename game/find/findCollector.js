@@ -45,6 +45,21 @@
       (site.systemName || '') + ' ' + (kind ? kind.name : 'find') +
       ' +' + value + ' at chain x' + chain);
     if (BOB.findPopups) BOB.findPopups.spawn(state, site.x, site.y, '+' + value);
+    // P2 (verdict L8): the discovery moment. The banner module reads
+    // this and shows one huge "FOUND THE ..." headline with the real
+    // value and the formula that priced it. The kind name comes from
+    // the catalog entry, the tier from its tier field (lowercase here;
+    // the banner capitalises it for the FIND_BASE lookup). Expires 4 s
+    // after the collect, against playTime; the staged thesis shot sets
+    // its own discovery with no expiry, so this never clears it.
+    var fogTierNow = state.fogTier || 1;
+    state.discovery = {
+      name: kind ? kind.name : 'find',
+      kind: kind ? kind.tier : 'cache',
+      base: base, value: value, chain: chain,
+      fogMult: fogMul(fogTierNow),
+      until: (state.playTime || 0) + 4
+    };
     emit(state, 'find', { kind: site.kindId, base: base, chain: chain,
       fog: state.fogTier || 1, value: value, siteId: site.id });
     return { value: value, chain: newChain, pricedAt: chain, kind: site.kindId };

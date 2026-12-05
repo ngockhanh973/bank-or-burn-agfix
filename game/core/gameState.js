@@ -240,6 +240,17 @@
     state.fogFrontAU = 3.0;
     state.nextFindValue = 189;
     state.strandLoss = 387;
+    // P2 (verdict L8): the discovery moment, staged. The Brine Cache
+    // at (780, 470) has just landed at chain x6 in fog tier 4:
+    // Cache base 18 x chain 6 x fog x1.75 = 189 — the same +189 the
+    // glint label carries. No expiry here (the live collect path sets
+    // until = playTime + 4; the staged shot keeps the banner for the
+    // capture). The banner reads the tier base from FIND_BASE, so the
+    // value it shows is computed, never a second hard-code.
+    state.discovery = {
+      name: 'Brine Cache', kind: 'Cache', base: 18, value: 189,
+      chain: 6, fogMult: 1.75
+    };
     state.glints = makeGlintsForThesis();
     state.scanPing = { x: 640, y: 400, r: 120, maxR: 320, alpha: 0.8 };
     state.dockedAt = null;

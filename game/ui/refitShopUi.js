@@ -1,18 +1,22 @@
 // refitShopUi.js — the refit shop panel, right column of shot 2.
 // Fresh code, written from ARCHITECTURE.md + the reference shot 2.
 // Measured from shot 2 (1280x720): panel x 905-1265 (360 wide),
-// y 65-445 (380 tall).
-//   Header 16px bold gold, y ~92: "REFIT BAY (2/12) · CREDITS 576"
-//   Oil button y 108-152: "BUY +40 OIL (25 CREDITS) · NOW 66/100"
+// y 117-497 (380 tall, shifted down 52px under the P2 hero header).
+//   Header 18px bold gold: "REFIT BAY (2/12) · CREDITS 576"
+//   Oil button: "BUY +40 OIL (25 CREDITS) · NOW 66/100"
 //   4 COMPACT ROWS (fix 2+6, 05/12 — was 12 tier cards, 3 per line,
 //   the single biggest wall of text on the decision screen, I2): one
 //   row per line, each naming the best tier still buyable + its price
 //   + the installed status, e.g. "ENGINE: T2 TWIN — 150 CR" with
 //   "T1 INSTALLED" at the right. Effect text was cut — price and
 //   status are the whole buy decision, and the effect lives in the
-//   refit catalog for the shop itself.
-//   Footer buttons y ~349-433: "BANK NOW (+387 SAFE)" gold fill,
-//   "PUSH ON (CHAIN x7)" teal outline.
+//   refit catalog for the shop itself. P2: rows 13px -> 14px (15px
+//   makes the longest row, "SCANNER: T2 BRASS — 150 CR", touch the
+//   right status in the wide fallback font — the VM has no Trebuchet,
+//   so the fallback width is the real width), 36 tall, step 44.
+//   Footer buttons: "BANK NOW (+387 SAFE)" gold fill, "PUSH ON
+//   (CHAIN x7)" teal outline — P2 labels 17px -> 20px, subs 13px,
+//   so the two decision numbers read at 384x240.
 // Catalog defaults are the shot-2 names/effects; state.refits (array
 // of {line, tier, name, effect, price, installed, locked}) overrides
 // them, and state.credits / state.oil drive the header and oil button.
@@ -43,8 +47,9 @@
   // One compact row per line (fix 2+6): the best tier still buyable
   // (first unowned, unlocked tier; if the next tier is locked, show it
   // as LOCKED) + its price, with the installed tier at the right.
-  // Rows start y+104, 34 tall, step 40: the last ends y+258, 26px
-  // clear of the footer at y+284 (rect.h - 96).
+  // P2: rows start y+104, 36 tall, step 44: the last ends y+272, 12px
+  // clear of the footer at y+284 (rect.h - 96). Main 14px (see the
+  // header comment for why not 15px), status 12px.
   function refitRow(ctx, th, x, y, w, line, tiers) {
     var installedTier = 0, ti;
     for (ti = 0; ti < tiers.length; ti++) if (tiers[ti].installed) installedTier = tiers[ti].tier;
@@ -57,16 +62,16 @@
         if (!tiers[ti].installed) { next = tiers[ti]; break; }
       }
     }
-    th.panel(ctx, x, y, w, 34, {
+    th.panel(ctx, x, y, w, 36, {
       fill: th.C.tealPanel, stroke: 'rgba(245, 185, 66, 0.25)',
       strokeWidth: 1, radius: 7, shadow: false
     });
     var main = line + ': ' + (next ? next.name.toUpperCase() + ' — ' + next.price + ' CR' : 'ALL INSTALLED');
-    th.text(ctx, main, x + 10, y + 22, th.font(13, 800), th.C.cream, 'left', 'alphabetic');
+    th.text(ctx, main, x + 10, y + 23, th.font(14, 800), th.C.cream, 'left', 'alphabetic');
     var status = installedTier ? 'T' + installedTier + ' INSTALLED'
       : (next && next.locked ? 'LOCKED' : '');
     if (status) {
-      th.text(ctx, status, x + w - 10, y + 22, th.font(12, 800),
+      th.text(ctx, status, x + w - 10, y + 23, th.font(12, 800),
         installedTier ? th.C.green : th.C.muted, 'right', 'alphabetic');
     }
   }
@@ -110,29 +115,35 @@
       fill: th.C.panelDark, stroke: 'rgba(245, 185, 66, 0.5)', strokeWidth: 1.5, radius: 12
     });
     var x = rect.x + 16, w = rect.w - 32;
+    // P2: header 16px -> 18px ("REFIT BAY (2/12) · CREDITS 576" is
+    // 324px in the wide fallback font, inside the 328px inner width).
+    // The oil button stays 14px: its 37-char label is 333px at 15px,
+    // 5px past the button edge in the fallback font.
     th.text(ctx, 'REFIT BAY (' + installedCount + '/12) · CREDITS ' + th.fmt(credits),
-      x, rect.y + 28, th.font(16, 800), th.C.gold, 'left', 'alphabetic');
+      x, rect.y + 28, th.font(18, 800), th.C.gold, 'left', 'alphabetic');
 
     th.button(ctx, x, rect.y + 44, w, 44, 'BUY +40 OIL (25 CREDITS) · NOW ' + Math.round(oil) + '/' + oilMax,
       null, { fill: th.C.tealPanel, stroke: th.C.tealBright, labelSize: 14, labelColor: th.C.cream });
 
     // 4 compact rows (fix 2+6, 05/12 — was 12 tier cards): rows start
-    // y+104, 34 tall, step 40; the last ends y+258, 26px clear of the
+    // y+104, 36 tall, step 44; the last ends y+272, 12px clear of the
     // footer buttons at rect.h - 96.
     var y = rect.y + 104, li;
     for (li = 0; li < LINES.length; li++) {
       refitRow(ctx, th, x, y, w, LINES[li], refits.slice(li * 3, li * 3 + 3));
-      y += 40;
+      y += 44;
     }
 
     // Decision footer, exactly as shot 2 places it under the shop.
+    // P2: labels 17px -> 20px, subs 11px -> 13px — the two decision
+    // numbers (+387 safe, +189 next find) read at 384x240.
     var fy = rect.y + rect.h - 96;
     th.button(ctx, x, fy, w, 42, 'BANK NOW (' + th.fmtSigned(holdCharts) + ' SAFE)',
       'SAFE DEPOSIT · CHAIN RESETS x1',
-      { fill: th.C.gold, stroke: th.C.gold, labelSize: 17, labelColor: th.C.ink, subColor: th.C.inkSoft });
+      { fill: th.C.gold, stroke: th.C.gold, labelSize: 20, labelColor: th.C.ink, subSize: 13, subColor: th.C.inkSoft });
     th.button(ctx, x, fy + 50, w, 42, 'PUSH ON (CHAIN x' + Math.min(8, chain + 1) + ')',
       'NEXT FIND ' + th.fmtSigned(nextFind) + ' · RISK -' + th.fmt(holdCharts),
-      { fill: th.C.tealPanel, stroke: th.C.tealBright, labelSize: 17, labelColor: th.C.cream });
+      { fill: th.C.tealPanel, stroke: th.C.tealBright, labelSize: 20, labelColor: th.C.cream, subSize: 13 });
   }
 
   root.BOB.ui.refitShopUi = { draw: draw, X: X, Y: Y, W: W, H: H, DEFAULT_REFITS: DEFAULT_REFITS };

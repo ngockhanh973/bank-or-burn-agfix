@@ -11,17 +11,23 @@
 //     SOLS 6/6 · SITES 30/96 · BEST CHAIN x7 · REFITS 5/12 ·
 //     FEATS 40/60 · OIL BOUGHT 118 · CHARTS BURNED 15.
 //   Timeline panel x 70-1210, y 230-385 (155 tall): header 14px gold,
-//   horizontal line y ~300, 6 nodes: "SOL n" 13px gold above, dot
-//   16px (gold, sol 5 coral — the WIN sol), label 13px bold cream below
-//   ("first bank +225" ... "banked +272 · INT +20"), "Total N" 12px teal.
-//   Each node also carries its sol's bank interest (mechanic #5):
+//   horizontal line y ~300, 6 nodes. P2 (verdict L8): the node labels
+//   were 12-13px — the exact "shot 4 timeline đặc chữ nhỏ" complaint.
+//   Now "SOL n" 16px gold above (the win node reads "SOL 5 — WIN",
+//   the strand node "SOL 4 — STRANDED"), the delta 18px bold cream
+//   below, shortened so it fits the 196px node spacing at 18px
+//   ("+225 FIRST BANK" / "+237 · INT +5" / "-387 · INT +15" — the
+//   "banked +" prefix and the "(WIN)" suffix moved into the SOL
+//   label, the panel header already says these are banked amounts),
+//   "TOTAL N" 15px teal. The strand delta draws coral. Each node
+//   still carries its sol's bank interest (mechanic #5):
 //   "+5 / +9 / +15 / +16 / +20" — the timeline is where the +2%/sol
 //   compounding is PROVEN, sol by sol, and the totals climb 225 / 467 /
 //   760 / 775 / 1,007 / 1,299. The WIN sits on sol 5 (1,007 crosses
 //   1,000), not sol 6.
 //   Postmortem cream panel x 70-1210, y 400-535 (135 tall): header
-//   14px bold coral, headline 20px bold ink, lines 14px, next-run
-//   14px bold gold-dark.
+//   14px bold coral, headline 24px bold ink (P2, was 20px), lines
+//   16px (was 14px), next-run 16px bold gold-dark.
 //   Bottom row y 550-665 (115 tall): guide panel x 70-880 with three
 //   vector icons (flame / chain / beacon) + labels, arrows between;
 //   gold button x 900-1210: "NEW VOYAGE [R]" 24px bold ink +
@@ -138,38 +144,53 @@
       var t = timeline[i];
       var nx = tx0 + (i * (tx1 - tx0)) / Math.max(1, timeline.length - 1);
       var isWin = !!t.win;
-      th.text(ctx, 'SOL ' + t.sol, nx, ty - 24, th.font(13, 800), th.C.gold, 'center', 'alphabetic');
+      var isStrand = (t.lost || 0) > 0;
+      // P2: SOL label 16px, with the event in the label itself —
+      // "SOL 5 — WIN", "SOL 4 — STRANDED" — so the delta line below
+      // can be numbers only and fit at 18px in the 196px node spacing.
+      var solLabel = 'SOL ' + t.sol + (isWin ? ' — WIN' : (isStrand ? ' — STRANDED' : ''));
+      th.text(ctx, solLabel, nx, ty - 24, th.font(16, 800), th.C.gold, 'center', 'alphabetic');
       ctx.save();
       ctx.beginPath(); ctx.arc(nx, ty, 9, 0, Math.PI * 2);
       ctx.fillStyle = isWin ? th.C.coral : th.C.gold; ctx.fill();
       ctx.lineWidth = 2; ctx.strokeStyle = th.C.cream; ctx.stroke();
       ctx.restore();
-      // Per-sol label: finds banked that sol, the interest credited
+      // Per-sol delta: finds banked that sol, the interest credited
       // at its rollover (mechanic #5), and the strand loss when one
       // happened. The loss is read from t.lost, never from a net delta:
       // sol 4 banked 0 finds but earned +15 interest while losing 387
-      // unbanked, so "stranded -387 · INT +15" is the truth and a net
-      // "-372" would be a lie about the loss.
+      // unbanked, so "-387 · INT +15" is the truth and a net "-372"
+      // would be a lie about the loss. P2: 18px bold, shortened —
+      // the "banked +" prefix is dropped (the panel header already
+      // says these are banked amounts) and "(WIN)" moved to the SOL
+      // label, so the longest line ("+225 FIRST BANK", 162px in the
+      // wide fallback font) fits the 196px node spacing. The strand
+      // delta draws coral, the rest cream.
       var intPart = (t.interest || 0) > 0 ? ' · INT +' + th.fmt(t.interest) : '';
-      var deltaTxt;
-      if ((t.lost || 0) > 0) deltaTxt = 'stranded -' + th.fmt(t.lost) + intPart;
-      else if (t.label === 'first bank') deltaTxt = 'first bank +' + th.fmt(t.delta) + intPart;
-      else deltaTxt = 'banked +' + th.fmt(t.delta) + intPart;
-      if (isWin) deltaTxt += ' (WIN)';
-      th.text(ctx, deltaTxt, nx, ty + 30, th.font(13, 800), th.C.cream, 'center', 'alphabetic');
-      th.text(ctx, 'Total ' + th.fmt(t.total), nx, ty + 50, th.font(12, 600), th.C.tealBright, 'center', 'alphabetic');
+      var deltaTxt, deltaColor = th.C.cream;
+      if (isStrand) {
+        deltaTxt = '-' + th.fmt(t.lost) + intPart;
+        deltaColor = th.C.coral;
+      } else if (t.label === 'first bank') deltaTxt = '+' + th.fmt(t.delta) + ' FIRST BANK';
+      else deltaTxt = '+' + th.fmt(t.delta) + intPart;
+      th.text(ctx, deltaTxt, nx, ty + 34, th.font(18, 800), deltaColor, 'center', 'alphabetic');
+      th.text(ctx, 'TOTAL ' + th.fmt(t.total), nx, ty + 58, th.font(15, 700), th.C.tealBright, 'center', 'alphabetic');
     }
 
     // Postmortem.
     th.panel(ctx, 70, 400, 1140, 135, {
       fill: th.C.cream, stroke: th.C.coral, strokeWidth: 1.5, radius: 12
     });
-    th.text(ctx, 'POSTMORTEM & RUN DIAGNOSTIC', 90, 428, th.font(14, 800), th.C.coralDeep, 'left', 'alphabetic');
+    // P2: postmortem headline 20px -> 24px, body lines 14px -> 16px.
+    // The headline ("LOST 387 CHARTS AT SOL 4 — PUSHED TO x7 IN FOG
+    // TIER 4", 749px in the wide fallback font) fits the 1100px inner
+    // width; the two 16px lines (722px / 590px) fit too.
+    th.text(ctx, 'POSTMORTEM & RUN DIAGNOSTIC', 90, 426, th.font(14, 800), th.C.coralDeep, 'left', 'alphabetic');
     th.text(ctx, 'LOST ' + th.fmt(pmLost) + ' CHARTS AT SOL ' + pmSol + ' — PUSHED TO x' + pmChain + ' IN FOG TIER ' + pmTier,
-      90, 458, th.font(20, 800), th.C.ink, 'left', 'alphabetic');
+      90, 458, th.font(24, 800), th.C.ink, 'left', 'alphabetic');
     th.text(ctx, 'FORECAST WARNED ' + pmWarned + ' SOLS AHEAD · LAST SAFE CHANCE: ' + pmLastSafe,
-      90, 484, th.font(14, 600), th.C.inkSoft, 'left', 'alphabetic');
-    th.text(ctx, pmFix, 90, 512, th.font(14, 800), '#8A6D1B', 'left', 'alphabetic');
+      90, 486, th.font(16, 600), th.C.inkSoft, 'left', 'alphabetic');
+    th.text(ctx, pmFix, 90, 514, th.font(16, 800), '#8A6D1B', 'left', 'alphabetic');
 
     // Guide (3 vector icons) + New Voyage button.
     th.panel(ctx, 70, 550, 810, 115, {
@@ -187,7 +208,8 @@
       if (st.icon === 'chain') th.chainLink(ctx, gx + 12, 600, 26, th.C.gold);
       if (st.icon === 'beacon') th.beaconGlyph(ctx, gx + 12, 600, 26, th.C.gold);
       th.text(ctx, st.title, gx + 34, 598, th.font(18, 800), th.C.gold, 'left', 'alphabetic');
-      th.text(ctx, st.sub, gx + 34, 622, th.font(13, 600), th.C.cream, 'left', 'alphabetic');
+      // P2: guide subs 13px -> 14px.
+      th.text(ctx, st.sub, gx + 34, 622, th.font(14, 600), th.C.cream, 'left', 'alphabetic');
       if (i < 2) {
         th.text(ctx, '->', gx + 218, 606, th.font(20, 800), th.C.gold, 'left', 'alphabetic');
       }
@@ -225,8 +247,9 @@
         if (status && !row.isPlayer) s += ' (' + status + ')';
         parts.push(s);
       }
-      th.text(ctx, 'RIVAL STANDINGS — FINAL', 70, 688, th.font(13, 800), th.C.gold, 'left', 'alphabetic');
-      th.text(ctx, parts.join('  ·  '), 70, 708, th.font(12, 700), th.C.cream, 'left', 'alphabetic');
+      // P2: rival strip 13px/12px -> 14px/13px.
+      th.text(ctx, 'RIVAL STANDINGS — FINAL', 70, 688, th.font(14, 800), th.C.gold, 'left', 'alphabetic');
+      th.text(ctx, parts.join('  ·  '), 70, 708, th.font(13, 700), th.C.cream, 'left', 'alphabetic');
     })();
   }
 

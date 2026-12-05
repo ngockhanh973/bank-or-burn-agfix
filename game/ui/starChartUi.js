@@ -1,8 +1,9 @@
 // starChartUi.js — the Fog-Shoal star chart, left panel of shot 2.
 // Fresh code, written from ARCHITECTURE.md + the reference shot 2.
 // The chart takes >=40% of the frame: default rect x 16-560 (544 wide),
-// y 65-545 (480 tall) inside the decision screen; the forecast panel
-// sits below it. Title 15px bold gold y ~92:
+// y 117-597 (480 tall) inside the decision screen, shifted down 52px
+// under the P2 hero header (was y 65-545); the forecast panel sits
+// below it. Title 15px bold gold y ~92:
 // "FOG-SHOAL STAR CHART — 24 SYSTEMS · 96 SITES · 6 BEACONS".
 //   24 systems plotted from state.systems (array of {name, x, y in
 //   0..1 chart space, fogTier 1..5, sites, beacon, visited}); each
@@ -29,7 +30,7 @@
   root.BOB = root.BOB || {};
   root.BOB.ui = root.BOB.ui || {};
 
-  var X = 16, Y = 65, W = 544, H = 480;
+  var X = 16, Y = 117, W = 544, H = 480;
   // x, y are fractions of the chart plotting area.
   var DEFAULT_SYSTEMS = [
     { name: 'Brinegate', x: 0.30, y: 0.44, fogTier: 2, sites: 2, beacon: true, current: true },
@@ -233,7 +234,9 @@
         th.diamond(ctx, cx, cy, 8, col, th.C.cream);
         if (tk) { ctx.restore(); }
         var label = s.name + (typeof s.sites === 'number' ? ' (' + s.sites + ')' : '');
-        var lw = labelWidth(label);
+        // P2: beacon labels 11px -> 12px (measured + drawn at 12px,
+        // so the free-slot check still matches the drawn width).
+        var lw = labelWidth(label, 12);
         var tries = [
           { x: cx + 12, y: cy - 8, align: 'left', box: { x0: cx + 12, y0: cy - 19, x1: cx + 12 + lw, y1: cy - 5 } },
           { x: cx + 12, y: cy + 20, align: 'left', box: { x0: cx + 12, y0: cy + 9, x1: cx + 12 + lw, y1: cy + 23 } },
@@ -244,7 +247,7 @@
           if (labelFree(tries[t].box)) { pick = tries[t]; break; }
           pick = tries[t];
         }
-        th.text(ctx, label, pick.x, pick.y, th.font(11, 700), th.C.cream, pick.align, 'alphabetic');
+        th.text(ctx, label, pick.x, pick.y, th.font(12, 700), th.C.cream, pick.align, 'alphabetic');
         placedLabels.push(pick.box);
       } else {
         ctx.save();
@@ -321,18 +324,20 @@
       ' · RELIC ' + fb.Relic + ' · WONDER ' + fb.Wonder + ' (× CHAIN × FOG)',
       rect.x + 16, rect.y + rect.h - 40, th.font(12, 800), th.C.gold, 'left', 'alphabetic');
 
-    // Legend.
+    // Legend. P2: 11px -> 12px, step 62 -> 72 (five "T1 x1.00" items
+    // at 12px need ~70px each; 5 x 72 + the beacon mark ends ~x470,
+    // clear of the panel edge at 560).
     var lx = rect.x + 16, ly = rect.y + rect.h - 22;
     for (k = 1; k <= 5; k++) {
       ctx.save();
       ctx.beginPath(); ctx.arc(lx, ly - 4, 5, 0, Math.PI * 2);
       ctx.fillStyle = th.FOG[k].color; ctx.fill(); ctx.restore();
       th.text(ctx, 'T' + k + ' x' + th.FOG[k].mult.toFixed(2), lx + 9, ly,
-        th.font(11, 700), th.C.muted, 'left', 'alphabetic');
-      lx += 62;
+        th.font(12, 700), th.C.muted, 'left', 'alphabetic');
+      lx += 72;
     }
     th.diamond(ctx, lx + 6, ly - 4, 6, th.C.gold, th.C.cream);
-    th.text(ctx, 'Beacon', lx + 16, ly, th.font(11, 700), th.C.muted, 'left', 'alphabetic');
+    th.text(ctx, 'Beacon', lx + 16, ly, th.font(12, 700), th.C.muted, 'left', 'alphabetic');
   }
 
   root.BOB.ui.starChartUi = { draw: draw, X: X, Y: Y, W: W, H: H, DEFAULT_SYSTEMS: DEFAULT_SYSTEMS };
