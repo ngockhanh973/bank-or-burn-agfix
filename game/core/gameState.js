@@ -239,9 +239,9 @@
       'S4 Hollow Star Sextant Crate +180 at chain x5'
     ];
     state.rivals = [
-      { name: 'Vexa Marlowe', banked: 512, color: '#E4572E' },
-      { name: 'Corin Ash', banked: 388, color: '#7ED957' },
-      { name: 'Juno Reyes', banked: 291, color: '#7FB3D5' }
+      { id: 'vexa', name: 'Vexa Marlowe', banked: 512, color: '#E4572E', skill: 0.80, lastGain: 201, lastStranded: false, lastLost: 0 },
+      { id: 'corin', name: 'Corin Ash', banked: 388, color: '#7ED957', skill: 0.61, lastGain: 153, lastStranded: false, lastLost: 0 },
+      { id: 'juno', name: 'Juno Reyes', banked: 291, color: '#7FB3D5', skill: 0.46, lastGain: 115, lastStranded: false, lastLost: 0 }
     ];
     BOB.state = state;
     BOB.core.camera.init(state);
@@ -339,6 +339,18 @@
     state.sitesVisited = 30;
     state.fogTier = 5;
     state.fogFrontAU = 0;
+    // Final rival standings (fix 5): the rival sim's EXPECTED sol-6
+    // values, run from the thesis state (sol 4, 512/388/291) forward two
+    // sols with the seeded sim (20-seed average, /tmp/bob-debrief-rivals.js):
+    // Vexa 1091 (+299) / Corin 1000 (+317) / Juno 848 (+272). All three
+    // banked on sol 6 (no strand), and all stay below the player's 1,234
+    // — the player holds the lead to win by 143. lastGain drives the
+    // "BANKED +X" status in the debrief standings strip.
+    state.rivals = [
+      { id: 'vexa', name: 'Vexa Marlowe', banked: 1091, color: '#E4572E', skill: 0.80, lastGain: 299, lastStranded: false, lastLost: 0 },
+      { id: 'corin', name: 'Corin Ash', banked: 1000, color: '#7ED957', skill: 0.61, lastGain: 317, lastStranded: false, lastLost: 0 },
+      { id: 'juno', name: 'Juno Reyes', banked: 848, color: '#7FB3D5', skill: 0.46, lastGain: 272, lastStranded: false, lastLost: 0 }
+    ];
     state.totals = BOB.core.saveRun.referenceDebriefTotals();
     state.summary = BOB.core.saveRun.summarize(state);
     state.log = [
