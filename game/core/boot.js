@@ -28,10 +28,12 @@
     var q = readQuery();
 
     // Fresh state: shot setup when ?shot= is given, otherwise a new run.
+    // A fresh load boots to the title screen (C1); shot loads bypass it.
     if (q.shot) {
       BOB.core.gameState.setupShot(q.shot, q.seed);
     } else {
       BOB.core.gameState.resetRun(q.seed);
+      BOB.state.mode = 'title';
     }
 
     // Init every core module that exists.
@@ -51,6 +53,9 @@
     if (pauseBtn) {
       pauseBtn.addEventListener('click', function () {
         if (!BOB.state) return;
+        // Pause only toggles during play; on the title screen (or a shot
+        // screen) it must not flip the mode out from under the player.
+        if (BOB.state.mode !== 'play' && BOB.state.mode !== 'paused') return;
         BOB.state.mode = BOB.state.mode === 'paused' ? 'play' : 'paused';
       });
     }

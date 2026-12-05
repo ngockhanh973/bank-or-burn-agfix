@@ -268,6 +268,16 @@
       updateAmbient(dt, state);
       return;
     }
+    if (state.mode === 'title') {
+      // Title screen: the run is frozen — playTime and the sol clock do
+      // not advance until the player casts off. W / Enter / any canvas
+      // click starts the run; the click is consumed here so play does
+      // not also plot a course from it.
+      if (input.wasPressed('W') || input.wasPressed('ENTER') || input.consumeClick()) {
+        state.mode = 'play';
+      }
+      return;
+    }
     if (state.mode === 'paused') {
       if (input.wasPressed('P') || input.wasPressed('ESCAPE')) state.mode = 'play';
       if (input.wasPressed('R')) { BOB.core.gameState.resetRun(state.seed); return; }
@@ -548,6 +558,19 @@
     if (!ctx) return;
     ctx.save();
     ctx.clearRect(0, 0, 1280, 720);
+    if (state.mode === 'title') {
+      // The title screen owns the full frame (own backdrop + overlay),
+      // like decision / stranded / debrief own theirs.
+      if (BOB.ui && BOB.ui.titleScreenUi && BOB.ui.titleScreenUi.draw) {
+        BOB.ui.titleScreenUi.draw(ctx, state);
+      } else {
+        // Title module not wired yet (index.html script tag pending):
+        // fall back to the thesis scene so the screen is never blank.
+        drawScene(ctx, state);
+      }
+      ctx.restore();
+      return;
+    }
     if (BOB.render.sceneComposer && BOB.render.sceneComposer.draw) {
       BOB.render.sceneComposer.draw(ctx, state);
     } else {

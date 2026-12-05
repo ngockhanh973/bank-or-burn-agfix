@@ -123,6 +123,7 @@ const ORDER = [
   'ui/decisionModalUi.js', 'ui/discoveryLogUi.js', 'ui/firstMoveHint.js', 'ui/forecastPanelUi.js',
   'ui/pauseUi.js', 'ui/refitShopUi.js', 'ui/routeCardsUi.js', 'ui/starChartUi.js',
   'ui/strandedUi.js', 'ui/debriefUi.js', 'ui/controlsGridUi.js', 'ui/tooltipUi.js',
+  'ui/titleScreenUi.js',
   'core/loop.js', 'core/boot.js'
 ];
 
@@ -487,6 +488,76 @@ async function main() {
     failures += fixFail;
   } catch (e) {
     console.log('  FAIL live-fixes threw: ' + (e.stack || e.message).split('\n').slice(0, 3).join(' | '));
+    failures += 1;
+  }
+
+  // ---- title screen (C1): fresh boot lands on title, W/Enter/click
+  // cast off, playTime frozen on title, ?shot= bypasses title, R/New
+  // Voyage (resetRun) goes straight back to play. ----
+  console.log('--- title screen (C1) ---');
+  let titleFail = 0;
+  try {
+    // Fresh boot with no ?shot=: mode title, title screen drawn.
+    sandbox.location.search = '?seed=1';
+    sandbox.window.location = sandbox.location;
+    BOB.core.boot.init();
+    let s = BOB.state;
+    if (s.mode !== 'title') { console.log('  FAIL boot without ?shot= did not land on title (mode ' + s.mode + ')'); titleFail += 1; }
+    else console.log('  PASS boot without ?shot=: mode title');
+    // Title draws the title screen module and freezes playTime.
+    const origTitleDraw = BOB.ui.titleScreenUi && BOB.ui.titleScreenUi.draw;
+    if (!origTitleDraw) { console.log('  FAIL titleScreenUi.draw missing'); titleFail += 1; }
+    else {
+      let titleDraws = 0;
+      BOB.ui.titleScreenUi.draw = function (ctx, st) { titleDraws += 1; return origTitleDraw.call(BOB.ui.titleScreenUi, ctx, st); };
+      const eT = drive(10);
+      BOB.ui.titleScreenUi.draw = origTitleDraw;
+      if (eT > 0) { console.log('  FAIL title draw errors: ' + eT); titleFail += 1; }
+      if (titleDraws === 0) { console.log('  FAIL title screen never drew in 10 frames'); titleFail += 1; }
+      else console.log('  PASS title draws: titleScreenUi.draw x' + titleDraws + ' in 10 frames');
+      if (s.playTime !== 0) { console.log('  FAIL playTime advanced on title (' + s.playTime + ')'); titleFail += 1; }
+      else console.log('  PASS playTime frozen on title (0)');
+    }
+    // W casts off; playTime starts advancing.
+    tap('w');
+    if (s.mode !== 'play') { console.log('  FAIL W did not cast off (mode ' + s.mode + ')'); titleFail += 1; }
+    else {
+      drive(30);
+      if (s.playTime <= 0) { console.log('  FAIL playTime did not advance after cast-off'); titleFail += 1; }
+      else console.log('  PASS W casts off: mode play, playTime ' + s.playTime.toFixed(2) + 's');
+    }
+    // Enter casts off.
+    BOB.core.boot.init(); // back to title (location still has no ?shot=)
+    s = BOB.state;
+    if (s.mode !== 'title') { console.log('  FAIL re-boot did not return to title (mode ' + s.mode + ')'); titleFail += 1; }
+    else {
+      tap('Enter');
+      if (s.mode !== 'play') { console.log('  FAIL Enter did not cast off (mode ' + s.mode + ')'); titleFail += 1; }
+      else console.log('  PASS Enter casts off');
+    }
+    // Click casts off (and is consumed: it must not also plot a course).
+    BOB.core.boot.init();
+    s = BOB.state;
+    mouseDown(640, 360);
+    drive(3);
+    if (s.mode !== 'play') { console.log('  FAIL click did not cast off (mode ' + s.mode + ')'); titleFail += 1; }
+    else if (s.course) { console.log('  FAIL cast-off click also plotted a course'); titleFail += 1; }
+    else console.log('  PASS click casts off, course not set');
+    // R / resetRun goes straight to play, never back to title.
+    BOB.core.gameState.resetRun(1);
+    s = BOB.state;
+    if (s.mode !== 'play') { console.log('  FAIL resetRun did not go straight to play (mode ' + s.mode + ')'); titleFail += 1; }
+    else console.log('  PASS resetRun (R / New Voyage): straight to play');
+    // ?shot=thesis bypasses the title.
+    sandbox.location.search = '?shot=thesis&seed=1';
+    sandbox.window.location = sandbox.location;
+    BOB.core.boot.init();
+    s = BOB.state;
+    if (s.mode !== 'thesis') { console.log('  FAIL ?shot=thesis did not bypass title (mode ' + s.mode + ')'); titleFail += 1; }
+    else console.log('  PASS ?shot=thesis bypasses title (mode thesis)');
+    failures += titleFail;
+  } catch (e) {
+    console.log('  FAIL title test threw: ' + (e.stack || e.message).split('\n').slice(0, 3).join(' | '));
     failures += 1;
   }
 
