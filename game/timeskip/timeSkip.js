@@ -25,7 +25,10 @@
   var FOG_FRONT_STEP_AU = 0.7; // how far the front closes on a skip
 
   function canSkip(state) {
-    if (!state.docked) return { ok: false, reason: 'NOT DOCKED — SKIP ONLY AT A BEACON' };
+    // Docked is state.dockedAt in the main loop (a beacon object); the
+    // boolean state.docked is only set by execute() itself. Accept
+    // either, or the button could never arm in live play (fix 2+6).
+    if (!state.docked && !state.dockedAt) return { ok: false, reason: 'NOT DOCKED — SKIP ONLY AT A BEACON' };
     if ((state.sol || 1) >= 6) return { ok: false, reason: 'SOL 6 — THE LONG DARK IS HERE, NO DAWN LEFT' };
     return { ok: true, reason: '' };
   }

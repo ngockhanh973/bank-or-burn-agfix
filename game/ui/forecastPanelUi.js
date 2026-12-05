@@ -1,27 +1,26 @@
 // forecastPanelUi.js — the fog forecast panel.
 // Fresh code, written from ARCHITECTURE.md + the reference shot 2.
 // In shot 2 it is the cream panel at the bottom of the left column:
-// x 28-548 (520 wide), y 572-652 (80 tall) inside the star-chart panel.
+// x 28-548 (520 wide), y 556-640 (84 tall) inside the star-chart panel.
 // Cream fill #F2E8D5, dark ink text, coral header. Geometry here is the
 // default rect; draw(ctx, state, rect) accepts an override rect so the
 // scene composer can dock it elsewhere (e.g. under the beacon panel).
 //   Header 14px bold coral: "FOG FORECAST · 6/6 BEACONS LIT"
 //   Line 1  14px bold ink:  "FOG FRONT: SABLELIGHT BEACON SWALLOWED IN 1 SOL (SOL 5)"
-//     (16px before the 05/12 cosmetic fix — it ran 66px past its panel
-//     into the route-C button in the wide fallback font; 14px clears it.)
-//   Line 2  13px ink:      "EVACUATE OUTER VERGE NOW (+2 CHARTS BURN TO DRIFTSPIRE)"
-//   Line 3  13px bold gold-dark: "IF YOU FIND 2 MORE: CHAIN x8, +410 — IF YOU STRAND: -387"
-//   Rival line (only when state.rivals exists): "YOU LEAD <name> BY <n> —
-//     BANK IT BEFORE THEY CATCH UP"
-// Every number comes from state.forecast / state.rivals; fallbacks are
-// the exact shot-2 lines.
+//   Line 2  13px bold gold-dark: the rival gap when rivals exist —
+//     "YOU LEAD VEXA MARLOWE BY 234 — BANK IT BEFORE THEY CATCH UP" —
+//     otherwise the chain-if-two-more line (the old line 3).
+// TWO LINES ONLY (fix 2+6, 05/12): the evac line and the find-2-more
+// line were cut — the decision shot was drowning in text (I2) and the
+// evac cost already shows on the route cards. Every number comes from
+// state.forecast / state.rivals; fallbacks are the exact shot-2 lines.
 (function () {
   'use strict';
   var root = (typeof window !== 'undefined') ? window : globalThis;
   root.BOB = root.BOB || {};
   root.BOB.ui = root.BOB.ui || {};
 
-  var DEF = { x: 28, y: 572, w: 520, h: 96 };
+  var DEF = { x: 28, y: 556, w: 520, h: 84 };
 
   function draw(ctx, state, rect) {
     var th = root.BOB.ui.theme;
@@ -34,8 +33,6 @@
     var frontBeacon = th.str(state, ['forecast.frontBeacon'], 'SABLELIGHT');
     var solsUntil = th.num(state, ['forecast.solsUntilSwallow'], 1);
     var swallowSol = th.num(state, ['forecast.swallowSol'], 5);
-    var evacCost = th.num(state, ['forecast.evacBurn'], 2);
-    var evacTarget = th.str(state, ['forecast.evacTarget'], 'DRIFTSPIRE');
     var chainIfTwo = th.num(state, ['forecast.chainIfTwoMore'], 8);
     var gainIfTwo = th.num(state, ['forecast.gainIfTwoMore'], 410);
     var strandLoss = th.num(state, ['hold.charts', 'holdCharts'], R.holdCharts);
@@ -53,7 +50,7 @@
       }
     }
 
-    var h = rivalLine ? rect.h + 20 : rect.h;
+    var h = rect.h;
     th.panel(ctx, rect.x, rect.y, rect.w, h, {
       fill: th.C.cream, stroke: th.C.coral, strokeWidth: 1.5, radius: 10, shadow: false
     });
@@ -69,14 +66,14 @@
     th.text(ctx, 'FOG FRONT: ' + frontBeacon + ' BEACON SWALLOWED IN ' + solsUntil +
       ' SOL (SOL ' + swallowSol + ')',
       x, y + 46, th.font(14, 800), th.C.ink, 'left', 'alphabetic');
-    th.text(ctx, 'EVACUATE OUTER VERGE NOW (+' + evacCost + ' CHARTS BURN TO ' + evacTarget + ')',
-      x, y + 68, th.font(13, 600), th.C.inkSoft, 'left', 'alphabetic');
-    th.text(ctx, 'IF YOU FIND 2 MORE: CHAIN x' + chainIfTwo + ', ' + th.fmtSigned(gainIfTwo) +
-      ' — IF YOU STRAND: -' + th.fmt(strandLoss),
-      x, y + 90, th.font(13, 800), '#8A6D1B', 'left', 'alphabetic');
-    if (rivalLine) {
-      th.text(ctx, rivalLine, x, y + 112, th.font(13, 800), th.C.coralDeep, 'left', 'alphabetic');
-    }
+    // Line 2: the rival gap (the decision that matters: bank now before
+    // the rival catches up). With no rival data, the chain-if-two-more
+    // line stands in so the panel still carries exactly two lines.
+    var line2 = rivalLine ||
+      ('IF YOU FIND 2 MORE: CHAIN x' + chainIfTwo + ', ' + th.fmtSigned(gainIfTwo) +
+       ' — IF YOU STRAND: -' + th.fmt(strandLoss));
+    th.text(ctx, line2, x, y + 68, th.font(13, 800),
+      rivalLine ? th.C.coralDeep : '#8A6D1B', 'left', 'alphabetic');
     void f;
   }
 

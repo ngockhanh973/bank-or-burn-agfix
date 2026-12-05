@@ -127,6 +127,39 @@
     }
 
     // Systems.
+    // Beacon labels: Brinegate and Driftspire sit on the same row
+    // (y 0.44) 72px apart, so "Brinegate (2)" ran into "Driftspire
+    // (4)" (fix 2+6, 05/12). Each label now tries right, then below,
+    // then left of its diamond, and takes the first spot that does not
+    // overlap a label already placed.
+    var placedLabels = [];
+    function labelWidth(text) {
+      // Measure with the EXACT font th.text will draw (11px bold):
+      // th.text save/restores ctx, so the ambient font here is the
+      // canvas default 10px sans-serif — measuring with that under-
+      // reads the width by ~30% and the Brinegate/Driftspire overlap
+      // slipped through (fix 2+6, 05/12).
+      var w = 0;
+      try {
+        ctx.font = '700 11px "Trebuchet MS", "Segoe UI", Verdana, sans-serif';
+        w = ctx.measureText(text).width || 0;
+      } catch (e) { w = 0; }
+      if (!w || w < text.length * 3) w = text.length * 6.2;
+      return w;
+    }
+    function labelFree(box) {
+      // 24px horizontal clearance, not just non-overlap: Brinegate's
+      // label ends at x~265 and Driftspire's right slot starts at
+      // x~269, so a 4px margin called them "free" while the two labels
+      // still read as one touching line. With 24px Driftspire drops
+      // to the below slot, clearly separated.
+      var i, p;
+      for (i = 0; i < placedLabels.length; i++) {
+        p = placedLabels[i];
+        if (box.x0 < p.x1 + 24 && box.x1 > p.x0 - 24 && box.y0 < p.y1 + 2 && box.y1 > p.y0 - 2) return false;
+      }
+      return true;
+    }
     for (i = 0; i < systems.length; i++) {
       var s = systems[i];
       var tier = th.clamp(s.fogTier || 1, 1, 5);
@@ -134,8 +167,20 @@
       var cx = sx(s), cy = sy(s);
       if (s.beacon) {
         th.diamond(ctx, cx, cy, 8, col, th.C.cream);
-        th.text(ctx, s.name + (typeof s.sites === 'number' ? ' (' + s.sites + ')' : ''),
-          cx + 12, cy - 8, th.font(11, 700), th.C.cream, 'left', 'alphabetic');
+        var label = s.name + (typeof s.sites === 'number' ? ' (' + s.sites + ')' : '');
+        var lw = labelWidth(label);
+        var tries = [
+          { x: cx + 12, y: cy - 8, align: 'left', box: { x0: cx + 12, y0: cy - 19, x1: cx + 12 + lw, y1: cy - 5 } },
+          { x: cx + 12, y: cy + 20, align: 'left', box: { x0: cx + 12, y0: cy + 9, x1: cx + 12 + lw, y1: cy + 23 } },
+          { x: cx - 12, y: cy - 8, align: 'right', box: { x0: cx - 12 - lw, y0: cy - 19, x1: cx - 12, y1: cy - 5 } }
+        ];
+        var pick = tries[0], t;
+        for (t = 0; t < tries.length; t++) {
+          if (labelFree(tries[t].box)) { pick = tries[t]; break; }
+          pick = tries[t];
+        }
+        th.text(ctx, label, pick.x, pick.y, th.font(11, 700), th.C.cream, pick.align, 'alphabetic');
+        placedLabels.push(pick.box);
       } else {
         ctx.save();
         ctx.beginPath(); ctx.arc(cx, cy, s.visited ? 6 : 5, 0, Math.PI * 2);

@@ -14,6 +14,10 @@
   // NOTE: this replaces the old decisionModalUi (a 3-card BANK/PUSH/
   // JUMP modal with no star chart or routes, whose 1/2/3 keys did not
   // match the loop's decision branches). It is never drawn.
+  // Fix 2+6 (05/12): the refit bay is condensed to 4 rows, so the
+  // right column below it holds the time-skip panel (live button when
+  // docked, standby note with the live cost when not), and a 2-line
+  // crew strip runs full-width under the three columns.
   function drawDecisionScreen(ctx, state) {
     var U = (ROOT.ui = ROOT.ui || {});
     var th = U.theme;
@@ -43,9 +47,67 @@
     th.text(ctx, 'FLY [M]', 1190, 37, th.font(13, 800), th.C.gold, 'center', 'alphabetic');
     // Left: star chart + forecast. Middle: routes. Right: refit shop.
     if (U.starChartUi && U.starChartUi.draw) U.starChartUi.draw(ctx, state);
-    if (U.forecastPanelUi && U.forecastPanelUi.draw) U.forecastPanelUi.draw(ctx, state);
+    if (U.forecastPanelUi && U.forecastPanelUi.draw) U.forecastPanelUi.draw(ctx, state, { x: 28, y: 556, w: 520, h: 84 });
     if (U.routeCardsUi && U.routeCardsUi.draw) U.routeCardsUi.draw(ctx, state);
-    if (U.refitShopUi && U.refitShopUi.draw) U.refitShopUi.draw(ctx, state);
+    if (U.refitShopUi && U.refitShopUi.draw) U.refitShopUi.draw(ctx, state, { x: 905, y: 65, w: 360, h: 380 });
+    // Time-skip panel, right column under the condensed refit bay.
+    // Docked: the live button (cost from timeSkip.cost). Not docked —
+    // the decision shot — the standby note with the same live cost
+    // and the docking condition, so [T] is visible but never promises
+    // what it cannot do.
+    if (ROOT.skipUi) {
+      var skipRect = { x: 905, y: 455, w: 360, h: 96 };
+      var docked = ROOT.skipUi.isDocked ? ROOT.skipUi.isDocked(state) : !!(state.docked || state.dockedAt);
+      if (docked) ROOT.skipUi.draw(ctx, state, skipRect);
+      else if (ROOT.skipUi.drawStandby) ROOT.skipUi.drawStandby(ctx, state, skipRect);
+    }
+    // Crew strip, full-width under the three columns (y 664-712).
+    if (ROOT.crewRender && ROOT.crewRender.drawStrip) ROOT.crewRender.drawStrip(ctx, state);
+    ctx.restore();
+  }
+
+  // Site markers in the thesis scene (fix 2+6, 05/12): the thesis was
+  // all planet + fog with the 96 sites invisible except on the star
+  // chart. Five named systems from find/systemsCatalog.js get a small
+  // gold diamond + short name label in the scene. Thesis-only: the
+  // catalog positions are the staged thesis screen coordinates, not
+  // world coordinates, so they must not be drawn in live play where
+  // the camera moves. Names avoid the four worlds worldRender draws
+  // (Emberfall, Tideglass, Merrow, Hollow Moon) so no name appears
+  // twice in the scene.
+  var THESIS_SITE_NAMES = ['Driftspire', 'Tidedeep', 'Brinegate', 'Sablelight', 'Coral Reach'];
+  function drawSiteMarkers(ctx, state) {
+    var cat = ROOT.systemsCatalog;
+    if (!cat || !cat.byName) return;
+    var i, s;
+    ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    for (i = 0; i < THESIS_SITE_NAMES.length; i++) {
+      s = cat.byName(THESIS_SITE_NAMES[i]);
+      if (!s) continue;
+      // Gold diamond, 6px half-side, cream edge.
+      ctx.save();
+      ctx.translate(s.x, s.y);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = '#F5B942';
+      ctx.fillRect(-6, -6, 12, 12);
+      ctx.strokeStyle = '#F2E8D5';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(-6, -6, 12, 12);
+      ctx.restore();
+      // Name label above the diamond, dark plate behind it so it
+      // stays readable over the nebula.
+      var label = String(s.name).toUpperCase();
+      ctx.font = 'bold 11px "Trebuchet MS", Verdana, sans-serif';
+      var w = 0;
+      try { w = ctx.measureText(label).width || 0; } catch (e) { w = 0; }
+      if (!w || w < label.length * 3) w = label.length * 6.2;
+      ctx.fillStyle = 'rgba(6, 28, 27, 0.85)';
+      ctx.fillRect(s.x - w / 2 - 5, s.y - 30, w + 10, 16);
+      ctx.fillStyle = '#F2E8D5';
+      ctx.fillText(label, s.x, s.y - 18);
+    }
     ctx.restore();
   }
 
@@ -157,6 +219,14 @@
       drawPopups(ctx, state);
       drawCourse(ctx, state);
       restoreCam();
+
+      // Thesis shot only: named site markers from the systems catalog,
+      // drawn AFTER the world (beacon towers, ship, glints) so a marker
+      // never hides under a beacon — Sablelight's label was covered by
+      // its beacon tower when drawn in the middle layer. Screen-space
+      // staging — never in live play, where the camera moves and these
+      // coordinates are not world coordinates.
+      if (state.mode === 'thesis') drawSiteMarkers(ctx, state);
 
       // Threat on top of the world, under the UI (screen space).
       if (R.fogRender) R.fogRender.drawWall(ctx, state);

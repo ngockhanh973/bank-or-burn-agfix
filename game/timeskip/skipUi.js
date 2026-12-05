@@ -26,17 +26,66 @@
     return rect || DEFAULT_RECT;
   }
 
+  // Docked means docked, however the state records it. The main loop
+  // tracks docking as state.dockedAt (a beacon object or null) and
+  // never sets the boolean state.docked — only timeSkip.execute sets
+  // that, after a skip. Reading state.docked alone therefore hid this
+  // button in live play even while docked at a beacon (fix 2+6, 05/12).
+  function isDocked(state) {
+    return !!(state && (state.docked || state.dockedAt));
+  }
+
   // Cost line, built from timeSkip.cost(state) — the same numbers the
   // forecast shows, so the button and the forecast can never disagree.
+  // No "SKIP TO DAWN —" prefix: the title above it already says that,
+  // and the 66-char prefixed line overflowed the 360px panel at 11px.
   function costLine(state) {
     var c = BOB.timeSkip.cost(state);
-    return 'SKIP TO DAWN — SOL ' + c.toSol + '  ·  BURN ' + c.secondsBurned + 's OF FINDS (~' +
+    return 'SOL ' + c.toSol + '  ·  BURN ' + c.secondsBurned + 's OF FINDS (~' +
       c.charts + ' CHARTS)  ·  FOG +1 TIER';
+  }
+
+  // One-line cost for the standby panel, from the same formula:
+  // (seconds left / 120) x ~480 charts of foregone finds. At the
+  // decision shot's 66s left that is ~264 charts — NOT ~240 (which
+  // would be the cost at 60s left). Fog +1 tier. Kept to ~50 chars:
+  // the 66-char version with "RIVAL +1 SOL" overflowed the 360px
+  // panel at 11px in the wide fallback font.
+  function costShort(state) {
+    var c = BOB.timeSkip.cost(state);
+    return 'COSTS ~' + c.charts + ' CHARTS OF FINDS FOREGONE · FOG +1 TIER';
+  }
+
+  // drawStandby(ctx, state, rect) — the skip panel as it appears when
+  // NOT docked (e.g. the decision shot: dockedAt is null there, so [T]
+  // does nothing yet). It shows the same live cost as the live button
+  // plus the condition, instead of hiding the feature entirely: the
+  // player must fly to a beacon and press F first, then [T] works.
+  function drawStandby(ctx, state, rect) {
+    if (!ctx || !state) return;
+    var r = rectOf(rect);
+    ctx.fillStyle = PANEL;
+    ctx.strokeStyle = 'rgba(245, 185, 66, 0.45)';
+    ctx.lineWidth = 1.5;
+    roundRect(ctx, r.x, r.y, r.w, r.h, 8);
+    ctx.fill();
+    ctx.stroke();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(245, 185, 66, 0.75)';
+    ctx.font = 'bold 15px sans-serif';
+    ctx.fillText('SKIP TO DAWN [T] — DOCK FIRST', r.x + r.w / 2, r.y + 24);
+    ctx.fillStyle = CREAM;
+    ctx.font = '11px sans-serif';
+    ctx.fillText(costShort(state), r.x + r.w / 2, r.y + 48);
+    ctx.fillStyle = 'rgba(242, 232, 213, 0.6)';
+    ctx.font = '10px sans-serif';
+    ctx.fillText('ONLY WHILE DOCKED — FLY TO A BEACON & PRESS F, THEN [T]', r.x + r.w / 2, r.y + 70);
   }
 
   function draw(ctx, state, rect) {
     if (!ctx || !state) return;
-    if (!state.docked) { state._skipArmed = false; return; }
+    if (!isDocked(state)) { state._skipArmed = false; return; }
     var gate = BOB.timeSkip.canSkip(state);
     var r = rectOf(rect);
     ctx.fillStyle = PANEL;
@@ -66,7 +115,7 @@
   }
 
   function hitTest(state, rect, x, y) {
-    if (!state.docked) return false;
+    if (!isDocked(state)) return false;
     var r = rectOf(rect);
     return x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
   }
@@ -88,7 +137,7 @@
   // Key handler for 'T' / 't'. Same two-step flow as clicking.
   function handleKey(state, key) {
     if (key !== 't' && key !== 'T') return null;
-    if (!state.docked) return null;
+    if (!isDocked(state)) return null;
     if (!BOB.timeSkip.canSkip(state).ok) return null;
     if (!state._skipArmed) {
       state._skipArmed = true;
@@ -110,9 +159,12 @@
   }
 
   BOB.skipUi.draw = draw;
+  BOB.skipUi.drawStandby = drawStandby;
+  BOB.skipUi.isDocked = isDocked;
   BOB.skipUi.click = click;
   BOB.skipUi.handleKey = handleKey;
   BOB.skipUi.hitTest = hitTest;
   BOB.skipUi.costLine = costLine;
+  BOB.skipUi.costShort = costShort;
   BOB.skipUi.DEFAULT_RECT = DEFAULT_RECT;
 })();

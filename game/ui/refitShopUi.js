@@ -1,15 +1,18 @@
 // refitShopUi.js — the refit shop panel, right column of shot 2.
 // Fresh code, written from ARCHITECTURE.md + the reference shot 2.
 // Measured from shot 2 (1280x720): panel x 905-1265 (360 wide),
-// y 65-655 (590 tall).
+// y 65-445 (380 tall).
 //   Header 16px bold gold, y ~92: "REFIT BAY (2/12) · CREDITS 576"
 //   Oil button y 108-152: "BUY +40 OIL (25 CREDITS) · NOW 66/100"
-//   4 lines, each: line label 13px gold + 3 tier cards in a row
-//   (card ~110 wide, ~72 tall): name 13px bold, effect 11px,
-//   footer: INSTALLED (teal + tick) / "60 CREDITS" (gold) /
-//   "LOCKED (150)" / "LOCKED (300)" (muted).
-//   Footer buttons y 568-648 (as in shot 2): "BANK NOW (+387 SAFE)"
-//   gold fill, "PUSH ON (CHAIN x7)" teal outline.
+//   4 COMPACT ROWS (fix 2+6, 05/12 — was 12 tier cards, 3 per line,
+//   the single biggest wall of text on the decision screen, I2): one
+//   row per line, each naming the best tier still buyable + its price
+//   + the installed status, e.g. "ENGINE: T2 TWIN — 150 CR" with
+//   "T1 INSTALLED" at the right. Effect text was cut — price and
+//   status are the whole buy decision, and the effect lives in the
+//   refit catalog for the shop itself.
+//   Footer buttons y ~349-433: "BANK NOW (+387 SAFE)" gold fill,
+//   "PUSH ON (CHAIN x7)" teal outline.
 // Catalog defaults are the shot-2 names/effects; state.refits (array
 // of {line, tier, name, effect, price, installed, locked}) overrides
 // them, and state.credits / state.oil drive the header and oil button.
@@ -20,7 +23,7 @@
   root.BOB = root.BOB || {};
   root.BOB.ui = root.BOB.ui || {};
 
-  var X = 905, Y = 65, W = 360, H = 590;
+  var X = 905, Y = 65, W = 360, H = 380;
   var DEFAULT_REFITS = [
     { line: 'ENGINE', tier: 1, name: 'T1 Brass', effect: 'Thrust oil -15%', price: 60, installed: true },
     { line: 'ENGINE', tier: 2, name: 'T2 Twin', effect: 'Thrust oil -30%', price: 150, installed: false },
@@ -37,24 +40,34 @@
   ];
   var LINES = ['ENGINE', 'TANK', 'SCANNER', 'HULL'];
 
-  function tierCard(ctx, th, x, y, w, h, r) {
-    var installed = !!r.installed;
-    var stroke = installed ? th.C.tealBright : (r.locked ? 'rgba(159, 184, 168, 0.35)' : th.C.gold);
-    th.panel(ctx, x, y, w, h, {
-      fill: installed ? 'rgba(127, 212, 193, 0.14)' : th.C.tealPanel,
-      stroke: stroke, strokeWidth: installed ? 2 : 1.2, radius: 8, shadow: false
+  // One compact row per line (fix 2+6): the best tier still buyable
+  // (first unowned, unlocked tier; if the next tier is locked, show it
+  // as LOCKED) + its price, with the installed tier at the right.
+  // Rows start y+104, 34 tall, step 40: the last ends y+258, 26px
+  // clear of the footer at y+284 (rect.h - 96).
+  function refitRow(ctx, th, x, y, w, line, tiers) {
+    var installedTier = 0, ti;
+    for (ti = 0; ti < tiers.length; ti++) if (tiers[ti].installed) installedTier = tiers[ti].tier;
+    var next = null;
+    for (ti = 0; ti < tiers.length; ti++) {
+      if (!tiers[ti].installed && !tiers[ti].locked) { next = tiers[ti]; break; }
+    }
+    if (!next) {
+      for (ti = 0; ti < tiers.length; ti++) {
+        if (!tiers[ti].installed) { next = tiers[ti]; break; }
+      }
+    }
+    th.panel(ctx, x, y, w, 34, {
+      fill: th.C.tealPanel, stroke: 'rgba(245, 185, 66, 0.25)',
+      strokeWidth: 1, radius: 7, shadow: false
     });
-    // Name 12px (was 13px): "T2 Pressurized" is 108px at 13px in the
-    // wide fallback font, 4px past the 104px card; 12px is 100px.
-    th.text(ctx, r.name, x + w / 2, y + 20, th.font(12, 800), th.C.cream, 'center', 'alphabetic');
-    th.text(ctx, r.effect, x + w / 2, y + 38, th.font(11, 600), th.C.muted, 'center', 'alphabetic');
-    if (installed) {
-      th.checkTick(ctx, x + w / 2 - 34, y + h - 16, 12, th.C.green);
-      th.text(ctx, 'INSTALLED', x + w / 2 + 8, y + h - 11, th.font(11, 800), th.C.green, 'center', 'alphabetic');
-    } else if (r.locked) {
-      th.text(ctx, 'LOCKED (' + r.price + ')', x + w / 2, y + h - 11, th.font(11, 700), th.C.muted, 'center', 'alphabetic');
-    } else {
-      th.text(ctx, r.price + ' CREDITS', x + w / 2, y + h - 11, th.font(11, 800), th.C.gold, 'center', 'alphabetic');
+    var main = line + ': ' + (next ? next.name.toUpperCase() + ' — ' + next.price + ' CR' : 'ALL INSTALLED');
+    th.text(ctx, main, x + 10, y + 22, th.font(13, 800), th.C.cream, 'left', 'alphabetic');
+    var status = installedTier ? 'T' + installedTier + ' INSTALLED'
+      : (next && next.locked ? 'LOCKED' : '');
+    if (status) {
+      th.text(ctx, status, x + w - 10, y + 22, th.font(12, 800),
+        installedTier ? th.C.green : th.C.muted, 'right', 'alphabetic');
     }
   }
 
@@ -103,20 +116,13 @@
     th.button(ctx, x, rect.y + 44, w, 44, 'BUY +40 OIL (25 CREDITS) · NOW ' + Math.round(oil) + '/' + oilMax,
       null, { fill: th.C.tealPanel, stroke: th.C.tealBright, labelSize: 14, labelColor: th.C.cream });
 
-    // Cards 64 tall (was 72), step 94 (was 106): the HULL row ran
-    // 511-583 while the BANK NOW footer button starts at 559, so the
-    // button covered the HULL cards' footer text. Now the last row
-    // ends at 539, 20px clear of the footer.
-    var y = rect.y + 108, li, ti, cardW = (w - 16) / 3, cardH = 64;
+    // 4 compact rows (fix 2+6, 05/12 — was 12 tier cards): rows start
+    // y+104, 34 tall, step 40; the last ends y+258, 26px clear of the
+    // footer buttons at rect.h - 96.
+    var y = rect.y + 104, li;
     for (li = 0; li < LINES.length; li++) {
-      th.smallCaps(ctx, LINES[li] + ' LINE', x, y + 13, 13, th.C.gold, 'left');
-      for (ti = 0; ti < 3; ti++) {
-        var idx = li * 3 + ti;
-        if (refits[idx]) {
-          tierCard(ctx, th, x + ti * (cardW + 8), y + 20, cardW, cardH, refits[idx]);
-        }
-      }
-      y += 20 + cardH + 10;
+      refitRow(ctx, th, x, y, w, LINES[li], refits.slice(li * 3, li * 3 + 3));
+      y += 40;
     }
 
     // Decision footer, exactly as shot 2 places it under the shop.

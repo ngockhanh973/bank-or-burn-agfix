@@ -23,6 +23,93 @@
   // Default rect on the 1280x720 canvas (see header). Composer overrides.
   var DEFAULT_RECT = { x: 450, y: 640, w: 290, h: 64 };
 
+  // Default rect for the decision-screen strip (fix 2+6, 05/12): the
+  // full-width band under the three columns (y 664-712). Two lines,
+  // 13px, readable at a glance: Ileen on line 1 (her effect is the
+  // longest), Bram + Yuki on line 2.
+  var DEFAULT_STRIP_RECT = { x: 16, y: 664, w: 1248, h: 48 };
+
+  // Effect text per member, built from the trait modules' own constants
+  // — never a hard-coded number. state.crew in shot states has no id
+  // (gameState.makeCrew), so match by id, then first name, then index.
+  function effectTextFor(state, member, idx) {
+    var key = member.id || String(member.name || '').split(' ')[0].toLowerCase() ||
+      ['ileen', 'bram', 'yuki'][idx];
+    if (key === 'ileen' && BOB.ileen) {
+      return '+' + BOB.ileen.EXTRA_OIL_PER_SECOND + ' OIL/S IN FOG T' +
+        BOB.ileen.FEAR_TIER + '+ UNLESS NEAR LIT BEACON';
+    }
+    if (key === 'bram') return '1ST STRAND WARNING FREE EACH SOL';
+    if (key === 'yuki' && BOB.yuki) {
+      return 'SCAN +' + Math.round((BOB.yuki.NIGHT_MULTIPLIER - 1) * 100) + '% AT NIGHT';
+    }
+    // Fallback: the trait text the state itself carries.
+    if (member.text) return String(member.text).toUpperCase().replace(/\.$/, '');
+    return String(member.trait || '').toUpperCase();
+  }
+
+  function firstName(member) {
+    return String(member.name || '').split(' ')[0].toUpperCase();
+  }
+
+  // drawStrip(ctx, state, rect) — the 2-line crew strip for the decision
+  // screen. Line 1: "CREW 3 — ILEEN: FEARS THE DARK (+1 OIL/S IN FOG
+  // T4+ UNLESS NEAR LIT BEACON)". Line 2: "BRAM: ... · YUKI: ...".
+  // A member's name lights gold while its trait is active right now;
+  // idle members stay cream/dim. No emoji — the live dot is a circle.
+  function drawStrip(ctx, state, rect) {
+    if (!ctx || !state) return;
+    var crew = state.crew || [];
+    if (!crew.length) return;
+    var r = rect || DEFAULT_STRIP_RECT;
+    ctx.fillStyle = PANEL;
+    ctx.strokeStyle = GOLD;
+    ctx.lineWidth = 1;
+    roundRect(ctx, r.x, r.y, r.w, r.h, 6);
+    ctx.fill();
+    ctx.stroke();
+    var lines = [[], []];
+    lines[0].push({ text: 'CREW ' + crew.length + ' — ', bold: true, color: GOLD });
+    crew.forEach(function (member, i) {
+      var seg = [];
+      var name = firstName(member) || ('CREW ' + (i + 1));
+      var trait = String(member.trait || '').toUpperCase();
+      var effect = effectTextFor(state, member, i);
+      seg.push({ dot: !!member.active });
+      seg.push({ text: name + ': ', bold: true, color: member.active ? GOLD : CREAM });
+      seg.push({ text: trait + ' (' + effect + ')', bold: false, color: member.active ? CREAM : DIM });
+      if (i < crew.length - 1) seg.push({ text: '  ·  ', bold: false, color: DIM });
+      // Ileen's segment is the longest: she gets line 1 to herself.
+      if (i === 0) lines[0] = lines[0].concat(seg);
+      else lines[1] = lines[1].concat(seg);
+    });
+    var li;
+    for (li = 0; li < 2; li++) {
+      var x = r.x + 16;
+      var cy = r.y + 15 + li * 19;
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      lines[li].forEach(function (seg) {
+        if (seg.dot) {
+          ctx.beginPath();
+          ctx.arc(x + 4, cy, 4, 0, Math.PI * 2);
+          ctx.fillStyle = GOLD;
+          ctx.fill();
+          x += 12;
+          return;
+        }
+        if (!seg.text) return;
+        ctx.font = (seg.bold ? 'bold ' : '') + '13px "Trebuchet MS", Verdana, sans-serif';
+        ctx.fillStyle = seg.color;
+        ctx.fillText(seg.text, x, cy);
+        var w = 0;
+        try { w = ctx.measureText(seg.text).width || 0; } catch (e) { w = 0; }
+        if (!w || w < seg.text.length * 3) w = seg.text.length * 6.4;
+        x += w;
+      });
+    }
+  }
+
   // Live effect text per member, computed from real state — never invented.
   function effectText(state, member) {
     if (member.id === 'ileen') {
@@ -91,5 +178,7 @@
   }
 
   BOB.crewRender.draw = draw;
+  BOB.crewRender.drawStrip = drawStrip;
   BOB.crewRender.DEFAULT_RECT = DEFAULT_RECT;
+  BOB.crewRender.DEFAULT_STRIP_RECT = DEFAULT_STRIP_RECT;
 })();
