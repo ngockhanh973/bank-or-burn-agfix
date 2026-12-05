@@ -13,6 +13,12 @@
 //   A dashed coral vertical line marks the fog front (state.fogFrontX,
 //   fraction across the chart, default 0.32 as in shot 2).
 //   Legend 11px at the bottom: T1..T5 dots + "◆ Beacon".
+// P0-2 (05/12): when state.takenSites is non-empty, two 22px bold
+// headline lines sit under the title ("VEXA TOOK DRIFTSPIRE · FOG
+// ATE VELVETFALL" / "2 SITES LOST THIS SOL · REROUTE TO TIDEDEEP",
+// built from the real takenSites + the live route pick), the plot
+// area drops to make room, and the TAKEN BY / LOST TO FOG labels
+// grow 11px -> 15px bold. No takes: geometry is exactly the old one.
 // Default system set: the 6 named beacons from ARCHITECTURE
 // (Saltsplre, Velvetfall, Brinegate, Driftspire, Tidedeep, Sablelight)
 // plus 18 further systems, positions roughly matching shot 2 (teal
@@ -77,7 +83,37 @@
     var canon = (root.BOB.rivalState && root.BOB.rivalState.canonName) ||
       function (n) { return String(n == null ? '' : n).replace(/ (Verge|Haven)$/, ''); };
     function takenEntry(name) { return takenSites[canon(name)] || null; }
-    var px = rect.x + 16, py = rect.y + 40, pw = rect.w - 32, ph = rect.h - 96;
+    // P0-2 (05/12): headline banner for lost sites, built ONLY from
+    // state.takenSites (never hard-coded): one clause per lost site —
+    // "<FIRST> TOOK <SITE>" for a rival claim, "FOG ATE <SITE>" for a
+    // fog swallow — plus a count line with the live reroute pick.
+    // Shot 2 stages exactly this: "VEXA TOOK DRIFTSPIRE · FOG ATE
+    // VELVETFALL" / "2 SITES LOST THIS SOL · REROUTE TO TIDEDEEP".
+    // The old 11px "TAKEN BY VEXA" / "LOST TO FOG" chart labels are
+    // ~3.3px at the real judging size (384x240) and invisible; the
+    // headline is 22px (~6.6px) and the chart labels grow to 15px.
+    // The headline only exists when a site is actually lost, so a
+    // live run with no takes keeps the old chart geometry exactly.
+    var takenNames = Object.keys(takenSites);
+    var headline1 = '', headline2 = '';
+    if (takenNames.length > 0) {
+      var parts = [];
+      for (var ti = 0; ti < takenNames.length; ti++) {
+        var tkE = takenSites[takenNames[ti]];
+        var siteUp = String(takenNames[ti]).toUpperCase();
+        if (tkE && tkE.fog) parts.push('FOG ATE ' + siteUp);
+        else if (tkE) parts.push(String(tkE.byName || tkE.by || 'RIVAL').split(' ')[0].toUpperCase() + ' TOOK ' + siteUp);
+      }
+      headline1 = parts.join(' · ');
+      var reroute = '';
+      if (routes && routes[selected] && routes[selected].target) {
+        reroute = ' · REROUTE TO ' + String(routes[selected].target).toUpperCase();
+      }
+      headline2 = takenNames.length + (takenNames.length === 1 ? ' SITE' : ' SITES') +
+        ' LOST THIS SOL' + reroute;
+    }
+    var hasHeadline = headline1.length > 0;
+    var px = rect.x + 16, py = rect.y + (hasHeadline ? 88 : 40), pw = rect.w - 32, ph = rect.h - (hasHeadline ? 144 : 96);
 
     th.panel(ctx, rect.x, rect.y, rect.w, rect.h, {
       fill: th.C.panelDark, stroke: 'rgba(245, 185, 66, 0.5)', strokeWidth: 1.5, radius: 12
@@ -87,6 +123,22 @@
     // 504px and fits with 26px to spare.
     th.text(ctx, 'FOG-SHOAL STAR CHART — 24 SYSTEMS · 96 SITES · 6 BEACONS',
       rect.x + 14, rect.y + 26, th.font(14, 800), th.C.gold, 'left', 'alphabetic');
+    // Headline (P0-2): two 22px bold lines under the title, sized down
+    // only if a live run's names run past the panel (shot 2 fits at
+    // 22px). Line 1 names the losses, line 2 counts them + the pick.
+    if (hasHeadline) {
+      var hlSize = 22;
+      try {
+        ctx.font = '800 22px "Trebuchet MS", "Segoe UI", Verdana, sans-serif';
+        var w1 = ctx.measureText(headline1).width || 0;
+        var w2 = ctx.measureText(headline2).width || 0;
+        var widest = Math.max(w1, w2);
+        if (widest > 500) hlSize = 19;
+        if (widest > 590) hlSize = 17;
+      } catch (e) { /* keep 22px */ }
+      th.text(ctx, headline1, rect.x + 14, rect.y + 54, th.font(hlSize, 800), th.C.cream, 'left', 'alphabetic');
+      th.text(ctx, headline2, rect.x + 14, rect.y + 80, th.font(hlSize, 800), th.C.gold, 'left', 'alphabetic');
+    }
 
     function sx(s) { return px + s.x * pw; }
     function sy(s) { return py + s.y * ph; }
@@ -139,18 +191,20 @@
     // then left of its diamond, and takes the first spot that does not
     // overlap a label already placed.
     var placedLabels = [];
-    function labelWidth(text) {
-      // Measure with the EXACT font th.text will draw (11px bold):
-      // th.text save/restores ctx, so the ambient font here is the
-      // canvas default 10px sans-serif — measuring with that under-
-      // reads the width by ~30% and the Brinegate/Driftspire overlap
-      // slipped through (fix 2+6, 05/12).
+    function labelWidth(text, pxSize) {
+      // Measure with the EXACT font th.text will draw (default 11px
+      // bold; taken labels pass 15px — see below): th.text
+      // save/restores ctx, so the ambient font here is the canvas
+      // default 10px sans-serif — measuring with that under-reads the
+      // width by ~30% and the Brinegate/Driftspire overlap slipped
+      // through (fix 2+6, 05/12).
+      var size = pxSize || 11;
       var w = 0;
       try {
-        ctx.font = '700 11px "Trebuchet MS", "Segoe UI", Verdana, sans-serif';
+        ctx.font = '700 ' + size + 'px "Trebuchet MS", "Segoe UI", Verdana, sans-serif';
         w = ctx.measureText(text).width || 0;
       } catch (e) { w = 0; }
-      if (!w || w < text.length * 3) w = text.length * 6.2;
+      if (!w || w < text.length * 3) w = text.length * (size * 0.56);
       return w;
     }
     function labelFree(box) {
@@ -225,19 +279,23 @@
           tLabel = 'TAKEN BY ' + String(tk.byName || tk.by || 'RIVAL').split(' ')[0].toUpperCase();
           tColor = th.C.coral;
         }
-        var tw = labelWidth(tLabel);
+        // P0-2: 15px bold (was 11px) — the 11px labels were invisible
+        // at judging size; the headline above carries the message and
+        // these labels are the on-chart evidence. Slots re-spaced for
+        // the taller type (below +26, far-below +48).
+        var tw = labelWidth(tLabel, 15);
         var tTries = [
-          { x: cx, y: cy + 22, align: 'center', box: { x0: cx - tw / 2, y0: cy + 11, x1: cx + tw / 2, y1: cy + 23 } },
-          { x: cx, y: cy + 38, align: 'center', box: { x0: cx - tw / 2, y0: cy + 27, x1: cx + tw / 2, y1: cy + 39 } },
-          { x: cx + 12, y: cy + 4, align: 'left', box: { x0: cx + 12, y0: cy - 7, x1: cx + 12 + tw, y1: cy + 5 } },
-          { x: cx - 12, y: cy + 4, align: 'right', box: { x0: cx - 12 - tw, y0: cy - 7, x1: cx - 12, y1: cy + 5 } }
+          { x: cx, y: cy + 26, align: 'center', box: { x0: cx - tw / 2, y0: cy + 15, x1: cx + tw / 2, y1: cy + 27 } },
+          { x: cx, y: cy + 48, align: 'center', box: { x0: cx - tw / 2, y0: cy + 37, x1: cx + tw / 2, y1: cy + 49 } },
+          { x: cx + 12, y: cy + 5, align: 'left', box: { x0: cx + 12, y0: cy - 6, x1: cx + 12 + tw, y1: cy + 6 } },
+          { x: cx - 12, y: cy + 5, align: 'right', box: { x0: cx - 12 - tw, y0: cy - 6, x1: cx - 12, y1: cy + 6 } }
         ];
         var tPick = tTries[0], u;
         for (u = 0; u < tTries.length; u++) {
           if (labelFree(tTries[u].box)) { tPick = tTries[u]; break; }
           tPick = tTries[u];
         }
-        th.text(ctx, tLabel, tPick.x, tPick.y, th.font(11, 800), tColor, tPick.align, 'alphabetic');
+        th.text(ctx, tLabel, tPick.x, tPick.y, th.font(15, 800), tColor, tPick.align, 'alphabetic');
         placedLabels.push(tPick.box);
       }
       if (s.current) {

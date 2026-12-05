@@ -4,20 +4,26 @@
 //   Top strip x 130-1150 (1020 wide), y 18-56 (38 tall), dark panel
 //   coral border, 16px bold cream centred:
 //     "OIL 0/100 · HOLD 0/10 · BANKED 746/1,000 · SOL 4/6 · LONG DARK IN 04:06"
-//   Headline banner x 140-1140 (1000 wide), y 70-140 (70 tall), coral
-//   fill, cream border, white 34px bold centred:
-//     "STRANDED AT CHAIN x7 — 387 CHARTS LOST"
+//   Headline banner x 140-1140 (1000 wide), y 70-178 (108 tall), coral
+//   fill, cream border, white bold centred, TWO lines (P0-1, 05/12):
+//     line 1 34px: "STRANDED AT CHAIN x7 — 387 CHARTS LOST"
+//     line 2 28px: "JUMPED 5 SYSTEMS ON 12 OIL · FORECAST WARNED 3 SOLS AHEAD"
+//   The old one-line 34px banner left the diagnostic numbers (5 / 12 /
+//   3) in 15px panel type — at the real judging size (384x240, 0.3x)
+//   15px is ~4.5px and unreadable, so the diagnostic leg collapsed.
+//   The two key numbers now ride the banner itself, at 28px (~8.4px
+//   at judging size), and the WHY panel type is enlarged below.
 //   "x7 BROKEN" coral 28px bold near the ship (state.ship screen pos,
 //   default x 560 y 210), with three broken gold links drawn under it.
 //   "FOG WALL — ENGULFING" dark pill, coral border, 14px bold, x ~415,
 //   y ~235. (The fog wall itself is render/fog work, not UI.)
-//   WHY panel x 165-1115 (950 wide), y 435-605 (170 tall), cream fill:
-//     header 15px bold coral: "WHY YOU STRANDED — FAILURE DIAGNOSTIC"
-//     headline 21px bold ink: "JUMPED 5 SYSTEMS ON 12 OIL — RAN DRY IN FOG TIER 4"
-//     line 15px ink: "AT LOAD: CHAIN x7 · 387 CHARTS IN HOLD (3/10)"
-//     line 15px ink: "FORECAST WARNED 3 SOLS AHEAD · LAST SAFE CHANCE: ..."
-//     fix bar teal y ~545-590: "FIX: BANK AT CHAIN x6 WHEN OIL <20 (...)"
-//     15px bold gold.
+//   WHY panel x 165-1115 (950 wide), y 435-615 (180 tall), cream fill:
+//     header 20px bold coral: "WHY YOU STRANDED — FAILURE DIAGNOSTIC"
+//     headline 28px bold ink: "JUMPED 5 SYSTEMS ON 12 OIL — RAN DRY IN FOG TIER 4"
+//     line 19px ink: "AT LOAD: CHAIN x7 · 387 CHARTS IN HOLD (3/10)"
+//     line 19px ink: "FORECAST WARNED 3 SOLS AHEAD · LAST SAFE CHANCE: ..."
+//     fix bar teal y ~556-600: "FIX: BANK AT CHAIN x6 WHEN OIL <20 (...)"
+//     19px bold gold.
 //   Buttons y 620-666 (46 tall): gold "[F] TOW TO NEAREST BEACON
 //   (CONTINUE)" x 290-680, coral "[R] NEW RUN" x 700-990, 17px bold.
 // All numbers come from state.diagnostic / state (oil 0, hold 0 after
@@ -67,14 +73,19 @@
     th.text(ctx, 'OIL ' + Math.round(oil) + '/' + oilMax + ' · HOLD 0/' + holdMax +
       ' · BANKED ' + th.fmt(banked) + '/' + th.fmt(goal) +
       ' · SOL ' + sol + '/' + solsTotal + ' · LONG DARK IN ' + th.fmtTime(darkSec),
-      640, 42, th.font(16, 800), th.C.cream, 'center', 'alphabetic');
+      640, 42, th.font(18, 800), th.C.cream, 'center', 'alphabetic');
 
-    // Headline banner.
-    th.panel(ctx, 140, 70, 1000, 70, {
+    // Headline banner — two lines (P0-1): the loss line plus the two
+    // key diagnostic numbers, all from state.diagnostic (chain x7,
+    // lost 387, jumps 5, oilAtJump 12, warned 3 — the verified
+    // canonical stranded numbers; nothing hard-coded here).
+    th.panel(ctx, 140, 70, 1000, 108, {
       fill: '#A83A1B', stroke: th.C.cream, strokeWidth: 2, radius: 10
     });
     th.text(ctx, 'STRANDED AT CHAIN x' + chain + ' — ' + th.fmt(lost) + ' CHARTS LOST',
-      640, 116, th.headlineFont(34), th.C.white, 'center', 'alphabetic');
+      640, 112, th.headlineFont(34), th.C.white, 'center', 'alphabetic');
+    th.text(ctx, 'JUMPED ' + jumps + ' SYSTEMS ON ' + oilAtJump + ' OIL · FORECAST WARNED ' + warned + ' SOLS AHEAD',
+      640, 154, th.headlineFont(28), th.C.white, 'center', 'alphabetic');
 
     // Broken chain label near the ship.
     // The ship's screen position: staged shots already carry screen
@@ -111,23 +122,26 @@
     });
     th.text(ctx, 'FOG WALL — ENGULFING', 480, 254, th.font(14, 800), th.C.cream, 'center', 'alphabetic');
 
-    // WHY YOU STRANDED panel.
-    th.panel(ctx, 165, 435, 950, 170, {
+    // WHY YOU STRANDED panel — type enlarged (P0-1): header 20px,
+    // headline 28px, body/fix 19px (was 15/21/15/15). At the 0.3x
+    // judging size that is ~6/8.4/5.7px instead of ~4.5/6.3/4.5px;
+    // the banner above already carries the key numbers at 28-34px.
+    th.panel(ctx, 165, 435, 950, 180, {
       fill: th.C.cream, stroke: th.C.coral, strokeWidth: 1.5, radius: 10
     });
     th.text(ctx, 'WHY YOU STRANDED — FAILURE DIAGNOSTIC', 185, 462,
-      th.font(15, 800), th.C.coralDeep, 'left', 'alphabetic');
+      th.font(20, 800), th.C.coralDeep, 'left', 'alphabetic');
     th.text(ctx, 'JUMPED ' + jumps + ' SYSTEMS ON ' + oilAtJump + ' OIL — RAN DRY IN FOG TIER ' + fogTier,
-      185, 492, th.font(21, 800), th.C.ink, 'left', 'alphabetic');
+      185, 494, th.font(28, 800), th.C.ink, 'left', 'alphabetic');
     th.text(ctx, 'AT LOAD: CHAIN x' + chain + ' · ' + th.fmt(lost) + ' CHARTS IN HOLD (' + holdCount + '/' + holdMax + ')',
-      185, 518, th.font(15, 600), th.C.inkSoft, 'left', 'alphabetic');
+      185, 522, th.font(19, 600), th.C.inkSoft, 'left', 'alphabetic');
     th.text(ctx, 'FORECAST WARNED ' + warned + ' SOLS AHEAD · LAST SAFE CHANCE: ' + lastSafe,
-      185, 542, th.font(15, 600), th.C.inkSoft, 'left', 'alphabetic');
-    th.panel(ctx, 185, 552, 910, 38, {
+      185, 548, th.font(19, 600), th.C.inkSoft, 'left', 'alphabetic');
+    th.panel(ctx, 185, 556, 910, 44, {
       fill: th.C.teal, stroke: th.C.tealBright, strokeWidth: 1, radius: 8, shadow: false
     });
     th.text(ctx, 'FIX: BANK AT CHAIN x' + fixChain + ' WHEN OIL <' + fixOil + ' (BUY 40 OIL FOR 25 CREDITS)',
-      640, 576, th.font(15, 800), th.C.gold, 'center', 'alphabetic');
+      640, 584, th.font(19, 800), th.C.gold, 'center', 'alphabetic');
 
     // Buttons.
     th.button(ctx, 290, 620, 390, 46, '[F] TOW TO NEAREST BEACON (CONTINUE)', null,
