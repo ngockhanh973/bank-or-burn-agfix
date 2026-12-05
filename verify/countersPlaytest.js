@@ -86,7 +86,7 @@ const ORDER = [
   'fog/fogTiers.js', 'fog/fogTimeline.js', 'fog/fogFront.js', 'fog/fogSwallow.js', 'fog/fogWall.js', 'fog/fogBanks.js',
   'fog/fogDrift.js', 'fog/fogVisibility.js', 'fog/fogHazards.js', 'fog/fogShaderCanvas.js', 'fog/fogPressure.js',
   'beacon/beaconData.js', 'beacon/beaconState.js', 'beacon/docking.js', 'beacon/banking.js',
-  'beacon/beaconDoom.js', 'beacon/beaconRouteHint.js', 'beacon/beaconServices.js', 'beacon/beaconLights.js',
+  'beacon/bankInterest.js', 'beacon/beaconDoom.js', 'beacon/beaconRouteHint.js', 'beacon/beaconServices.js', 'beacon/beaconLights.js',
   'refit/refitCatalog.js', 'refit/refitEffects.js', 'refit/refitHistory.js', 'refit/refitRecommendations.js',
   'refit/refitShop.js', 'refit/refitState.js', 'refit/refitSummary.js', 'refit/refitVisuals.js',
   'find/findKinds.js', 'find/systemsCatalog.js', 'find/sitesCatalog.js', 'find/discoveryLog.js',
@@ -366,11 +366,27 @@ async function main() {
   BOB.core.gameState.resetRun(4);
   s = BOB.state;
   const fresh = BOB.diagnosticCounters.snapshot(s);
-  check('fresh counters zero', JSON.stringify(fresh), JSON.stringify({ jumps: 0, oilAtJump: 0, warnedSols: 0 }));
+  check('fresh counters zero', JSON.stringify(fresh), JSON.stringify({ jumps: 0, oilAtJump: 0, warnedSols: 0, interestAccrued: 0, lastInterest: 0 }));
   const fd = BOB.whyStranded.build(s);
   check('fresh whyStranded jumps fallback', fd.jumps, 5);
   check('fresh whyStranded oilAtJump fallback', fd.oilAtJump, 12);
   check('fresh whyStranded warnedSols fallback', fd.warnedSols, 3);
+  check('fresh whyStranded interest fallback is 0 (nothing banked yet)', fd.interestAccrued, 0);
+
+  // ================= Interest counter: a rollover credit lands in counters =================
+  console.log('--- interest counter ---');
+  BOB.core.gameState.resetRun(5);
+  s = BOB.state;
+  s.banked = 500;
+  s.sol = 2; // as if solClock just stepped into sol 2: the rollover credit lands here
+  const credited = BOB.beacon.bankInterest.applyInterest(s);
+  check('interest on 500 at 2% is +10', credited, 10);
+  check('banked grew to 510', s.banked, 510);
+  check('counters recorded the +10 credit', BOB.diagnosticCounters.snapshot(s).interestAccrued, 10);
+  check('counters lastInterest is 10', BOB.diagnosticCounters.snapshot(s).lastInterest, 10);
+  check('second applyInterest same sol is a no-op', BOB.beacon.bankInterest.applyInterest(s), 0);
+  check('banked still 510 after the no-op', s.banked, 510);
+  check('totals.interestAccrued is 10', s.totals.interestAccrued, 10);
 
   // ================= Control: staged shots keep canonical =================
   console.log('--- control: staged shots ---');
@@ -379,11 +395,16 @@ async function main() {
   check('stranded shot jumps', (s.diagnostic || {}).jumps, 5);
   check('stranded shot oilAtJump', (s.diagnostic || {}).oilAtJump, 12);
   check('stranded shot warnedSols', (s.diagnostic || {}).warnedSols, 3);
+  check('stranded shot interestAccrued', (s.diagnostic || {}).interestAccrued, 29);
+  check('stranded shot banked survived', (s.diagnostic || {}).banked, 775);
+  check('stranded shot diagnostic names the surviving banked balance',
+    (s.diagnostic.lines || []).some((t) => t.indexOf('BANKED SURVIVED: 775 BANKED (+29 INTEREST)') >= 0), true);
   BOB.core.gameState.setupShot('debrief', 1);
   s = BOB.state;
   const pmShot = (s.debrief && s.debrief.postmortem) || {};
   check('debrief shot postmortem warnedSols', pmShot.warnedSols, 3);
   check('debrief shot postmortem sol', pmShot.sol, 4);
+  check('debrief shot interestAccrued', s.totals.interestAccrued, 65);
 
   if (failures > 0) { console.log('COUNTERS PLAYTEST: FAIL (' + failures + ' failures)'); process.exit(1); }
   console.log('COUNTERS PLAYTEST: ALL PASS');

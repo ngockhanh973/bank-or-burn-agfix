@@ -67,10 +67,10 @@ node serve.ts
 ```
 
 Each screenshot must be ≤ 256 KiB. Shot states are exact (see
-`ARCHITECTURE.md`): thesis chain x6 / hold +387 / banked 746 / oil 66 /
-sol 4 / Long Dark 04:54 / feats 29/60 / sites 21/96 / refits 2/12 /
-credits 576; debrief 1,234 banked, timeline 225 / 462 / 746 / 746 / 962 /
-1,234.
+`ARCHITECTURE.md`): thesis chain x6 / hold +387 / banked 775 (746 finds +
+29 interest) / oil 66 / sol 4 / Long Dark 04:54 / feats 29/60 / sites 21/96 /
+refits 2/12 / credits 576; debrief 1,299 banked (1,234 finds + 65 interest),
+timeline 225 / 467 / 760 / 775 / 1,007 / 1,299.
 
 ## Verify the numbers
 

@@ -1,12 +1,12 @@
 // titleScreenUi.js — the start screen (C1 title gate).
-// Fresh code, written from ARCHITECTURE.md + the thesis shot.
-// Geometry (1280x720): the thesis scene itself is the backdrop — the
-// same render modules the live game uses (nebula, starfield, lantern
-// star, ringed planet, worlds, fog banks, home beacon + the Pale
-// Lantern through the camera, fog wall) — dimmed by a vertical scrim
-// that is darkest at the top (title zone) and bottom (prompt zone) so
-// the ship stays visible mid-frame as the hero. On top, exactly four
-// things, readable in one glance:
+// The thesis scene itself is the backdrop: the same render modules the
+// live game uses (nebula, starfield, lantern star, ringed planet,
+// worlds, fog banks, home beacon + the Pale Lantern through the camera,
+// fog wall), dimmed by a vertical scrim that is darkest at the top
+// (title zone) and bottom (prompt zone) so the ship stays visible
+// mid-frame as the hero. On top, exactly four things, readable in one
+// glance, all laid out from one table so the geometry lives in one
+// place:
 //   Title 84px gold, centred, y ~148: 'BANK OR BURN'
 //   Mechanic line 20px cream, y ~208: 'BURN CHARTS TO FLY · CHAIN
 //     FINDS TO MULTIPLY · BANK 1,000 OR LOSE IT ALL'
@@ -34,33 +34,56 @@
     return Date.now();
   }
 
-  // The thesis backdrop, reusing the live render modules in the same
-  // layer order as sceneComposer (far to near, UI last). Each module is
-  // guarded so a missing render module degrades to a darker sky instead
-  // of throwing. The camera is already centred on the ship by
-  // resetRun, so the beacon + ship land mid-frame.
+  // Backdrop layers, far to near, in the same order sceneComposer
+  // draws them (sky first, UI last). Each entry names a render module
+  // and the method to call on it; a missing module degrades to a
+  // darker sky instead of throwing. The camera pass wraps the world
+  // layers (home beacon, ship, lantern light) so the beacon + ship
+  // land mid-frame — resetRun already centred the camera on the ship.
+  var SKY_LAYERS = [
+    ['nebulaBackdrop', 'draw', 'render'],
+    ['starfieldRender', 'draw', 'render'],
+    ['lanternStar', 'draw', 'entities'],
+    ['planetLimbRender', 'draw', 'render'],
+    ['worldRender', 'draw', 'render'],
+    ['ambientComets', 'draw', 'entities'],
+    ['debrisDust', 'draw', 'entities'],
+    ['fogRender', 'drawBanks', 'render']
+  ];
+
+  function callLayer(ctx, state, entry) {
+    var bucket = entry[2] === 'render' ? (root.BOB.render || {}) : (root.BOB.entities || {});
+    var mod = bucket[entry[0]];
+    if (mod && typeof mod[entry[1]] === 'function') mod[entry[1]](ctx, state);
+  }
+
   function drawBackground(ctx, state) {
-    var R = root.BOB.render || {};
-    var E = root.BOB.entities || {};
-    // Far (screen space: the sky never scrolls).
-    if (R.nebulaBackdrop && R.nebulaBackdrop.draw) R.nebulaBackdrop.draw(ctx, state);
-    if (R.starfieldRender && R.starfieldRender.draw) R.starfieldRender.draw(ctx, state);
-    if (E.lanternStar && E.lanternStar.draw) E.lanternStar.draw(ctx, state);
-    if (R.planetLimbRender && R.planetLimbRender.draw) R.planetLimbRender.draw(ctx, state);
-    // Middle (screen space: fixed worlds, comets, dust, fog banks).
-    if (R.worldRender && R.worldRender.draw) R.worldRender.draw(ctx, state);
-    if (E.ambientComets && E.ambientComets.draw) E.ambientComets.draw(ctx, state);
-    if (E.debrisDust && E.debrisDust.draw) E.debrisDust.draw(ctx, state);
-    if (R.fogRender && R.fogRender.drawBanks) R.fogRender.drawBanks(ctx, state);
-    // World (camera): home beacon, the Pale Lantern, lantern light.
+    SKY_LAYERS.forEach(function (entry) { callLayer(ctx, state, entry); });
     var cam = root.BOB.core && root.BOB.core.camera;
     if (cam && cam.apply) cam.apply(ctx);
-    if (R.beaconRender && R.beaconRender.draw) R.beaconRender.draw(ctx, state);
-    if (R.shipRender && R.shipRender.draw) R.shipRender.draw(ctx, state);
-    if (E.lanternLight && E.lanternLight.draw) E.lanternLight.draw(ctx, state);
+    callLayer(ctx, state, ['beaconRender', 'draw', 'render']);
+    callLayer(ctx, state, ['shipRender', 'draw', 'render']);
+    callLayer(ctx, state, ['lanternLight', 'draw', 'entities']);
     if (cam && cam.restore) cam.restore(ctx);
     // Threat on top of the world, under the UI.
-    if (R.fogRender && R.fogRender.drawWall) R.fogRender.drawWall(ctx, state);
+    callLayer(ctx, state, ['fogRender', 'drawWall', 'render']);
+  }
+
+  // Scrim stops: darkest where the text sits (top + bottom), lightest
+  // mid-frame so the ship and beacon stay visible as the hero.
+  var SCRIM_STOPS = [
+    [0.00, 'rgba(4, 16, 18, 0.80)'],
+    [0.30, 'rgba(4, 16, 18, 0.48)'],
+    [0.55, 'rgba(4, 16, 18, 0.32)'],
+    [0.78, 'rgba(4, 16, 18, 0.58)'],
+    [1.00, 'rgba(4, 16, 18, 0.84)']
+  ];
+
+  function drawScrim(ctx, th) {
+    var g = ctx.createLinearGradient(0, 0, 0, th.H);
+    SCRIM_STOPS.forEach(function (stop) { g.addColorStop(stop[0], stop[1]); });
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, th.W, th.H);
   }
 
   function draw(ctx, state) {
@@ -71,28 +94,32 @@
 
     var goal = th.num(state, ['winTarget'], 1000);
     var sols = th.num(state, ['solsTotal'], 6);
+    drawScrim(ctx, th);
 
-    // Scrim: darkest where the text sits (top + bottom), lightest
-    // mid-frame so the ship and beacon stay visible as the hero.
-    var g = ctx.createLinearGradient(0, 0, 0, th.H);
-    g.addColorStop(0, 'rgba(4, 16, 18, 0.80)');
-    g.addColorStop(0.30, 'rgba(4, 16, 18, 0.48)');
-    g.addColorStop(0.55, 'rgba(4, 16, 18, 0.32)');
-    g.addColorStop(0.78, 'rgba(4, 16, 18, 0.58)');
-    g.addColorStop(1, 'rgba(4, 16, 18, 0.84)');
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, th.W, th.H);
-
-    // Title.
-    ctx.save();
-    ctx.shadowColor = 'rgba(245, 185, 66, 0.55)';
-    ctx.shadowBlur = 26;
-    th.text(ctx, 'BANK OR BURN', CX, 148, th.headlineFont(84), th.C.gold, 'center', 'alphabetic');
-    ctx.restore();
-
-    // One-line mechanic.
-    th.text(ctx, 'BURN CHARTS TO FLY · CHAIN FINDS TO MULTIPLY · BANK 1,000 OR LOSE IT ALL',
-      CX, 208, th.font(20, 800), th.C.cream, 'center', 'alphabetic');
+    // All centred text rows, top to bottom. The title glows (shadow),
+    // the rest are flat — the glow is applied only to the title row.
+    var rows = [
+      { text: 'BANK OR BURN', y: 148, font: th.headlineFont(84), color: th.C.gold, glow: true },
+      { text: 'BURN CHARTS TO FLY · CHAIN FINDS TO MULTIPLY · BANK 1,000 OR LOSE IT ALL',
+        y: 208, font: th.font(20, 800), color: th.C.cream },
+      { text: 'BANK ' + th.fmt(goal) + ' CHARTS TO WIN', y: 540,
+        font: th.headlineFont(30), color: th.C.gold },
+      { text: sols + ' SOLS · THE LONG DARK ENDS THE RUN', y: 568,
+        font: th.font(14, 700), color: th.C.muted },
+      { text: '24 SYSTEMS · 96 SITES · 6 BEACONS · 60 FEATS · 12 REFITS', y: 700,
+        font: th.font(12, 700), color: th.C.muted }
+    ];
+    rows.forEach(function (row) {
+      if (row.glow) {
+        ctx.save();
+        ctx.shadowColor = 'rgba(245, 185, 66, 0.55)';
+        ctx.shadowBlur = 26;
+        th.text(ctx, row.text, CX, row.y, row.font, row.color, 'center', 'alphabetic');
+        ctx.restore();
+      } else {
+        th.text(ctx, row.text, CX, row.y, row.font, row.color, 'center', 'alphabetic');
+      }
+    });
 
     // Gold rule under the mechanic line.
     ctx.save();
@@ -103,12 +130,6 @@
     ctx.lineTo(CX + 200, 236);
     ctx.stroke();
     ctx.restore();
-
-    // Goal: the win number, then the run clock that threatens it.
-    th.text(ctx, 'BANK ' + th.fmt(goal) + ' CHARTS TO WIN', CX, 540,
-      th.headlineFont(30), th.C.gold, 'center', 'alphabetic');
-    th.text(ctx, sols + ' SOLS · THE LONG DARK ENDS THE RUN', CX, 568,
-      th.font(14, 700), th.C.muted, 'center', 'alphabetic');
 
     // Cast-off button, gold fill, pulsing outer ring.
     var bx = CX - 300, by = 596, bw = 600, bh = 76;
@@ -126,10 +147,6 @@
     th.text(ctx, '[W] CAST OFF', CX, by + 32, th.font(24, 900), th.C.ink, 'center', 'alphabetic');
     th.text(ctx, 'PRESS W / ENTER / CLICK TO PLAY', CX, by + 58,
       th.font(13, 700), th.C.inkSoft, 'center', 'alphabetic');
-
-    // Content counts, the same fixed facts as the page footer.
-    th.text(ctx, '24 SYSTEMS · 96 SITES · 6 BEACONS · 60 FEATS · 12 REFITS',
-      CX, 700, th.font(12, 700), th.C.muted, 'center', 'alphabetic');
   }
 
   root.BOB.ui.titleScreenUi = { draw: draw };

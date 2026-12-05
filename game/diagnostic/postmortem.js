@@ -1,104 +1,133 @@
 'use strict';
-/* BANK OR BURN — postmortem.
-   Debrief postmortem lines from the recorded run — the WORST strand in
-   state.telemetry, or the live diagnostic populated when the strand
-   fired (state.diagnostic), or the live diagnostic counters
-   (counters.js: real jumps / oil / warned sols from gameplay), or the
-   canonical reference run when the run never stranded:
+/* BANK OR BURN — debrief postmortem.
+   Turns the run's worst strand into the four debrief lines. The source
+   of truth is ranked: (1) the worst strand event in state.telemetry —
+   a strand entry whose payload lost hold charts; (2) the live strand
+   diagnostic recorded when the strand fired (state.diagnostic); (3) the
+   live diagnostic counters (counters.js — real jumps, oil, warned sols
+   from this run); (4) the canonical reference run, used only when the
+   run never stranded at all:
      lost 387 charts at sol 4, pushed to x7 in fog tier 4, forecast
      warned 3 sols ahead, last safe chance: bank at Brinegate before
-     tier 5 (tier 5 arrives sol 5 — the deadline, not the current tier),
-     next run: bank at chain x6 when oil < 20.
-   The fix chain is x6 (the old x5 predates the locked thesis numbers:
-   the thesis banks +387 safe at chain x6; pushing to x7 stranded it).
-   Fog tier comes from the strand's own telemetry payload — never from
-   state.fogTier at debrief time (sol 6 is tier 5 by then) and never
-   from state.maxFogTier (nothing ever sets it).
-   Result is written to state.debrief.postmortem as a structured object
-   (the shape debriefUi reads: {lost, sol, chain, fogTier, warnedSols,
-   lastSafe, nextRun}) AND to state.postmortem as the display lines, so
-   the old string-array shape keeps working. */
+     tier 5 (tier 5 arrives sol 5 — that is the deadline, not the tier
+     the strand happened in), next run: bank at chain x6 when oil < 20.
+   The fix chain is x6: the thesis banks +387 safe at chain x6, and
+   pushing on to x7 is what stranded it (the old x5 predates the locked
+   thesis numbers). The fog tier is always taken from the strand's own
+   telemetry payload — never from state.fogTier at debrief time (sol 6
+   is tier 5 by then) and never from state.maxFogTier (nothing sets it).
+   Writes both shapes debriefUi reads: the structured object on
+   state.debrief.postmortem ({lost, sol, chain, fogTier, warnedSols,
+   lastSafe, nextRun}) and the plain display lines on state.postmortem,
+   so the old string-array shape keeps working. */
 (function () {
   var BOB = window.BOB = window.BOB || {};
 
-  var CANONICAL = {
-    lost: 387, sol: 4, chain: 7, fogTier: 4, warnedSols: 3,
+  // The reference run, for a run with no strand and no jumps at all.
+  var REFERENCE = {
+    lost: 387,
+    sol: 4,
+    chain: 7,
+    fogTier: 4,
+    warnedSols: 3,
     lastSafe: 'BANK AT BRINEGATE BEFORE TIER 5',
     nextRun: 'NEXT RUN: BANK AT CHAIN x6 WHEN OIL <20 (BUY 40 OIL FOR 25 CREDITS)'
   };
 
-  function num(v, fallback) {
-    return (typeof v === 'number' && !isNaN(v)) ? v : fallback;
+  // Pick a number, or the fallback when the value is missing / NaN.
+  function pickNum(value, fallback) {
+    return (typeof value === 'number' && !isNaN(value)) ? value : fallback;
   }
 
-  function postmortem(state) {
-    state = state || {};
-    var tele = state.telemetry || [];
+  // Worst strand in the telemetry log: a 'strand' entry that actually
+  // lost hold charts. Zero-loss entries are double deliveries after the
+  // hold was already zeroed — not real strands, never the worst.
+  function worstStrandEvent(telemetry) {
     var worst = null;
-    tele.forEach(function (e) {
-      // 0-loss entries are double deliveries after the hold was already
-      // zeroed — not real strands, never the worst.
-      if (e.name === 'strand' && (e.payload.holdLost || 0) > 0 &&
-        (!worst || (e.payload.holdLost || 0) > (worst.payload.holdLost || 0))) worst = e;
+    (telemetry || []).forEach(function (entry) {
+      if (entry.name !== 'strand') return;
+      var lost = (entry.payload && entry.payload.holdLost) || 0;
+      if (lost <= 0) return;
+      var worstLost = (worst && worst.payload && worst.payload.holdLost) || 0;
+      if (!worst || lost > worstLost) worst = entry;
     });
-    var p = (worst && worst.payload) || {};
-    var d = state.diagnostic || {};
-    var best = (state.totals && state.totals.bestChain) || undefined;
-    // Live diagnostic counters (counters.js). The worst strand's own
-    // payload already carries them (telemetryRecorder enriches 'strand'
-    // entries); the counters are the fallback when the payload predates
-    // the enrichment. The canonical reference stays only for a run with
-    // no strand and no jumps at all — the no-strand guard below forces
-    // it there regardless.
-    var live = null;
-    var useLive = false;
+    return worst;
+  }
+
+  // Live counters, used only when the run actually did something
+  // (jumps, warnings, or a strand). Guarded: counters may be absent.
+  function liveCounters(state, hadStrand) {
+    var snap = null;
+    var usable = false;
     if (BOB.diagnosticCounters && BOB.diagnosticCounters.snapshot) {
       try {
-        live = BOB.diagnosticCounters.snapshot(state);
-        useLive = !!(live && (live.jumps > 0 || live.warnedSols > 0 || worst));
-      } catch (e) { live = null; useLive = false; }
+        snap = BOB.diagnosticCounters.snapshot(state);
+        usable = !!(snap && (snap.jumps > 0 || snap.warnedSols > 0 || hadStrand));
+      } catch (e) {
+        snap = null;
+        usable = false;
+      }
+    }
+    return usable ? snap : null;
+  }
+
+  function buildPostmortem(state) {
+    state = state || {};
+    var worst = worstStrandEvent(state.telemetry);
+    var payload = (worst && worst.payload) || {};
+    var diag = state.diagnostic || {};
+    var bestChain = (state.totals && state.totals.bestChain) || undefined;
+    var live = liveCounters(state, !!worst);
+
+    // The strand loss itself: telemetry payload first, then the live
+    // diagnostic, then a positive strandLoss on the state, then the
+    // reference run.
+    var strandLoss = (typeof state.strandLoss === 'number' && state.strandLoss > 0)
+      ? state.strandLoss
+      : REFERENCE.lost;
+
+    var result = {
+      lost: pickNum(payload.holdLost, pickNum(diag.lost, strandLoss)),
+      sol: pickNum(worst && worst.sol, pickNum(diag.sol, pickNum(state.sol, REFERENCE.sol))),
+      chain: pickNum(payload.chain, pickNum(diag.chain, (bestChain > 1 ? bestChain : REFERENCE.chain))),
+      fogTier: pickNum(payload.fogTier, pickNum(diag.fogTier, REFERENCE.fogTier)),
+      warnedSols: pickNum(payload.warnedSols, pickNum(diag.warnedSols,
+        live ? live.warnedSols : REFERENCE.warnedSols)),
+      lastSafe: payload.lastSafe || diag.lastSafe || REFERENCE.lastSafe,
+      nextRun: REFERENCE.nextRun
+    };
+
+    // Debrief-time trap: at sol 6 state.sol is 6 and state.fogTier is 5,
+    // but the strand happened at sol 4 / tier 4 — the fallbacks above
+    // must never smuggle the debrief-time values in. And when there was
+    // no strand at all (no telemetry strand, no diagnostic, no
+    // strandLoss), the whole object IS the reference run.
+    if (!worst && !state.diagnostic && !(state.strandLoss > 0)) {
+      result.sol = REFERENCE.sol;
+      result.chain = REFERENCE.chain;
+      result.fogTier = REFERENCE.fogTier;
+      result.warnedSols = REFERENCE.warnedSols;
+      result.lastSafe = REFERENCE.lastSafe;
     }
 
-    var lost = num(p.holdLost, num(d.lost,
-      ((typeof state.strandLoss === 'number' && state.strandLoss > 0) ? state.strandLoss : CANONICAL.lost)));
-    var out = {
-      lost: lost,
-      sol: num(worst && worst.sol, num(d.sol, num(state.sol, CANONICAL.sol))),
-      chain: num(p.chain, num(d.chain, (best > 1 ? best : CANONICAL.chain))),
-      fogTier: num(p.fogTier, num(d.fogTier, CANONICAL.fogTier)),
-      warnedSols: num(p.warnedSols, num(d.warnedSols, useLive ? live.warnedSols : CANONICAL.warnedSols)),
-      lastSafe: p.lastSafe || d.lastSafe || CANONICAL.lastSafe,
-      nextRun: CANONICAL.nextRun
-    };
-    // Debrief-time trap: at sol 6 state.sol is 6 and state.fogTier is 5,
-    // but the strand happened at sol 4 / tier 4. The fallbacks above
-    // must never smuggle the debrief-time values in: sol falls back to
-    // the diagnostic / canonical sol, fogTier to the diagnostic /
-    // canonical tier. If there was no strand at all (no telemetry, no
-    // diagnostic, no strandLoss), the whole object IS the canonical run.
-    if (!worst && !state.diagnostic && !(state.strandLoss > 0)) {
-      out.sol = CANONICAL.sol;
-      out.chain = CANONICAL.chain;
-      out.fogTier = CANONICAL.fogTier;
-      out.warnedSols = CANONICAL.warnedSols;
-      out.lastSafe = CANONICAL.lastSafe;
-    }
-    out.lines = [
-      'LOST ' + out.lost + ' CHARTS AT SOL ' + out.sol + ' — PUSHED TO x' + out.chain + ' IN FOG TIER ' + out.fogTier,
-      'FORECAST WARNED ' + out.warnedSols + ' SOLS AHEAD',
-      'LAST SAFE CHANCE: ' + out.lastSafe,
-      out.nextRun
+    result.lines = [
+      'LOST ' + result.lost + ' CHARTS AT SOL ' + result.sol +
+        ' — PUSHED TO x' + result.chain + ' IN FOG TIER ' + result.fogTier,
+      'FORECAST WARNED ' + result.warnedSols + ' SOLS AHEAD',
+      'LAST SAFE CHANCE: ' + result.lastSafe,
+      result.nextRun
     ];
+
     if (!state.debrief || typeof state.debrief !== 'object') state.debrief = {};
-    state.debrief.postmortem = out;
-    state.postmortem = out.lines;
-    return out;
+    state.debrief.postmortem = result;
+    state.postmortem = result.lines;
+    return result;
   }
 
   BOB.postmortem = {
-    postmortem: postmortem,
-    canonical: CANONICAL,
-    init: function (state) { postmortem(state); return state; },
+    postmortem: buildPostmortem,
+    canonical: REFERENCE,
+    init: function (state) { buildPostmortem(state); return state; },
     update: function (dt, state) { return state; }
   };
 })();

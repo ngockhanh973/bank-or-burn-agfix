@@ -31,6 +31,12 @@
     OIL_BUY_BANKED: 25,
     OIL_BUY_AMOUNT: 40,
 
+    // Bank interest (mechanic #5, track B): banked charts earn +2%
+    // every sol, compounded — credited once per sol entered, on the
+    // closing banked balance, rounded to whole charts (see
+    // beacon/bankInterest.js). Rivals earn none; hold earns none.
+    INTEREST_RATE: 0.02,
+
     // Fog tiers: multiplier per tier, index 0 is tier 1.
     FOG_MULTIPLIERS: [1.0, 1.25, 1.5, 1.75, 2.0],
     FOG_TIERS: 5,

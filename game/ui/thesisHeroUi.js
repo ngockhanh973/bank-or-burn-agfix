@@ -18,8 +18,11 @@
 //     one more find. Every number comes from state (hold.charts,
 //     nextFind); fallbacks are the ARCHITECTURE thesis ref.
 //   Sub-line 24px cream, centred, 1 line:
-//     "CHAIN x6 · BANKED 746/1,000 · STRAND -387" — chain, banked vs
-//     the 1,000 goal, and what a strand costs (the hold at risk).
+//     "CHAIN x6 · BANKED 775/1,000 · INTEREST +29 · STRAND -387" —
+//     chain, banked vs the 1,000 goal, interest earned so far
+//     (mechanic #5: banked grows +2%/sol — the bank-early payoff,
+//     in the same glance as the dilemma), and what a strand costs
+//     (the hold at risk).
 // Geometry (1280x720): plate x 24-1256 (1232 wide), y 14-164 (150
 // tall), dark fill + gold 2px border. It ends 4px clear of the fog
 // front label plate (fogRender.drawWall starts it at y 168) and well
@@ -46,10 +49,13 @@
     var nextFind = th.num(state, ['nextFind', 'chain.nextFind', 'forecast.nextFind'], R.nextFind);
     var banked = th.num(state, ['banked'], R.banked);
     var goal = th.num(state, ['bankedGoal', 'goal'], R.bankedGoal);
+    // Interest earned so far (mechanic #5): totals.interestAccrued in
+    // live play, THESIS_REF fallback 29 in the staged shot.
+    var interest = th.num(state, ['totals.interestAccrued', 'interestAccrued'], R.interestAccrued || 0);
 
     var headline = 'BANK ' + th.fmtSigned(holdCharts) + ' OR BURN FOR ' + th.fmtSigned(nextFind);
     var sub = 'CHAIN x' + chain + ' · BANKED ' + th.fmt(banked) + '/' + th.fmt(goal) +
-      ' · STRAND -' + th.fmt(holdCharts);
+      ' · INTEREST +' + th.fmt(interest) + ' · STRAND -' + th.fmt(holdCharts);
 
     th.panel(ctx, X, Y, W, H, {
       fill: 'rgba(6, 28, 27, 0.94)', stroke: th.C.gold, strokeWidth: 2, radius: 14

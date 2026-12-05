@@ -3,26 +3,32 @@
 // Measured from shot 4 (1280x720):
 //   Header panel x 70-1210 (1140 wide), y 15-105 (90 tall), dark teal,
 //   gold border: headline 42px bold gold centred, baseline y ~62:
-//     "CHARTMASTER — 1,234 CHARTS BANKED"
+//     "CHARTMASTER — 1,299 CHARTS BANKED"
 //   Sub 15px cream centred, y ~88: 'LV "PALE LANTERN" · RANK S
-//     (CHARTMASTER) · NEW BEST'.
+//     (CHARTMASTER) · NEW BEST · INTEREST +65 (2%/SOL)'.
 //   7 stat boxes y 120-215 (95 tall), each ~155 wide, gap 10, from
 //   x 70: label 13px small caps muted, value 34px bold coloured.
 //     SOLS 6/6 · SITES 30/96 · BEST CHAIN x7 · REFITS 5/12 ·
 //     FEATS 40/60 · OIL BOUGHT 118 · CHARTS BURNED 15.
 //   Timeline panel x 70-1210, y 230-385 (155 tall): header 14px gold,
 //   horizontal line y ~300, 6 nodes: "SOL n" 13px gold above, dot
-//   16px (gold, sol 6 coral), label 13px bold cream below
-//   ("first bank +225" ... "banked +272 (WIN)"), "Total N" 12px teal.
+//   16px (gold, sol 5 coral — the WIN sol), label 13px bold cream below
+//   ("first bank +225" ... "banked +272 · INT +20"), "Total N" 12px teal.
+//   Each node also carries its sol's bank interest (mechanic #5):
+//   "+5 / +9 / +15 / +16 / +20" — the timeline is where the +2%/sol
+//   compounding is PROVEN, sol by sol, and the totals climb 225 / 467 /
+//   760 / 775 / 1,007 / 1,299. The WIN sits on sol 5 (1,007 crosses
+//   1,000), not sol 6.
 //   Postmortem cream panel x 70-1210, y 400-535 (135 tall): header
 //   14px bold coral, headline 20px bold ink, lines 14px, next-run
 //   14px bold gold-dark.
 //   Bottom row y 550-665 (115 tall): guide panel x 70-880 with three
 //   vector icons (flame / chain / beacon) + labels, arrows between;
 //   gold button x 900-1210: "NEW VOYAGE [R]" 24px bold ink +
-//   "PLAY AGAIN · BEAT 1,234 CHARTS" 12px.
+//   "PLAY AGAIN · BEAT 1,299 CHARTS" 12px.
 // Every number comes from state.debrief / state.totals; fallbacks are
-// the ARCHITECTURE debrief reference numbers (timeline adds to 1,234).
+// the ARCHITECTURE debrief reference numbers (finds 1,234 + interest
+// 65 = banked 1,299).
 (function () {
   'use strict';
   var root = (typeof window !== 'undefined') ? window : globalThis;
@@ -76,6 +82,7 @@
     var oilBought = th.num(state, ['debrief.oilBought'], D.oilBought);
     var burned = th.num(state, ['debrief.chartsBurned', 'chartsBurned'], D.chartsBurned);
     var timeline = th.arr(state, ['debrief.timeline', 'timeline'], null) || D.timeline;
+    var interestAccrued = th.num(state, ['debrief.interestAccrued', 'totals.interestAccrued', 'interestAccrued'], D.interestAccrued || 0);
     var pm = th.pick(state, ['debrief.postmortem'], {}) || {};
     var pmLost = th.num(state, ['debrief.postmortem.lost'], 387);
     var pmSol = th.num(state, ['debrief.postmortem.sol'], 4);
@@ -93,8 +100,12 @@
     });
     th.text(ctx, rankName.toUpperCase() + ' — ' + th.fmt(banked) + ' CHARTS BANKED',
       640, 62, th.headlineFont(42), th.C.gold, 'center', 'alphabetic');
+    // Interest in the sub-line (mechanic #5): the run's banked total
+    // is finds + interest, and the split is stated in one glance.
     th.text(ctx, ship + ' · RANK ' + rank + ' (' + rankName.toUpperCase() + ')' +
-      (newBest ? ' · NEW BEST' : ''), 640, 88, th.font(15, 700), th.C.cream, 'center', 'alphabetic');
+      (newBest ? ' · NEW BEST' : '') +
+      (interestAccrued > 0 ? ' · INTEREST +' + th.fmt(interestAccrued) + ' (2%/SOL)' : ''),
+      640, 88, th.font(15, 700), th.C.cream, 'center', 'alphabetic');
 
     // Stat boxes.
     var stats = [
@@ -133,8 +144,17 @@
       ctx.fillStyle = isWin ? th.C.coral : th.C.gold; ctx.fill();
       ctx.lineWidth = 2; ctx.strokeStyle = th.C.cream; ctx.stroke();
       ctx.restore();
-      var deltaTxt = t.delta >= 0 ? 'banked +' + th.fmt(t.delta) : 'stranded ' + th.fmt(t.delta);
-      if (t.label === 'first bank') deltaTxt = 'first bank +' + th.fmt(t.delta);
+      // Per-sol label: finds banked that sol, the interest credited
+      // at its rollover (mechanic #5), and the strand loss when one
+      // happened. The loss is read from t.lost, never from a net delta:
+      // sol 4 banked 0 finds but earned +15 interest while losing 387
+      // unbanked, so "stranded -387 · INT +15" is the truth and a net
+      // "-372" would be a lie about the loss.
+      var intPart = (t.interest || 0) > 0 ? ' · INT +' + th.fmt(t.interest) : '';
+      var deltaTxt;
+      if ((t.lost || 0) > 0) deltaTxt = 'stranded -' + th.fmt(t.lost) + intPart;
+      else if (t.label === 'first bank') deltaTxt = 'first bank +' + th.fmt(t.delta) + intPart;
+      else deltaTxt = 'banked +' + th.fmt(t.delta) + intPart;
       if (isWin) deltaTxt += ' (WIN)';
       th.text(ctx, deltaTxt, nx, ty + 30, th.font(13, 800), th.C.cream, 'center', 'alphabetic');
       th.text(ctx, 'Total ' + th.fmt(t.total), nx, ty + 50, th.font(12, 600), th.C.tealBright, 'center', 'alphabetic');

@@ -28,7 +28,7 @@
     var fmt = th.fmt, num = th.num;
     var chain = num(state, ['chain'], 6);
     var holdCharts = num(state, ['hold.charts'], 387);
-    var banked = num(state, ['banked'], 746);
+    var banked = num(state, ['banked'], 775);
     var credits = num(state, ['credits'], 576);
     var oil = num(state, ['oil'], 66);
     var oilMax = num(state, ['oilMax'], 100);

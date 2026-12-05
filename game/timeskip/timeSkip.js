@@ -60,6 +60,13 @@
     var c = cost(state);
     var fromSol = state.sol || 1;
     state.sol = fromSol + 1;
+    // Bank interest (mechanic #5): a skip is a sol change like any
+    // other, so the banked balance earns its +2% on entering the new
+    // sol. The _interestSol guard makes this a no-op if solClock
+    // already credited this sol.
+    if (BOB.beacon && BOB.beacon.bankInterest && BOB.beacon.bankInterest.applyInterest) {
+      try { BOB.beacon.bankInterest.applyInterest(state); } catch (e) { /* interest only */ }
+    }
     if (typeof state.secondsLeftInSol === 'number') state.secondsLeftInSol = SOL_SECONDS;
     if (typeof state.solSecondsLeft === 'number') state.solSecondsLeft = SOL_SECONDS;
     // Fog advances exactly as a normal sol change: +1 tier, front closes.

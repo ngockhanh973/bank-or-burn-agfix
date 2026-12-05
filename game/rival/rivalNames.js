@@ -12,7 +12,9 @@
   // are tuning, not banked totals: totals always come from rivalAi sim.
   //
   // TUNE — expected banked at sol 4 must land on the thesis shot values
-  // (Vexa 512 / Corin 388 / Juno 291, player banked 746, gap 234).
+  // (Vexa 512 / Corin 388 / Juno 291, player banked 775, gap 263).
+  // Rivals earn no bank interest (mechanic #5 is the Brinegate
+  // account only), so this tuning is unchanged by it.
   // One sol of sim pays E[net] = (277 x fogTier - 30) x 0.6 x skill, kept
   // with probability 0.92 (8% strand wipes the sol). A live run reaches
   // sol 4 after 3 advances (sols 2/3/4, fog tiers 2/3/4), so

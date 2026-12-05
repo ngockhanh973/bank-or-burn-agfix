@@ -5,7 +5,7 @@
 //   Row 2 is this pill row, y 30-78 (48px tall):
 //     CHAIN pill   x 70-182   label 11px / value 23px bold
 //     HOLD pill    x 190-368  "HOLD 3/10 · AT RISK" / "+387"
-//     BANKED pill  x 376-626  "BANKED (WIN 1,000)" / "746/1,000"
+//     BANKED pill  x 376-626  "BANKED +2%/SOL (WIN 1,000)" / "775/1,000"
 //     OIL pill     x 636-806  "OIL TANK" / "66/100"
 //     SOL pill     x 816-1016 "SOL 4/6 · LONG DARK" / "04:54"
 //       (narrowed 266 -> 200, 05/12: its label is 132px at 11px bold
@@ -72,7 +72,7 @@
     pill(ctx, th, 70, 112, 'CHAIN', 'x' + chain, th.C.gold, th.C.gold);
     pill(ctx, th, 190, 178, 'HOLD ' + holdCount + '/' + holdMax + ' · AT RISK',
       th.fmtSigned(holdCharts), th.C.green, 'rgba(127, 212, 193, 0.6)');
-    pill(ctx, th, 376, 250, 'BANKED (WIN ' + th.fmt(goal) + ')',
+    pill(ctx, th, 376, 250, 'BANKED +2%/SOL (WIN ' + th.fmt(goal) + ')',
       th.fmt(banked) + '/' + th.fmt(goal), th.C.cream, 'rgba(245, 185, 66, 0.55)');
     pill(ctx, th, 636, 170, 'OIL TANK',
       Math.round(oil) + '/' + oilMax, th.C.tealBright, 'rgba(127, 212, 193, 0.6)');

@@ -18,7 +18,7 @@
 //   - staged shots: decision stages ONE fog site (Velvetfall, sol 4)
 //     alongside Vexa's Driftspire take — chart shows BOTH labels,
 //     route A stays 'SITE TAKEN', B/C keep 384/624, B stays the pick;
-//     thesis: no takenSites; debrief: 1234.
+//     thesis: no takenSites; debrief: 1299 (1234 finds + 65 interest).
 // Usage: node verify/fogSwallowPlaytest.js — exit 0 only if every check passes.
 'use strict';
 
@@ -98,7 +98,7 @@ const ORDER = [
   'fog/fogTiers.js', 'fog/fogTimeline.js', 'fog/fogFront.js', 'fog/fogSwallow.js', 'fog/fogWall.js', 'fog/fogBanks.js',
   'fog/fogDrift.js', 'fog/fogVisibility.js', 'fog/fogHazards.js', 'fog/fogShaderCanvas.js', 'fog/fogPressure.js',
   'beacon/beaconData.js', 'beacon/beaconState.js', 'beacon/docking.js', 'beacon/banking.js',
-  'beacon/beaconDoom.js', 'beacon/beaconRouteHint.js', 'beacon/beaconServices.js', 'beacon/beaconLights.js',
+  'beacon/bankInterest.js', 'beacon/beaconDoom.js', 'beacon/beaconRouteHint.js', 'beacon/beaconServices.js', 'beacon/beaconLights.js',
   'refit/refitCatalog.js', 'refit/refitEffects.js', 'refit/refitHistory.js', 'refit/refitRecommendations.js',
   'refit/refitShop.js', 'refit/refitState.js', 'refit/refitSummary.js', 'refit/refitVisuals.js',
   'find/findKinds.js', 'find/systemsCatalog.js', 'find/sitesCatalog.js', 'find/discoveryLog.js',
@@ -358,7 +358,7 @@ async function main() {
   check('decision route B still the active pick', s.selectedRoute, 1);
   check('decision log has FOG SWALLOWED VELVETFALL line',
     s.log.some((t) => t.indexOf('FOG SWALLOWED VELVETFALL — SITE LOST') >= 0), true);
-  check('decision banked still 746', s.banked, 746);
+  check('decision banked still 775 (746 finds + 29 interest)', s.banked, 775);
   const decChart = captureDraw('starChartUi', s);
   check('decision chart still TAKEN BY VEXA', decChart.some((t) => t === 'TAKEN BY VEXA'), true);
   check('decision chart now LOST TO FOG (Velvetfall)', decChart.some((t) => t.indexOf('LOST TO FOG') >= 0), true);
@@ -367,14 +367,14 @@ async function main() {
   BOB.core.gameState.setupShot('thesis', 1);
   s = BOB.state;
   check('thesis has no takenSites', JSON.stringify(s.takenSites || {}), '{}');
-  check('thesis banked still 746', s.banked, 746);
+  check('thesis banked still 775 (746 finds + 29 interest)', s.banked, 775);
   check('thesis fogFrontAU still 3.0', s.fogFrontAU, 3.0);
   check('thesis nextFind still +189', s.nextFindValue, 189);
   BOB.core.gameState.setupShot('debrief', 1);
   s = BOB.state;
-  check('debrief banked still 1234', s.banked, 1234);
-  check('debrief timeline sums to 1234',
-    (s.totals.timeline || []).reduce((a, e) => a + (e.delta || 0), 0), 1234);
+  check('debrief banked still 1299 (1234 finds + 65 interest)', s.banked, 1299);
+  check('debrief timeline sums to 1299 (finds + interest)',
+    (s.totals.timeline || []).reduce((a, e) => a + (e.delta || 0) + (e.interest || 0), 0), 1299);
 
   if (failures > 0) { console.log('FOG SWALLOW PLAYTEST: FAIL (' + failures + ' failures)'); process.exit(1); }
   console.log('FOG SWALLOW PLAYTEST: ALL PASS');

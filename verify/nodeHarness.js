@@ -94,7 +94,7 @@ const ORDER = [
   'fog/fogTiers.js', 'fog/fogTimeline.js', 'fog/fogFront.js', 'fog/fogSwallow.js', 'fog/fogWall.js', 'fog/fogBanks.js',
   'fog/fogDrift.js', 'fog/fogVisibility.js', 'fog/fogHazards.js', 'fog/fogShaderCanvas.js', 'fog/fogPressure.js',
   'beacon/beaconData.js', 'beacon/beaconState.js', 'beacon/docking.js', 'beacon/banking.js',
-  'beacon/beaconDoom.js', 'beacon/beaconRouteHint.js', 'beacon/beaconServices.js', 'beacon/beaconLights.js',
+  'beacon/bankInterest.js', 'beacon/beaconDoom.js', 'beacon/beaconRouteHint.js', 'beacon/beaconServices.js', 'beacon/beaconLights.js',
   'refit/refitCatalog.js', 'refit/refitEffects.js', 'refit/refitHistory.js', 'refit/refitRecommendations.js',
   'refit/refitShop.js', 'refit/refitState.js', 'refit/refitSummary.js', 'refit/refitVisuals.js',
   'find/findKinds.js', 'find/systemsCatalog.js', 'find/sitesCatalog.js', 'find/discoveryLog.js',
@@ -128,11 +128,14 @@ const ORDER = [
 ];
 
 // ---- reference numbers per shot (from ARCHITECTURE.md) ----
+// Bank interest (mechanic #5): thesis/decision/stranded banked 775
+// (746 finds + 29 interest), debrief banked 1,299 (1,234 finds + 65
+// interest). Rivals earn no interest, routes and +189 are find values.
 const EXPECT = {
-  thesis: { mode: 'thesis', chain: 6, holdCharts: 387, holdCount: 3, banked: 746, oil: 66, sol: 4, feats: 29, sites: 21, refits: 2, credits: 576, nextFind: 189 },
-  decision: { mode: 'decision', chain: 6, holdCharts: 387, banked: 746, oil: 66, sol: 4 },
-  stranded: { mode: 'stranded', chain: 7, oil: 0, banked: 746 },
-  debrief: { mode: 'debrief', banked: 1234 }
+  thesis: { mode: 'thesis', chain: 6, holdCharts: 387, holdCount: 3, banked: 775, interestAccrued: 29, oil: 66, sol: 4, feats: 29, sites: 21, refits: 2, credits: 576, nextFind: 189 },
+  decision: { mode: 'decision', chain: 6, holdCharts: 387, banked: 775, interestAccrued: 29, oil: 66, sol: 4 },
+  stranded: { mode: 'stranded', chain: 7, oil: 0, banked: 775, interestAccrued: 29 },
+  debrief: { mode: 'debrief', banked: 1299, interestAccrued: 65 }
 };
 
 function check(name, got, want) {
@@ -222,6 +225,7 @@ async function main() {
     if (exp.holdCharts !== undefined && !check('hold.charts', s.hold && s.hold.charts, exp.holdCharts)) failures += 1;
     if (exp.holdCount !== undefined && !check('hold.count', s.hold && s.hold.count, exp.holdCount)) failures += 1;
     if (exp.banked !== undefined && !check('banked', s.banked, exp.banked)) failures += 1;
+    if (exp.interestAccrued !== undefined && !check('interestAccrued', (s.totals && s.totals.interestAccrued) || 0, exp.interestAccrued)) failures += 1;
     if (exp.oil !== undefined && !check('oil', s.oil, exp.oil)) failures += 1;
     if (exp.sol !== undefined && !check('sol', s.sol, exp.sol)) failures += 1;
     if (exp.feats !== undefined) {
@@ -239,9 +243,13 @@ async function main() {
       if (!check('nextFind (+189)', nf, exp.nextFind)) failures += 1;
     }
     if (shot === 'debrief' && s.totals && s.totals.timeline) {
-      const total = s.totals.timeline.reduce((a, e) => a + (e.delta || 0), 0);
-      if (!check('timeline sums to banked', total, 1234)) failures += 1;
-      else console.log('  timeline: ' + s.totals.timeline.map((e) => 'S' + e.sol + ':' + (e.delta || 0) + (e.lost ? '/-' + e.lost : '')).join(' '));
+      // Banked = finds banked + interest earned, per sol.
+      const total = s.totals.timeline.reduce((a, e) => a + (e.delta || 0) + (e.interest || 0), 0);
+      const finds = s.totals.timeline.reduce((a, e) => a + (e.delta || 0), 0);
+      const interest = s.totals.timeline.reduce((a, e) => a + (e.interest || 0), 0);
+      if (!check('timeline sums to banked 1299 (finds 1234 + interest 65)', total, 1299)) failures += 1;
+      else if (finds !== 1234 || interest !== 65) { console.log('  FAIL timeline split: finds ' + finds + ' (want 1234), interest ' + interest + ' (want 65)'); failures += 1; }
+      else console.log('  timeline: ' + s.totals.timeline.map((e) => 'S' + e.sol + ':' + (e.delta || 0) + '+' + (e.interest || 0) + 'int' + (e.lost ? '/-' + e.lost : '')).join(' '));
     }
     // Which renderer drew? sceneComposer (real) vs loop fallback.
     const usedComposer = !!(BOB.render && BOB.render.sceneComposer && BOB.render.sceneComposer.draw);

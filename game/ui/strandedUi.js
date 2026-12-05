@@ -3,7 +3,10 @@
 // Measured from shot 3 (1280x720):
 //   Top strip x 130-1150 (1020 wide), y 18-56 (38 tall), dark panel
 //   coral border, 16px bold cream centred:
-//     "OIL 0/100 · HOLD 0/10 · BANKED 746/1,000 · SOL 4/6 · LONG DARK IN 04:06"
+//     "OIL 0/100 · HOLD 0/10 · BANKED 775/1,000 · INTEREST +29 · SOL 4/6 · LONG DARK IN 04:06"
+//   The INTEREST +29 is the shot's lesson in one glance: the banked
+//   balance (and its interest) SURVIVED the strand — only the
+//   unbanked hold was lost.
 //   Headline banner x 140-1140 (1000 wide), y 70-178 (108 tall), coral
 //   fill, cream border, white bold centred, TWO lines (P0-1, 05/12):
 //     line 1 34px: "STRANDED AT CHAIN x7 — 387 CHARTS LOST"
@@ -49,6 +52,9 @@
     var oilMax = th.num(state, ['oilMax'], R.oilMax);
     var banked = th.num(state, ['banked'], R.banked);
     var goal = th.num(state, ['bankedGoal'], R.bankedGoal);
+    // Interest earned so far (mechanic #5): the banked balance that
+    // survived the strand, and the growth on it. Fallback 29 (sol 4).
+    var interest = th.num(state, ['totals.interestAccrued', 'interestAccrued'], R.interestAccrued || 29);
     var sol = th.num(state, ['sol', 'currentSol'], R.sol);
     var solsTotal = th.num(state, ['solsTotal'], R.solsTotal);
     var darkSec = th.num(state, ['longDarkSec', 'longDarkSeconds'], 246);
@@ -72,6 +78,7 @@
     });
     th.text(ctx, 'OIL ' + Math.round(oil) + '/' + oilMax + ' · HOLD 0/' + holdMax +
       ' · BANKED ' + th.fmt(banked) + '/' + th.fmt(goal) +
+      ' · INTEREST +' + th.fmt(interest) +
       ' · SOL ' + sol + '/' + solsTotal + ' · LONG DARK IN ' + th.fmtTime(darkSec),
       640, 42, th.font(18, 800), th.C.cream, 'center', 'alphabetic');
 

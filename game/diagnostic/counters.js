@@ -1,12 +1,18 @@
 'use strict';
-/* BANK OR BURN — diagnostic counters.
+/* BANK OR BURN — diagnostic counters (mechanic #5, track B).
    Live counters for the stranded diagnostic (shot 3) and the debrief
-   postmortem: how many systems the run jumped, how much oil it had at
-   the (last) jump, and how many sols ahead the forecast had warned.
-   Everything is counted from real gameplay, never hard-coded — the old
-   canonical reference values (5 systems / 12 oil / 3 sols) survive
-   only as the fallback in whyStranded / postmortem for a run that
-   never jumped or stranded.
+   postmortem, counted from real gameplay, never hard-coded:
+     jumps / oilAtJump — how many systems the run jumped, and how much
+       oil it had at the (last) jump;
+     warnedSols — how many sols ahead the forecast had warned about
+       the fog front;
+     interestAccrued / lastInterest / interestSols — bank interest
+       (mechanic #5): every +2%/sol credit bankInterest applies at a
+       sol rollover is recorded here too, per sol, so the diagnostic
+       can say how much of the banked balance is growth, not finds.
+   The old canonical reference values (5 systems / 12 oil / 3 sols)
+   survive only as the fallback in whyStranded / postmortem for a run
+   that never jumped or stranded.
 
    warnedSols — DEFINITION: the number of sols between the first sol
    the forecast warned about the fog front and the sol the run
@@ -34,13 +40,16 @@
        recover the oil the run had BEFORE the jump.
      - warnedSols: solClock.advanceSol calls recordForecastWarning
        once per sol, after the fog tier steps up.
+     - interestAccrued: bankInterest.applyInterest calls
+       recordInterest(state, amount) on every rollover credit.
    State: state.diagnosticCounters {jumps, oilAtJump, warnedSols,
-   jumpsBySol, firstWarnSol}, created lazily by ensure(). */
+   jumpsBySol, firstWarnSol, interestAccrued, lastInterest,
+   interestSols}, created lazily by ensure(). */
 (function () {
   var BOB = window.BOB = window.BOB || {};
   var FIRST_WARN_SOL = 1;
 
-  function num(v, fallback) {
+  function asNum(v, fallback) {
     return (typeof v === 'number' && !isNaN(v)) ? v : fallback;
   }
 
@@ -57,7 +66,11 @@
     state = state || {};
     var c = state.diagnosticCounters;
     if (!c || typeof c !== 'object') {
-      c = { jumps: 0, oilAtJump: 0, warnedSols: 0, jumpsBySol: {}, firstWarnSol: FIRST_WARN_SOL };
+      c = {
+        jumps: 0, oilAtJump: 0, warnedSols: 0, jumpsBySol: {},
+        firstWarnSol: FIRST_WARN_SOL,
+        interestAccrued: 0, lastInterest: 0, interestSols: {}
+      };
       state.diagnosticCounters = c;
     }
     if (typeof c.jumps !== 'number') c.jumps = 0;
@@ -65,6 +78,9 @@
     if (typeof c.warnedSols !== 'number') c.warnedSols = 0;
     if (!c.jumpsBySol || typeof c.jumpsBySol !== 'object') c.jumpsBySol = {};
     if (typeof c.firstWarnSol !== 'number') c.firstWarnSol = FIRST_WARN_SOL;
+    if (typeof c.interestAccrued !== 'number') c.interestAccrued = 0;
+    if (typeof c.lastInterest !== 'number') c.lastInterest = 0;
+    if (!c.interestSols || typeof c.interestSols !== 'object') c.interestSols = {};
     attachJumpListener();
     return c;
   }
@@ -75,9 +91,26 @@
   function recordJump(state, oilBeforeJump) {
     var c = ensure(state);
     c.jumps += 1;
-    c.oilAtJump = num(oilBeforeJump, (state && state.oil) || 0);
+    c.oilAtJump = asNum(oilBeforeJump, (state && state.oil) || 0);
     var sol = (state && state.sol) || 1;
     c.jumpsBySol[sol] = (c.jumpsBySol[sol] || 0) + 1;
+    return c;
+  }
+
+  // Record one bank-interest credit (mechanic #5). Called by
+  // bankInterest.applyInterest at each sol rollover, with the whole
+  // charts credited that sol. Per-sol amounts land in interestSols
+  // keyed by sol, so the diagnostic can name the sol a credit came
+  // from; interestAccrued is the run total.
+  function recordInterest(state, amount) {
+    var c = ensure(state);
+    var a = asNum(amount, 0);
+    if (a > 0) {
+      c.interestAccrued += a;
+      c.lastInterest = a;
+      var sol = (state && state.sol) || 1;
+      c.interestSols[sol] = (c.interestSols[sol] || 0) + a;
+    }
     return c;
   }
 
@@ -115,23 +148,27 @@
     return c.warnedSols;
   }
 
-  // {jumps, oilAtJump, warnedSols} for whyStranded / postmortem.
-  // warnedSols is re-derived from the current sol: a time-skip steps
-  // state.sol without advanceSol, so the stored value can lag by the
-  // skipped sols. The stored value never goes backwards.
+  // {jumps, oilAtJump, warnedSols, interestAccrued, lastInterest} for
+  // whyStranded / postmortem. warnedSols is re-derived from the
+  // current sol: a time-skip steps state.sol without advanceSol, so
+  // the stored value can lag by the skipped sols. The stored value
+  // never goes backwards.
   function snapshot(state) {
     var c = ensure(state);
     var live = Math.max(0, ((state && state.sol) || 1) - c.firstWarnSol);
     if (live > c.warnedSols) c.warnedSols = live;
-    return { jumps: c.jumps, oilAtJump: c.oilAtJump, warnedSols: c.warnedSols };
+    return {
+      jumps: c.jumps, oilAtJump: c.oilAtJump, warnedSols: c.warnedSols,
+      interestAccrued: c.interestAccrued, lastInterest: c.lastInterest
+    };
   }
 
-  // True once the run has any real counter data (a jump, or a sol of
-  // forecast warning) — the condition for preferring live numbers over
-  // the canonical reference.
+  // True once the run has any real counter data (a jump, a sol of
+  // forecast warning, or an interest credit) — the condition for
+  // preferring live numbers over the canonical reference.
   function hasData(state) {
     var c = ensure(state);
-    return c.jumps > 0 || c.warnedSols > 0;
+    return c.jumps > 0 || c.warnedSols > 0 || c.interestAccrued > 0;
   }
 
   // 'jump' bus listener for the live loop.jumpToRoute path. burnExecutor
@@ -150,7 +187,7 @@
     // so oilAtJump is the oil the run had BEFORE the jump.
     var target = payload.target;
     if (typeof target === 'string' && Array.isArray(state.routes)) {
-      for (var i = 0; i < state.routes.length; i += 1) {
+      for (var i = 0; i < state.routes.length; i++) {
         if (state.routes[i].target === target) {
           oilBefore += (state.routes[i].oil || 0);
           break;
@@ -171,6 +208,7 @@
   BOB.diagnosticCounters = {
     ensure: ensure,
     recordJump: recordJump,
+    recordInterest: recordInterest,
     recordForecastWarning: recordForecastWarning,
     snapshot: snapshot,
     hasData: hasData

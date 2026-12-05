@@ -56,21 +56,48 @@ loses the whole unbanked hold.
   advances 1 tier per sol. End of sol 6 is the Long Dark: run ends, score
   equals banked, unbanked hold is lost.
 - Economy check (sim): net per loop about 240 banked. Win at 1,000 takes
-  about 4.2 loops in 6 sols. Stranding at chain times 6 loses about 300
+  about 4.3 loops in 6 sols (balanceSim, interest included). Stranding at
+  chain times 6 loses about 300
   charts, roughly 1.2 loops of progress.
+- Bank interest (mechanic #5, track B): banked charts earn +2% every sol,
+  compounded — at each sol rollover the banked balance grows by
+  Math.round(banked x 0.02), whole charts only. Rules, decided and locked:
+  interest credits once per sol entered, on the closing banked balance
+  (charts banked during a sol start earning at the NEXT rollover); hold
+  (unbanked) charts earn nothing; a strand never touches banked charts
+  or their interest; rivals earn NO interest (the Brinegate beacon bank
+  pays the player's account only — their totals are unchanged: Vexa 512 /
+  Corin 388 / Juno 291 at sol 4, 1,091 / 1,000 / 848 at sol 6); route
+  next-find values (216 / 384 / 624) and the +189 find are FIND values
+  and never include interest. Canonical run: finds 1,234 + interest 65 =
+  1,299 banked; thesis banked 775 (746 + 29); gap to Vexa 263 at sol 4,
+  130 in the decision shot (Vexa 905); WIN crosses 1,000 at sol 5
+  (1,007); player leads Vexa by 208 at the debrief. The mechanic is
+  visible in every shot: hero band sub-line "INTEREST +29" (shot 1),
+  forecast "BANK NOW: +2%/SOL" (shot 2), stranded strip "INTEREST +29"
+  (shot 3), debrief header "INTEREST +65 (2%/SOL)" + per-sol interest
+  in the timeline (shot 4). Implementation: beacon/bankInterest.js
+  (applyInterest, once-per-sol guard _interestSol), called from
+  solClock.advanceSol and timeSkip.execute; interest per sol is recorded
+  in the timeline entry and in totals.interestAccrued, and counters.js
+  tracks it as a diagnostic counter.
 - Shot 1 reference numbers (the exact state the thesis shot shows): chain
-  times 6, hold 3 of 10 at risk plus 387, banked 746 of 1,000, oil 66 of 100,
+  times 6, hold 3 of 10 at risk plus 387, banked 775 of 1,000 (746 finds
+  banked + 29 interest at +2%/sol), oil 66 of 100,
   sol 4 of 6, Long Dark in 04:54, feats 29 of 60, sites 21 of 96, refits 2
   of 12, credits 576. Next find plus 189, strand minus 387. Two caches
-  visible, each plus 189. Fog front 2.1 AU, closing.
+  visible, each plus 189. Fog front 3.0 AU, closing.
 - Debrief reference numbers (the exact totals the debrief shot shows):
-  1,234 charts banked, rank S Chartmaster, new best. Sols 6 of 6, sites 30
-  of 96, best chain times 7, refits 5 of 12, feats 40 of 60, oil bought 118,
-  charts burned 15. Voyage timeline sol 1 first bank plus 225 (total 225),
-  sol 2 banked plus 237 (total 462), sol 3 banked plus 284 (total 746),
-  sol 4 stranded minus 369 (total 746), sol 5 banked plus 216 (total 962),
-  sol 6 banked plus 272 win (total 1,234). Postmortem: lost 369 charts at
-  sol 4, pushed to times 7 in fog tier 5, forecast warned 3 sols ahead,
+  1,299 charts banked (1,234 finds + 65 interest), rank S Chartmaster,
+  new best. Sols 6 of 6, sites 30 of 96, best chain times 7, refits 5 of 12,
+  feats 40 of 60, oil bought 118, charts burned 15. Voyage timeline sol 1
+  first bank plus 225 (total 225), sol 2 banked plus 237 plus 5 interest
+  (total 467), sol 3 banked plus 284 plus 9 interest (total 760),
+  sol 4 stranded minus 387 unbanked plus 15 interest (total 775),
+  sol 5 banked plus 216 plus 16 interest (total 1,007 — the WIN, crossing
+  1,000), sol 6 banked plus 272 plus 20 interest (total 1,299).
+  Postmortem: lost 387 charts at sol 4, pushed to times 7 in fog tier 4,
+  forecast warned 3 sols ahead,
   last safe chance bank at Brinegate before tier 5.
 - Keep plus 189 everywhere it appears (banner, caches, push-on line). Do
   NOT use plus 252 anywhere.
@@ -181,7 +208,7 @@ The state object is the only shared mutable data.
     drifting with oil 0, chain times 7 broken, huge red stranded headline,
     why-you-stranded diagnostic (what broke, at what load, forecast
     warned how many sols ahead, last safe chance, fix line).
-  - Shot 4 debrief: huge Chartmaster headline with 1,234 banked, mission
+  - Shot 4 debrief: huge Chartmaster headline with 1,299 banked, mission
     totals in big boxes, voyage timeline sol 1 to 6 with a tick and a
     number per sol, postmortem, three-icon guide burn chain bank, rival
     board final, new voyage button.

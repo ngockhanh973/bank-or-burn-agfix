@@ -44,9 +44,11 @@
     if (lost) entry.lost = (entry.lost || 0) + lost;
     entry.label = label;
     state.totals.timeline.sort(function (a, b) { return a.sol - b.sol; });
+    // Running total is finds banked PLUS interest credited that sol
+    // (mechanic #5, bankInterest writes entry.interest at rollover).
     var running = 0;
     for (var j = 0; j < state.totals.timeline.length; j++) {
-      running += state.totals.timeline[j].delta;
+      running += (state.totals.timeline[j].delta || 0) + (state.totals.timeline[j].interest || 0);
       state.totals.timeline[j].total = running;
     }
   }

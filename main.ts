@@ -49,7 +49,7 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // The four screenshots, in name order; the first by name is the cover:
 // 1-thesis (thesis gameplay, chain x6, +189), 2-decision (star chart +
 // routes, Vexa has taken Driftspire), 3-stranded (fail at chain x7),
-// 4-debrief (Chartmaster, banked 1,234).
+// 4-debrief (Chartmaster, banked 1,299 = 1,234 finds + 65 interest).
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,

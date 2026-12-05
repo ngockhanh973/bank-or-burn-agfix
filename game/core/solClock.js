@@ -35,6 +35,15 @@
     // The fog front advances 1 tier per sol.
     state.fogTier = Math.min(BOB.core.constants.FOG_TIERS, state.fogTier + 1);
     state.fogFrontAU = Math.max(0, state.fogFrontAU - 1.0);
+    // Bank interest (mechanic #5): the banked balance earns +2% on
+    // entering the new sol, on the closing balance of the sol just
+    // ended. One credit per sol — the _interestSol guard inside
+    // applyInterest makes a second call for this sol a no-op, so the
+    // time-skip path (which steps the sol itself) can never double-pay.
+    if (typeof BOB !== 'undefined' && BOB.beacon && BOB.beacon.bankInterest &&
+        BOB.beacon.bankInterest.applyInterest) {
+      try { BOB.beacon.bankInterest.applyInterest(state); } catch (e) { /* interest only */ }
+    }
     // Diagnostic counter (Fix: live warned sols): the forecast warned
     // about the fog front from sol 1 — refresh the count for this sol.
     // A time-skip steps state.sol without this function; snapshot()

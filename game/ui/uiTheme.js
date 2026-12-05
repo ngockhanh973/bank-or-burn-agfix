@@ -44,9 +44,11 @@
   }
 
   // ARCHITECTURE reference state for the thesis shot (shot 1, seed 1).
+  // Banked 775 = 746 finds banked + 29 interest (mechanic #5: +5 /
+  // +9 / +15 at the rollovers into sols 2 / 3 / 4).
   var THESIS_REF = {
     chain: 6, holdCount: 3, holdMax: 10, holdCharts: 387,
-    banked: 746, bankedGoal: 1000, oil: 66, oilMax: 100,
+    banked: 775, bankedGoal: 1000, interestAccrued: 29, oil: 66, oilMax: 100,
     sol: 4, solsTotal: 6, longDarkSec: 294,
     feats: 29, featsTotal: 60, sites: 21, sitesTotal: 96,
     refits: 2, refitsTotal: 12, credits: 576, nextFind: 189,
@@ -55,18 +57,21 @@
   };
 
   // ARCHITECTURE reference totals for the debrief shot (shot 4, seed 1).
+  // Banked 1,299 = 1,234 finds + 65 interest (mechanic #5). The WIN
+  // crosses 1,000 at sol 5 (total 1,007), so win: true sits on sol 5.
   var DEBRIEF_REF = {
-    banked: 1234, rank: 'S', rankName: 'CHARTMASTER', newBest: true,
+    banked: 1299, rank: 'S', rankName: 'CHARTMASTER', newBest: true,
+    interestAccrued: 65,
     sols: 6, solsTotal: 6, sites: 30, sitesTotal: 96, bestChain: 7,
     refits: 5, refitsTotal: 12, feats: 40, featsTotal: 60,
     oilBought: 118, chartsBurned: 15,
     timeline: [
-      { sol: 1, label: 'first bank', delta: 225, total: 225 },
-      { sol: 2, label: 'banked', delta: 237, total: 462 },
-      { sol: 3, label: 'banked', delta: 284, total: 746 },
-      { sol: 4, label: 'stranded', delta: -387, total: 746 },
-      { sol: 5, label: 'banked', delta: 216, total: 962 },
-      { sol: 6, label: 'banked', delta: 272, total: 1234, win: true }
+      { sol: 1, label: 'first bank', delta: 225, interest: 0, total: 225 },
+      { sol: 2, label: 'banked', delta: 237, interest: 5, total: 467 },
+      { sol: 3, label: 'banked', delta: 284, interest: 9, total: 760 },
+      { sol: 4, label: 'stranded', delta: 0, interest: 15, lost: 387, total: 775 },
+      { sol: 5, label: 'banked', delta: 216, interest: 16, total: 1007, win: true },
+      { sol: 6, label: 'banked', delta: 272, interest: 20, total: 1299 }
     ]
   };
 

@@ -1,7 +1,9 @@
 'use strict';
 /* BANK OR BURN — rank calculator.
    Rank from banked: S Chartmaster >= 1000, A >= 750, B >= 500, C below.
-   1,234 banked is S Chartmaster. */
+   Rank S is 1,000+ banked (the win target): the reference run's
+   1,299 banked is S Chartmaster. Interest counts toward the rank —
+   banked is banked, finds or interest. */
 (function () {
   var BOB = window.BOB = window.BOB || {};
   function rankFor(banked) {

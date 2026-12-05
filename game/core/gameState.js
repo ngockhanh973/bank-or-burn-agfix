@@ -207,10 +207,13 @@
   }
 
   // Shot 1 reference numbers (ARCHITECTURE.md): chain x6, hold 3/10 at
-  // risk +387, banked 746/1,000, oil 66/100, sol 4/6, Long Dark 04:54,
+  // risk +387, banked 775/1,000, oil 66/100, sol 4/6, Long Dark 04:54,
   // feats 29/60, sites 21/96, refits 2/12, credits 576, next find +189,
   // strand -387, two caches +189 each, fog front 3.0 AU closing
   // (6.0 start − 3 sols × 1.0/sol — AU is a pure function of sol, Fix 3).
+  // Bank interest (mechanic #5): banked 775 = 746 finds banked
+  // (225+237+284) + 29 interest (5 + 9 + 15 at the rollovers into
+  // sols 2/3/4). Gap to Vexa 512 is 263, not 234.
   function setupThesis(seed) {
     var state = baseShotState(seed);
     state.mode = 'thesis';
@@ -222,7 +225,9 @@
     state.oil = 66;
     state.chain = 6;
     state.hold = { charts: 387, count: 3, max: 10 };
-    state.banked = 746;
+    state.banked = 775;
+    // Interest accrued so far: +5 (sol 2) + 9 (sol 3) + 15 (sol 4).
+    state.totals.interestAccrued = 29;
     state.credits = 576;
     state.refits = ['engine-t1', 'scanner-t1'];
     state.featsDone = 29;
@@ -259,11 +264,12 @@
   // Vexa took Driftspire (route A's target) at sol 4 and now leads the
   // player, so the chart, the route card and the forecast all show it
   // in one frame. Numbers (all consistent inside the shot): player
-  // banked 746 (unchanged); Vexa 905 = 746 + 159, so the forecast gap
-  // flips to "VEXA MARLOWE LEADS YOU BY 159". Corin 388 / Juno 291
-  // unchanged. Vexa stays first in the array so the forecast panel
-  // (which reads rivals[0]) names the leader. Vexa 905 is consistent
-  // with the debrief (Vexa 1,091 at sol 6 — banked only grows).
+  // banked 775 (746 finds + 29 interest, mechanic #5); Vexa 905 =
+  // 512 + 393, so the forecast gap flips to "VEXA MARLOWE LEADS YOU
+  // BY 130". Corin 388 / Juno 291 unchanged. Vexa stays first in the
+  // array so the forecast panel (which reads rivals[0]) names the
+  // leader. Vexa 905 is consistent with the debrief (Vexa 1,091 at
+  // sol 6 — banked only grows; rivals earn no interest).
   // The blocked route is not the active pick: reroute to B (Tidedeep).
   function setupDecision(seed) {
     var state = setupThesis(seed);
@@ -307,10 +313,10 @@
     state.routeIndex = 1;
     state.log = [
       'S4 Vexa Marlowe took Driftspire — reroute.',
-      'S4 Vexa Marlowe banked +393 — now leads by 159.',
+      'S4 Vexa Marlowe banked +393 — now leads by 130.',
       'S4 Forecast: Sablelight swallowed in 2 sols (Sol 6)',
       'S4 If you find 2 more: chain x8, +410 — if you strand: -387',
-      'S4 Best now: bank at chain x6 — +387 safe, next find only +189',
+      'S4 Best now: bank at chain x6 — +387 safe + 2%/sol on 775 banked',
       'S4 FOG SWALLOWED VELVETFALL — SITE LOST'
     ];
     return state;
@@ -319,7 +325,9 @@
   // Shot 3 reference numbers: stranded at chain x7, 387 charts lost
   // (the whole thesis hold — hold 387, count 3/10 — so the strand loss
   // EQUALS the thesis hold, never 369), oil 0/100, hold 0/10, banked
-  // 746/1,000, sol 4/6, Long Dark 04:06, fog tier 4 (tierAtSol(4) = 4;
+  // 775/1,000 (746 finds + 29 interest — the banked balance SURVIVES
+  // the strand, interest included: banking early is what saved it),
+  // sol 4/6, Long Dark 04:06, fog tier 4 (tierAtSol(4) = 4;
   // tier 5 does not arrive until sol 5), fog front 3.0 AU — same as the
   // thesis shot: AU is a pure function of sol (6.0 − 3×1.0 = 3.0 at
   // sol 4), so the 48 s Long Dark gap (04:54 → 04:06) changes seconds
@@ -338,7 +346,10 @@
     state.oil = 0;
     state.chain = 7;
     state.hold = { charts: 0, count: 0, max: 10 };
-    state.banked = 746;
+    state.banked = 775;
+    // Same interest as the thesis shot (sol 4, +29): the strand took
+    // the hold, never the banked balance or its interest.
+    state.totals.interestAccrued = 29;
     state.credits = 576;
     state.refits = ['engine-t1', 'scanner-t1'];
     state.featsDone = 29;
@@ -378,10 +389,12 @@
     return state;
   }
 
-  // Shot 4 reference numbers (ARCHITECTURE.md debrief): 1,234 banked,
-  // rank S Chartmaster, new best, sols 6/6, sites 30/96, best chain x7,
-  // refits 5/12, feats 40/60, oil bought 118, charts burned 15, timeline
-  // 225 / 462 / 746 / 746 / 962 / 1,234.
+  // Shot 4 reference numbers (ARCHITECTURE.md debrief): 1,299 banked
+  // (1,234 finds + 65 interest, mechanic #5), rank S Chartmaster, new
+  // best, sols 6/6, sites 30/96, best chain x7, refits 5/12, feats
+  // 40/60, oil bought 118, charts burned 15, timeline 225 / 467 /
+  // 760 / 775 / 1,007 / 1,299 (WIN crosses 1,000 at sol 5, total
+  // 1,007). Player leads Vexa 1,091 by 208.
   function setupDebrief(seed) {
     var state = baseShotState(seed);
     state.mode = 'debrief';
@@ -392,7 +405,7 @@
     state.oil = 12;
     state.chain = 1;
     state.hold = { charts: 0, count: 0, max: 10 };
-    state.banked = 1234;
+    state.banked = 1299;
     state.credits = 576;
     state.refits = ['engine-t1', 'engine-t2', 'tank-t1', 'scanner-t1', 'hull-t1'];
     state.featsDone = 40;
@@ -403,8 +416,10 @@
     // values, run from the thesis state (sol 4, 512/388/291) forward two
     // sols with the seeded sim (20-seed average, /tmp/bob-debrief-rivals.js):
     // Vexa 1091 (+299) / Corin 1000 (+317) / Juno 848 (+272). All three
-    // banked on sol 6 (no strand), and all stay below the player's 1,234
-    // — the player holds the lead to win by 143. lastGain drives the
+    // banked on sol 6 (no strand), and all stay below the player's 1,299
+    // — the player holds the lead to win by 208. Rivals earn NO bank
+    // interest (mechanic #5 is the Brinegate account only), so these
+    // standings are unchanged by it. lastGain drives the
     // debrief strip label, relabelled there (Fix 3) as "SOL 6 LAST BANK
     // +X": lastGain is the sol-6 bank amount (addBanked sets lastGain =
     // amount; newSol never resets it), not the rival's total.
@@ -417,7 +432,8 @@
     state.summary = BOB.core.saveRun.summarize(state);
     state.log = [
       'S6 Long Dark arrived — run complete',
-      'S6 Banked +272 (WIN) — total 1,234',
+      'S5 Banked +216 (+16 interest) — crossed 1,000 (WIN)',
+      'S6 Banked +272 (+20 interest) — total 1,299',
       'S4 Lost 387 charts at sol 4 — pushed to x7 in fog tier 4'
     ];
     // Postmortem from the canonical run (postmortem.build): the same

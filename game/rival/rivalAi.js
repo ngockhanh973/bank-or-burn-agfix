@@ -9,8 +9,9 @@
 // +189 on the thesis shot. The design-v2 bases (10/25/60/120) would
 // give +252 and are WRONG for this repo; they are not used anywhere.
 // A rival completes about 0.6 productive loops per sol: like the player
-// in the canonical debrief timeline (~240 banked per sol, 1,234 over 6
-// sols), the rest of a rival's sol goes to travel, scouting and refits.
+// in the canonical debrief timeline (~240 banked per sol, 1,299 over 6
+// sols — 1,234 finds + 65 interest), the rest of a rival's sol goes to
+// travel, scouting and refits. Rivals earn no interest themselves.
 // That pace factor is what keeps rival totals on the same scale as the
 // player's 1,000-chart win — without it a rival doing 2 full loops per
 // sol would bank ~4,000 and the race would be meaningless. Each rival
