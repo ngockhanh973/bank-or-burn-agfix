@@ -20,6 +20,8 @@
 // always produces the same rival totals. Nothing here hard-codes a
 // banked total: totals are the sum of simulated sols, so the debrief
 // board and the forecast gap line always show numbers the sim earned.
+// Skill tuning lives in rivalNames.js: skills 0.80 / 0.61 / 0.46 make the
+// EXPECTED banked at sol 4 land on the thesis shot (512 / 388 / 291).
 // update() runs once per tick and fires exactly once when the sol number
 // on state changes; advanceSol() is the testable core.
 (function () {
@@ -80,8 +82,19 @@
 
   // Advance every rival through one sol. Fog tier for the sol comes from
   // state.fogTier (1..5); if state has none yet, tier = min(sol, 5).
+  // Called once per sol transition, from exactly one choke point per
+  // path: solClock.advanceSol (normal rollover + the decision-screen
+  // T skip, which goes through the same function) or timeSkip.execute
+  // (the docked skip button, which advances the sol itself). The
+  // _rivalSimSol guard makes a second call for the same sol a no-op, so
+  // no path can ever double-advance the sim. state.sol here is already
+  // the NEW sol, and state.fogTier the NEW tier — the RNG seed and the
+  // fog multiplier both read the sol being entered, never the old one.
   function advanceSol(state) {
     if (!state.rivals || !state.rivals.length) return [];
+    var sol = state.sol || 1;
+    if (state._rivalSimSol === sol) return [];
+    state._rivalSimSol = sol;
     var fogTier = state.fogTier || Math.min(state.sol || 1, 5);
     if (fogTier < 1) fogTier = 1;
     if (fogTier > 5) fogTier = 5;
@@ -106,22 +119,34 @@
       if (solNet > 0) BOB.rivalState.addBanked(state, rival.id, solNet, bestChain);
       report.push({ id: rival.id, name: rival.name, gained: solNet, stranded: stranded, lost: lost, total: rival.banked });
     });
+    // Leader-first order + state.rivalGap / state.rivalLeader, so the
+    // board and the forecast gap always read the sim's true leader.
+    if (BOB.rivalState.refreshDerived) BOB.rivalState.refreshDerived(state);
     return report;
   }
 
   function init(state) {
     state._rivalLastSol = state.sol || 1;
+    // The sim is current through the sol the run starts on: no advance
+    // is owed for sol 1, the first advance happens on the 1 -> 2 change.
+    state._rivalSimSol = state.sol || 1;
   }
 
   // Main-loop hook: update(dt, state). Fires once per sol change.
+  // Not wired into the main loop today (solClock.advanceSol is the hook);
+  // kept as a safe fallback for any caller that does poll it: it only
+  // resets per-sol counters when an advance is actually due, so a second
+  // call after solClock already advanced is a no-op, never a wipe.
   function update(dt, state) {
     if (!state.rivals) return;
     var sol = state.sol || 1;
     if (state._rivalLastSol === undefined) state._rivalLastSol = sol;
-    if (sol !== state._rivalLastSol) {
+    if (sol !== state._rivalLastSol && state._rivalSimSol !== sol) {
       state._rivalLastSol = sol;
       BOB.rivalState.newSol(state);
       advanceSol(state);
+    } else {
+      state._rivalLastSol = sol;
     }
   }
 

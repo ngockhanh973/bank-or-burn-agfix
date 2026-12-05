@@ -498,14 +498,14 @@
       state.strandWarningsUsed = 0;
     }
 
-    // --- rivals advance each sol (driven by the sol event in solClock) ---
-    // Rival totals are recomputed here from the seeded sim, never
-    // hard-coded for a screenshot.
-    var rivalBase = [512, 388, 291];
-    for (var rv = 0; rv < state.rivals.length; rv += 1) {
-      var target = rivalBase[rv] + (state.sol - 1) * (60 + rv * 12);
-      if (state.rivals[rv].banked < target) state.rivals[rv].banked = target;
-    }
+    // --- rivals advance each sol, from the seeded sim (rivalAi) ---
+    // The old linear ratchet lived here (base [512, 388, 291] +
+    // (sol-1) x k, a clock, not a rival) and is DELETED: rival totals
+    // now come only from rivalAi.advanceSol, fired once per sol
+    // transition by solClock.advanceSol (natural rollover) or by
+    // timeSkip.execute (any skip — decision-screen T, docked button).
+    // Nothing recomputes rival totals per tick — a second path here
+    // would double-count against the sim.
 
     // --- popups / particles age out ---
     for (var p = state.popups.length - 1; p >= 0; p -= 1) {

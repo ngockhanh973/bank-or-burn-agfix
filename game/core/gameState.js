@@ -40,12 +40,46 @@
   }
 
   function makeRivals() {
-    var names = consts().RIVAL_NAMES;
-    return [
-      { name: names[0], banked: 512, color: '#E4572E' },
-      { name: names[1], banked: 388, color: '#7ED957' },
-      { name: names[2], banked: 291, color: '#7FB3D5' }
-    ];
+    // The live roster, from the single source of truth (rivalNames):
+    // Vexa Marlowe / Corin Ash / Juno Reyes, each with a stable id the
+    // sim aggregates by — never by index. Totals start at 0: rivalAi
+    // grows them sol by sol from the seeded sim, so a fresh run never
+    // shows a number the sim did not earn. (The thesis / decision shots
+    // hard-set 512 / 388 / 291 in setupThesis; the sim is TUNED to
+    // reproduce those numbers by sol 4, it does not read them.)
+    // Fallback if rivalNames is not loaded yet: same ids / skills /
+    // colors as the master table, so aggregation by id still works.
+    var defs = null;
+    if (typeof BOB !== 'undefined' && BOB.rivalNames && BOB.rivalNames.all) {
+      defs = BOB.rivalNames.all();
+    }
+    if (!defs) {
+      var names = consts().RIVAL_NAMES;
+      defs = [
+        { id: 'vexa', name: names[0], callsign: '', flavor: '', skill: 0.80, color: '#E4572E', ship: '' },
+        { id: 'corin', name: names[1], callsign: '', flavor: '', skill: 0.61, color: '#7ED957', ship: '' },
+        { id: 'juno', name: names[2], callsign: '', flavor: '', skill: 0.46, color: '#7FB3D5', ship: '' }
+      ];
+    }
+    return defs.map(function (d) {
+      return {
+        id: d.id,
+        name: d.name,
+        callsign: d.callsign,
+        flavor: d.flavor,
+        skill: d.skill,
+        color: d.color,
+        ship: d.ship,
+        banked: 0,
+        bankedThisSol: 0,
+        bestChain: 1,
+        strands: 0,
+        loops: 0,
+        lastGain: 0,
+        lastStranded: false,
+        lastLost: 0
+      };
+    });
   }
 
   function makeCrew() {
@@ -134,6 +168,15 @@
     var state = newState(seed);
     state.log.push('S1 Cast off from Brinegate — bank 1,000 charts to win.');
     state.log.push('S1 Scan (Space) to light the nearest glints.');
+    // The one place the rival sim is initialised: rivalState.init builds
+    // the id'd roster (banked 0) and rivalAi.init arms the once-per-sol
+    // guard, so the sim — not the old linear ratchet — owns rival totals
+    // from the first sol on. Shot setups do NOT come through here, so
+    // their hard-set numbers are untouched.
+    if (typeof BOB !== 'undefined') {
+      if (BOB.rivalState && BOB.rivalState.init) BOB.rivalState.init(state);
+      if (BOB.rivalAi && BOB.rivalAi.init) BOB.rivalAi.init(state);
+    }
     BOB.state = state;
     BOB.core.camera.init(state);
     return state;

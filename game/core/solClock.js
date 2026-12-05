@@ -35,7 +35,21 @@
     // The fog front advances 1 tier per sol.
     state.fogTier = Math.min(BOB.core.constants.FOG_TIERS, state.fogTier + 1);
     state.fogFrontAU = Math.max(0, state.fogFrontAU - 1.0);
-    // Rivals bank each sol; crew night-sols flip; strand warnings reset.
+    // Rivals bank each sol (fix 5): the seeded sim advances once for
+    // this sol — AFTER the fog tier stepped up, so the sim reads the new
+    // tier, and BEFORE anything else reads state.rivals. The terminal
+    // branch above returns before this point, so no rival banks on the
+    // Long Dark. Any sol step through this function (natural rollover,
+    // and the decision-screen T skip while it routes here) advances the
+    // rivals here; the docked skip button advances them in
+    // timeSkip.execute instead. rivalAi's once-per-sol guard makes a
+    // double call from either path a no-op.
+    if (typeof BOB !== 'undefined' && BOB.rivalState && BOB.rivalAi &&
+        state.rivals && state.rivals.length) {
+      BOB.rivalState.newSol(state);
+      BOB.rivalAi.advanceSol(state);
+    }
+    // Crew night-sols flip; strand warnings reset.
     state.strandWarningsUsed = 0;
     BOB.core.events.emit('sol', { sol: state.sol, fogTier: state.fogTier, fogFrontAU: state.fogFrontAU });
     return false;

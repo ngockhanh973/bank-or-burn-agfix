@@ -10,32 +10,45 @@
   // skill: relative earning power vs the player's expected net/loop (~240).
   // 1.00 = an average runner, above = faster, below = slower. The numbers
   // are tuning, not banked totals: totals always come from rivalAi sim.
+  //
+  // TUNE — expected banked at sol 4 must land on the thesis shot values
+  // (Vexa 512 / Corin 388 / Juno 291, player banked 746, gap 234).
+  // One sol of sim pays E[net] = (277 x fogTier - 30) x 0.6 x skill, kept
+  // with probability 0.92 (8% strand wipes the sol). A live run reaches
+  // sol 4 after 3 advances (sols 2/3/4, fog tiers 2/3/4), so
+  //   E[banked at sol 4] = 0.92 x (189.75 + 231.30 + 272.85) x skill
+  //                      = 638.4 x skill.
+  // Hence skill = target / 638.4: Vexa 512 -> 0.80, Corin 388 -> 0.61,
+  // Juno 291 -> 0.46 (expected 511 / 389 / 294, within a few charts of
+  // the shot; the live game varies around those means by seed/strand).
+  // The shot itself stays hard-set in gameState.setupThesis — the sim is
+  // tuned to reproduce it, not to read it.
   var RIVALS = [
     {
-      id: 'sable',
-      name: 'Sable Quinn',
-      callsign: 'THE PATIENT EYE',
+      id: 'vexa',
+      name: 'Vexa Marlowe',
+      callsign: 'THE LONG GAME',
       flavor: 'Banks at chain x4, every time. Never strands, never leads by much.',
-      skill: 0.92,
-      color: '#7fd4c1',
+      skill: 0.80,
+      color: '#E4572E',
       ship: 'K-7 "QUIET LEDGER"'
     },
     {
-      id: 'joren',
-      name: 'Joren Hale',
+      id: 'corin',
+      name: 'Corin Ash',
       callsign: 'KINDLING',
       flavor: 'Burns charts like kindling to chase fog tier 5. Wins big or strands.',
-      skill: 1.08,
-      color: '#f5b942',
+      skill: 0.61,
+      color: '#7ED957',
       ship: 'K-3 "SHORT FUSE"'
     },
     {
-      id: 'tess',
-      name: 'Tess Marrow',
+      id: 'juno',
+      name: 'Juno Reyes',
       callsign: 'SECOND LIGHT',
       flavor: 'Never banks twice at the same beacon. The fog has never caught her.',
-      skill: 1.0,
-      color: '#e4572e',
+      skill: 0.46,
+      color: '#7FB3D5',
       ship: 'K-9 "WAYWARD LAMP"'
     }
   ];
@@ -69,7 +82,7 @@
     return null;
   }
 
-  // One-line flavor for the debrief board, e.g. "Sable Quinn — THE PATIENT EYE".
+  // One-line flavor for the debrief board, e.g. "Vexa Marlowe — THE LONG GAME".
   function tagline(rival) {
     return rival.name + ' — ' + rival.callsign;
   }

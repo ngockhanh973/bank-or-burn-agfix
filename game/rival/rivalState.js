@@ -26,10 +26,17 @@
         bankedThisSol: 0,
         bestChain: 1,
         strands: 0,
-        loops: 0
+        loops: 0,
+        // Last-sol status, for the board: what this rival did on the sol
+        // that just ended. Set by addBanked/recordStrand, NOT reset by
+        // newSol — the board shows it all through the following sol.
+        lastGain: 0,
+        lastStranded: false,
+        lastLost: 0
       };
     });
     state.rivalLeader = null;
+    refreshDerived(state);
     return state.rivals;
   }
 
@@ -37,14 +44,16 @@
   // Player entry uses the same shape so the board can render one list.
   function standings(state) {
     var rows = (state.rivals || []).map(function (r) {
-      return { id: r.id, name: r.name, color: r.color, banked: r.banked, isPlayer: false };
+      return { id: r.id, name: r.name, color: r.color, banked: r.banked, isPlayer: false, status: statusLine(r), stranded: !!r.lastStranded };
     });
     rows.push({
       id: 'player',
       name: 'YOU — LV "PALE LANTERN"',
       color: '#f5b942',
       banked: state.banked || 0,
-      isPlayer: true
+      isPlayer: true,
+      status: null,
+      stranded: false
     });
     rows.sort(function (a, b) { return b.banked - a.banked; });
     rows.forEach(function (row, i) { row.rank = i + 1; });
@@ -69,6 +78,10 @@
 
   // Add banked charts to one rival (called only by rivalAi). Emits 'rival'
   // so the log / board can react without calling rivalAi directly.
+  // Matched by stable id, never by index: a roster entry without an id
+  // used to match the first rival (undefined === undefined) and pile all
+  // three rivals' gains onto Vexa on a time-skip. Entries always carry
+  // an id now (rivalNames / makeRivals); an unknown id is a no-op.
   function addBanked(state, rivalId, amount, chain) {
     var list = state.rivals || [];
     for (var i = 0; i < list.length; i++) {
@@ -76,6 +89,9 @@
         list[i].banked += amount;
         list[i].bankedThisSol += amount;
         list[i].loops += 1;
+        list[i].lastGain = amount;
+        list[i].lastStranded = false;
+        list[i].lastLost = 0;
         if (chain && chain > list[i].bestChain) list[i].bestChain = chain;
         emit('rival', { name: list[i].name, total: list[i].banked, gained: amount });
         return list[i];
@@ -90,6 +106,9 @@
       if (list[i].id === rivalId) {
         list[i].strands += 1;
         list[i].bankedThisSol = 0;
+        list[i].lastGain = 0;
+        list[i].lastStranded = true;
+        list[i].lastLost = lost;
         emit('rival', { name: list[i].name, total: list[i].banked, stranded: true, lost: lost });
         return list[i];
       }
@@ -98,8 +117,44 @@
   }
 
   // Called at the start of each new sol: per-sol counters reset, totals stay.
+  // lastGain / lastStranded / lastLost are deliberately NOT reset here:
+  // they describe the sol that just ended, and the board shows them
+  // through the whole following sol until the next advance overwrites them.
   function newSol(state) {
     (state.rivals || []).forEach(function (r) { r.bankedThisSol = 0; });
+  }
+
+  // One-line status for the board, from the sol that just ended:
+  // "BANKED +148", "STRANDED — LOST 300", or "NO BANK YET" before sol 2.
+  function statusLine(rival) {
+    if (!rival) return 'NO BANK YET';
+    if (rival.lastStranded) return 'STRANDED — LOST ' + (rival.lastLost || 0);
+    if (rival.lastGain > 0) return 'BANKED +' + rival.lastGain;
+    return 'NO BANK YET';
+  }
+
+  // Derived standings, refreshed after every sim advance (and at init):
+  // rivals stay sorted leader-first (banked desc, skill desc, id asc —
+  // the skill tie-break keeps the canonical Vexa/Corin/Juno order while
+  // all totals are still 0), and state.rivalLeader is the true leader.
+  // NOTE: state.rivalGap is deliberately NOT cached here. The forecast
+  // panel prefers a cached rivalGap when one exists, and a cached value
+  // goes stale the moment the player banks between sol advances — the
+  // panel would then show yesterday's gap. With no cached value the
+  // panel falls back to banked - rivals[0].banked, computed live from
+  // the sim's true leader (rivals[0] after this sort). The board's
+  // gapLine likewise computes playerGap(state) live. Any caller that
+  // needs the gap must read it live, never from a stored copy.
+  function refreshDerived(state) {
+    var list = state.rivals || [];
+    list.sort(function (a, b) {
+      if (b.banked !== a.banked) return b.banked - a.banked;
+      if ((b.skill || 0) !== (a.skill || 0)) return (b.skill || 0) - (a.skill || 0);
+      if (a.id < b.id) return -1;
+      if (a.id > b.id) return 1;
+      return 0;
+    });
+    state.rivalLeader = leader(state);
   }
 
   function emit(name, payload) {
@@ -113,4 +168,6 @@
   BOB.rivalState.addBanked = addBanked;
   BOB.rivalState.recordStrand = recordStrand;
   BOB.rivalState.newSol = newSol;
+  BOB.rivalState.statusLine = statusLine;
+  BOB.rivalState.refreshDerived = refreshDerived;
 })();

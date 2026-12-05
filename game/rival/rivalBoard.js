@@ -6,7 +6,7 @@
 //                reserves under the voyage timeline; it draws nothing if
 //                the rect is missing.
 //   'forecast' — one live gap line for the forecast panel (shot 2):
-//                "YOU LEAD JOREN HALE BY 214 — BANK IT BEFORE HE CATCHES UP"
+//                "YOU LEAD VEXA MARLOWE BY 234 — BANK IT BEFORE SHE CATCHES UP"
 //                or the mirror line when a rival leads. Same numbers as the
 //                board: both read state.rivals + state.banked, never a copy.
 // Colors come from the ARCHITECTURE.md palette: lantern gold #F5B942,
@@ -69,16 +69,40 @@
     ctx.font = 'bold 13px sans-serif';
     ctx.fillText('RIVAL STANDINGS — CHART-RUNNERS, FINAL', x, y);
     var rowH = (rect.h - 44) / rows.length;
+    // Two-line rows when the rect has room (rowH >= 30): line 1 is rank /
+    // name / banked, line 2 is what the rival did on the sol that just
+    // ended ("BANKED +148" / "STRANDED — LOST 300", from the sim, via
+    // rivalState.standings). In a short rect the status appends to the
+    // name line instead, so it never collides with the banked column.
+    var twoLine = rowH >= 30;
     rows.forEach(function (row, i) {
       var ry = rect.y + 44 + rowH * i + rowH / 2;
+      var nameY = twoLine ? ry - 7 : ry;
+      var bankedY = nameY;
       ctx.font = 'bold 15px sans-serif';
       ctx.fillStyle = row.isPlayer ? GOLD : CREAM;
-      ctx.fillText('#' + row.rank, x, ry);
-      ctx.fillText(row.name, x + 44, ry);
+      ctx.fillText('#' + row.rank, x, nameY);
+      ctx.fillText(row.name, x + 44, nameY);
       ctx.textAlign = 'right';
       ctx.fillStyle = row.isPlayer ? GOLD : row.color;
-      ctx.fillText(row.banked.toLocaleString('en-US') + ' CHARTS', rect.x + rect.w - pad, ry);
+      ctx.fillText(row.banked.toLocaleString('en-US') + ' CHARTS', rect.x + rect.w - pad, bankedY);
       ctx.textAlign = 'left';
+      if (row.status && !row.isPlayer) {
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillStyle = row.stranded ? CORAL : '#9fc6b8';
+        if (twoLine) {
+          ctx.fillText(row.status, x + 44, ry + 12);
+        } else if (ctx.measureText) {
+          // Single-line fallback: append only if it fits before the
+          // right-aligned banked total.
+          var nameW = ctx.measureText(row.name).width;
+          var statusW = ctx.measureText('  ' + row.status).width;
+          var bankedW = ctx.measureText(row.banked.toLocaleString('en-US') + ' CHARTS').width;
+          if (x + 44 + nameW + statusW < rect.x + rect.w - pad - bankedW - 12) {
+            ctx.fillText(row.status, x + 44 + nameW, nameY);
+          }
+        }
+      }
       if (row.isPlayer) {
         ctx.fillStyle = GOLD;
         ctx.fillRect(x, ry + rowH / 2 - 4, rect.w - pad * 2, 1);
@@ -122,4 +146,8 @@
 
   BOB.rivalBoard.draw = draw;
   BOB.rivalBoard.gapLine = gapLine;
+  // Last-sol status for one rival ("BANKED +148" / "STRANDED — LOST 300").
+  BOB.rivalBoard.statusLine = function (rival) {
+    return BOB.rivalState ? BOB.rivalState.statusLine(rival) : 'NO BANK YET';
+  };
 })();

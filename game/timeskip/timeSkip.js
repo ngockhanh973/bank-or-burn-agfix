@@ -77,6 +77,12 @@
       fogAdvance: 1
     };
     // Rivals fly while you sleep; crew per-sol counters reset.
+    // Aggregation is by stable rival id (rivalState.addBanked matches
+    // rival.id): every roster entry carries 'vexa' / 'corin' / 'juno'
+    // since fix 5, so the three gains can no longer pile onto the first
+    // rival the way id-less entries did (undefined === undefined).
+    // rivalAi's once-per-sol guard also makes this a no-op if the same
+    // sol was already advanced through solClock.
     if (BOB.rivalState) BOB.rivalState.newSol(state);
     if (BOB.rivalAi) BOB.rivalAi.advanceSol(state);
     if (BOB.crew) {
