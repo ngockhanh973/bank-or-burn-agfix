@@ -9,8 +9,22 @@
     var events = [];
     var tier = Math.min(5, newSol);
     state.fogTier = tier;
-    state.fogFront = 2.1 - (newSol - 1) * 0.35; // AU, closing toward home
-    events.push('Fog advances to tier ' + tier + '. Front ' + state.fogFront.toFixed(1) + ' AU — closing.');
+    // AU for the log text: the same number the fog wall label shows
+    // (state.fogFrontAU, maintained by solClock: FOG_FRONT_START_AU 6.0
+    // minus 1.0/sol, so sol 4 = 3.0). The old formula here
+    // (2.1 - (sol-1)*0.35) was a different scale and made the storm log
+    // disagree with the wall label at the same sol. Do NOT write the AU
+    // into state.fogFront — that field is a 0..1 fraction for the wall X
+    // position (fogRender), not an AU.
+    var startAU = 6.0;
+    try {
+      if (BOB.core && BOB.core.constants && typeof BOB.core.constants.FOG_FRONT_START_AU === 'number')
+        startAU = BOB.core.constants.FOG_FRONT_START_AU;
+    } catch (e) {}
+    var au = (typeof state.fogFrontAU === 'number')
+      ? state.fogFrontAU
+      : Math.max(0, startAU - (newSol - 1) * 1.0);
+    events.push('Fog advances to tier ' + tier + '. Front ' + au.toFixed(1) + ' AU — closing.');
     if (newSol === 5 && state.beacons) {
       var outer = null;
       state.beacons.forEach(function (b) { if (b.lit && !b.doomed) outer = b; });
