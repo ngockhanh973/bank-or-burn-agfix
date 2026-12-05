@@ -76,8 +76,11 @@
     th.panel(ctx, rect.x, rect.y, rect.w, rect.h, {
       fill: th.C.panelDark, stroke: 'rgba(245, 185, 66, 0.5)', strokeWidth: 1.5, radius: 12
     });
+    // Title 14px (was 15px): 540px in the wide fallback font, 10px
+    // past the panel edge (ends x=570, panel ends x=560); 14px is
+    // 504px and fits with 26px to spare.
     th.text(ctx, 'FOG-SHOAL STAR CHART — 24 SYSTEMS · 96 SITES · 6 BEACONS',
-      rect.x + 14, rect.y + 26, th.font(15, 800), th.C.gold, 'left', 'alphabetic');
+      rect.x + 14, rect.y + 26, th.font(14, 800), th.C.gold, 'left', 'alphabetic');
 
     function sx(s) { return px + s.x * pw; }
     function sy(s) { return py + s.y * ph; }

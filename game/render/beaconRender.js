@@ -21,6 +21,27 @@
       var lit = b.lit && !b.doomed;
       var x = b.x, y = b.y;
 
+      // Label gating (cosmetic fix 05/12): the name plate and the
+      // DOCK line are world-space text, so in live play the camera can
+      // park a beacon at the top edge of the screen and its DOCK line
+      // lands on the top-bar FEATS block ("FEATS 0/60 · SITES 1/96"
+      // vs "DOCK [F] TO BANK +0 SAFE"). The labels are drawn ONLY
+      // when their screen rect clears every HUD band: the name plate
+      // (sy-112..sy-86) must sit below the decision banner (ends y=156)
+      // and above the bottom HUD (starts y=590); the DOCK line
+      // (glyphs sy+71..sy+84) the same. The tower itself is always
+      // drawn. Staged shots carry screen-space coords (no camera), so
+      // their pixels never change: the thesis beacon (900,420) is
+      // inside the band and keeps both labels.
+      var sx = x, sy = y;
+      var cam = ROOT.core && ROOT.core.camera;
+      if (state && !state.shot && cam && cam.toScreen) {
+        var sp = cam.toScreen(x, y);
+        sx = sp.x; sy = sp.y;
+      }
+      var showName = sy >= 272 && sy <= 672 && sx >= 90 && sx <= 1190;
+      var showDock = sy >= 89 && sy <= 502 && sx >= 120 && sx <= 1160;
+
       ctx.save();
       // Ground glow pool under the tower.
       if (lit) {
@@ -83,25 +104,31 @@
       }
       ctx.restore();
 
-      // Label plate above the tower.
+      // Label plate above the tower (gated: see showName above).
       ctx.save();
       ctx.textAlign = 'center';
-      ctx.font = 'bold 16px Georgia, serif';
-      var name = (b.name || 'BRINEGATE').toUpperCase();
-      var nw = ctx.measureText(name).width;
-      ctx.fillStyle = 'rgba(10,22,26,0.75)';
-      ctx.fillRect(x - nw / 2 - 10, y - 112, nw + 20, 26);
-      ctx.fillStyle = lit ? '#f2e8d5' : '#8a8a7a';
-      ctx.fillText(name, x, y - 93);
-      ctx.font = 'bold 13px Georgia, serif';
-      if (lit) {
-        var hold = (state && state.hold && state.hold.charts) || 0;
-        var line = 'DOCK [F] TO BANK +' + hold + ' SAFE';
-        ctx.fillStyle = '#f5b942';
-        ctx.fillText(line, x, y + 84);
-      } else {
-        ctx.fillStyle = '#e4572e';
-        ctx.fillText('LOST TO FOG', x, y + 84);
+      if (showName) {
+        ctx.font = 'bold 16px Georgia, serif';
+        var name = (b.name || 'BRINEGATE').toUpperCase();
+        var nw = ctx.measureText(name).width;
+        ctx.fillStyle = 'rgba(10,22,26,0.75)';
+        ctx.fillRect(x - nw / 2 - 10, y - 112, nw + 20, 26);
+        ctx.fillStyle = lit ? '#f2e8d5' : '#8a8a7a';
+        ctx.fillText(name, x, y - 93);
+      }
+      // Dock prompt under the tower (gated: see showDock above).
+      // The same slot shows "LOST TO FOG" for a doomed beacon.
+      if (showDock) {
+        ctx.font = 'bold 13px Georgia, serif';
+        if (lit) {
+          var hold = (state && state.hold && state.hold.charts) || 0;
+          var line = 'DOCK [F] TO BANK +' + hold + ' SAFE';
+          ctx.fillStyle = '#f5b942';
+          ctx.fillText(line, x, y + 84);
+        } else {
+          ctx.fillStyle = '#e4572e';
+          ctx.fillText('LOST TO FOG', x, y + 84);
+        }
       }
       ctx.restore();
     }

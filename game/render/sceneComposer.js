@@ -32,8 +32,13 @@
     // Header (same line as the fallback's decision screen).
     th.panel(ctx, 20, 14, 1240, 44, { fill: th.C.panelDarker, stroke: th.C.gold, strokeWidth: 1.5, radius: 9, shadow: false });
     th.text(ctx, 'STAR CHART & ROUTE PLANNER — BRINEGATE', 40, 37, th.font(18, 800), th.C.gold, 'left', 'alphabetic');
+    // Stats strip: 13px, centred at x=825 (NOT the panel centre 640).
+    // At 15px centred at 640 the strip (628px in the widest fallback
+    // font) ran under the title (ends x~507) and into the FLY pill;
+    // 13px at 825 leaves >=17px clear of both even for the longest
+    // live values (chain x8, hold +9,999, credits 9,999).
     th.text(ctx, 'CHAIN x' + chain + ' · WORTH ' + th.fmtSigned(holdCharts) + ' · BANKED ' + fmt(banked) + '/1,000 · CR ' + fmt(credits) + ' · OIL ' + Math.round(oil) + '/' + oilMax + ' · ' + th.fmtTime(darkSec),
-      640, 37, th.font(15, 700), th.C.cream, 'center', 'alphabetic');
+      825, 37, th.font(13, 700), th.C.cream, 'center', 'alphabetic');
     th.panel(ctx, 1140, 22, 100, 28, { fill: 'rgba(245,185,66,0.15)', stroke: th.C.gold, strokeWidth: 1, radius: 7, shadow: false });
     th.text(ctx, 'FLY [M]', 1190, 37, th.font(13, 800), th.C.gold, 'center', 'alphabetic');
     // Left: star chart + forecast. Middle: routes. Right: refit shop.

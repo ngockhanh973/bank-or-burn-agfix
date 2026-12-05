@@ -28,9 +28,9 @@
     { line: 'TANK', tier: 1, name: 'T1 Saddle', effect: 'Max oil +20', price: 60, installed: false },
     { line: 'TANK', tier: 2, name: 'T2 Pressurized', effect: 'Max oil +40', price: 150, installed: false, locked: true },
     { line: 'TANK', tier: 3, name: 'T3 Deep', effect: 'Max oil +60', price: 300, installed: false, locked: true },
-    { line: 'SCANNER', tier: 1, name: 'T1 Fresnel', effect: 'Scan radius +25%', price: 60, installed: true },
-    { line: 'SCANNER', tier: 2, name: 'T2 Brass', effect: 'Scan radius +50%', price: 150, installed: false },
-    { line: 'SCANNER', tier: 3, name: 'T3 Shoal', effect: 'Scan radius +100%', price: 300, installed: false, locked: true },
+    { line: 'SCANNER', tier: 1, name: 'T1 Fresnel', effect: 'Scan +25%', price: 60, installed: true },
+    { line: 'SCANNER', tier: 2, name: 'T2 Brass', effect: 'Scan +50%', price: 150, installed: false },
+    { line: 'SCANNER', tier: 3, name: 'T3 Shoal', effect: 'Scan +100%', price: 300, installed: false, locked: true },
     { line: 'HULL', tier: 1, name: 'T1 Keel', effect: 'Fog drift -20%', price: 60, installed: false },
     { line: 'HULL', tier: 2, name: 'T2 Baffle', effect: 'Fog drift -40%', price: 150, installed: false, locked: true },
     { line: 'HULL', tier: 3, name: 'T3 Stormcast', effect: 'Fog drift -60%', price: 300, installed: false, locked: true }
@@ -44,7 +44,9 @@
       fill: installed ? 'rgba(127, 212, 193, 0.14)' : th.C.tealPanel,
       stroke: stroke, strokeWidth: installed ? 2 : 1.2, radius: 8, shadow: false
     });
-    th.text(ctx, r.name, x + w / 2, y + 20, th.font(13, 800), th.C.cream, 'center', 'alphabetic');
+    // Name 12px (was 13px): "T2 Pressurized" is 108px at 13px in the
+    // wide fallback font, 4px past the 104px card; 12px is 100px.
+    th.text(ctx, r.name, x + w / 2, y + 20, th.font(12, 800), th.C.cream, 'center', 'alphabetic');
     th.text(ctx, r.effect, x + w / 2, y + 38, th.font(11, 600), th.C.muted, 'center', 'alphabetic');
     if (installed) {
       th.checkTick(ctx, x + w / 2 - 34, y + h - 16, 12, th.C.green);
@@ -101,7 +103,11 @@
     th.button(ctx, x, rect.y + 44, w, 44, 'BUY +40 OIL (25 CREDITS) · NOW ' + Math.round(oil) + '/' + oilMax,
       null, { fill: th.C.tealPanel, stroke: th.C.tealBright, labelSize: 14, labelColor: th.C.cream });
 
-    var y = rect.y + 108, li, ti, cardW = (w - 16) / 3, cardH = 72;
+    // Cards 64 tall (was 72), step 94 (was 106): the HULL row ran
+    // 511-583 while the BANK NOW footer button starts at 559, so the
+    // button covered the HULL cards' footer text. Now the last row
+    // ends at 539, 20px clear of the footer.
+    var y = rect.y + 108, li, ti, cardW = (w - 16) / 3, cardH = 64;
     for (li = 0; li < LINES.length; li++) {
       th.smallCaps(ctx, LINES[li] + ' LINE', x, y + 13, 13, th.C.gold, 'left');
       for (ti = 0; ti < 3; ti++) {
@@ -110,7 +116,7 @@
           tierCard(ctx, th, x + ti * (cardW + 8), y + 20, cardW, cardH, refits[idx]);
         }
       }
-      y += 20 + cardH + 14;
+      y += 20 + cardH + 10;
     }
 
     // Decision footer, exactly as shot 2 places it under the shop.

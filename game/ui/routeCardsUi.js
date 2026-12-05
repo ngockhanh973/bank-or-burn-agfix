@@ -39,27 +39,36 @@
   function routeCard(ctx, th, x, y, w, h, r, i) {
     // Live state routes use {id, label, fogTier} (no key/name/fogMult);
     // staged defaults use {key, name, fogMult}. Normalise both shapes.
+    // LAYOUT (cosmetic fix 05/12): the title and the "RISK · ◆ BEACON"
+    // label shared one line and overlapped in the wide fallback font
+    // (title 207px + label 104px > 263px inner width), so the risk
+    // label now has its OWN line under the title and every row below
+    // shifts down; the card is 177 tall (was 168) to keep the same
+    // 7px clear of the button. No word or number changed.
     var key = r.key || r.id || 'ABC'[i] || '?';
     var name = r.name || r.label || '';
     var fogMult = (typeof r.fogMult === 'number') ? r.fogMult : th.FOG[th.clamp(r.fogTier || 1, 1, 5)].mult;
     th.panel(ctx, x, y, w, h, {
       fill: th.C.panelDark, stroke: 'rgba(245, 185, 66, 0.4)', strokeWidth: 1.2, radius: 10, shadow: false
     });
-    th.text(ctx, 'ROUTE ' + key + ' — ' + name, x + 14, y + 26,
+    th.text(ctx, 'ROUTE ' + key + ' — ' + name, x + 14, y + 22,
       th.font(16, 800), TITLE_COLORS[i % 3], 'left', 'alphabetic');
-    th.text(ctx, 'RISK · ◆ BEACON', x + w - 14, y + 24, th.font(11, 700), th.C.coralSoft, 'right', 'alphabetic');
-    th.text(ctx, '-> ' + r.target + ' (' + r.sites + ' sites)', x + 14, y + 52,
+    th.text(ctx, 'RISK · ◆ BEACON', x + 14, y + 40, th.font(11, 700), th.C.coralSoft, 'left', 'alphabetic');
+    th.text(ctx, '-> ' + r.target + ' (' + r.sites + ' sites)', x + 14, y + 62,
       th.font(15, 800), th.C.cream, 'left', 'alphabetic');
     th.text(ctx, 'Burn ' + r.burn + ' chart' + (r.burn === 1 ? '' : 's') + ' · ' + r.oil + ' oil · ' + r.sols + ' sol',
-      x + 14, y + 76, th.font(14, 600), th.C.cream, 'left', 'alphabetic');
+      x + 14, y + 84, th.font(14, 600), th.C.cream, 'left', 'alphabetic');
     th.text(ctx, 'Fog T' + r.fogTier + ' (x' + Number(fogMult).toFixed(2) + ') · Next find ~+' + th.fmt(r.nextFind),
-      x + 14, y + 100, th.font(14, 700), th.C.gold, 'left', 'alphabetic');
+      x + 14, y + 106, th.font(13, 700), th.C.gold, 'left', 'alphabetic');
     th.text(ctx, 'Spends ' + r.burn + ' lowest chart(s) from hold to warp.',
-      x + 14, y + 122, 'italic 11px "Trebuchet MS", Verdana, sans-serif', th.C.muted, 'left', 'alphabetic');
+      x + 14, y + 124, 'italic 10px "Trebuchet MS", Verdana, sans-serif', th.C.muted, 'left', 'alphabetic');
     var b = BTN[i % 3];
-    th.button(ctx, x + 14, y + h - 46, w - 28, 34,
+    // Button is 10px wider and the label 12px (was 14px): the longest
+    // label ("BURN 3 & JUMP TO SABLELIGHT VERGE", 285px at 13px) did
+    // not fit the 263px button in the wide fallback font.
+    th.button(ctx, x + 10, y + h - 46, w - 20, 34,
       'BURN ' + r.burn + ' & JUMP TO ' + String(r.target).toUpperCase(), null,
-      { fill: b.fill, stroke: b.stroke, labelSize: 14, labelColor: b.label });
+      { fill: b.fill, stroke: b.stroke, labelSize: 12, labelColor: b.label });
   }
 
   function draw(ctx, state, rect) {
@@ -70,9 +79,11 @@
     th.panel(ctx, rect.x, rect.y, rect.w, rect.h, {
       fill: 'rgba(6, 28, 27, 0.55)', stroke: 'rgba(245, 185, 66, 0.5)', strokeWidth: 1.5, radius: 12
     });
+    // Header 14px (was 15px): 311px in the wide fallback font, 10px
+    // past the panel edge; 14px is 290px and fits with 11px to spare.
     th.text(ctx, 'PICK 1 OF 3 ROUTES (BURN CHARTS)', rect.x + 14, rect.y + 26,
-      th.font(15, 800), th.C.gold, 'left', 'alphabetic');
-    var cardH = 168, gap = 10, y = rect.y + 38, i;
+      th.font(14, 800), th.C.gold, 'left', 'alphabetic');
+    var cardH = 177, gap = 8, y = rect.y + 38, i;
     for (i = 0; i < 3 && i < routes.length; i++) {
       routeCard(ctx, th, rect.x + 12, y, rect.w - 24, cardH, routes[i], i);
       y += cardH + gap;

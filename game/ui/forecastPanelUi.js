@@ -6,7 +6,9 @@
 // default rect; draw(ctx, state, rect) accepts an override rect so the
 // scene composer can dock it elsewhere (e.g. under the beacon panel).
 //   Header 14px bold coral: "FOG FORECAST · 6/6 BEACONS LIT"
-//   Line 1  16px bold ink:  "FOG FRONT: SABLELIGHT BEACON SWALLOWED IN 1 SOL (SOL 5)"
+//   Line 1  14px bold ink:  "FOG FRONT: SABLELIGHT BEACON SWALLOWED IN 1 SOL (SOL 5)"
+//     (16px before the 05/12 cosmetic fix — it ran 66px past its panel
+//     into the route-C button in the wide fallback font; 14px clears it.)
 //   Line 2  13px ink:      "EVACUATE OUTER VERGE NOW (+2 CHARTS BURN TO DRIFTSPIRE)"
 //   Line 3  13px bold gold-dark: "IF YOU FIND 2 MORE: CHAIN x8, +410 — IF YOU STRAND: -387"
 //   Rival line (only when state.rivals exists): "YOU LEAD <name> BY <n> —
@@ -58,9 +60,15 @@
     var x = rect.x + 14, y = rect.y;
     th.text(ctx, 'FOG FORECAST · ' + lit + '/' + beaconsTotal + ' BEACONS LIT',
       x, y + 22, th.font(14, 800), th.C.coralDeep, 'left', 'alphabetic');
+    // Line 1 at 14px (was 16px): the 16px line is 614px in the wide
+    // fallback font, 66px past its 520px panel and into the route-C
+    // button (which the taller route cards now put on this row, y 615-629).
+    // At 14px it is 537px in the fallback (ends x 579, 18px clear of the
+    // button at x 597) and ~467px in Trebuchet (ends x 509, inside the
+    // panel). No word or number changed.
     th.text(ctx, 'FOG FRONT: ' + frontBeacon + ' BEACON SWALLOWED IN ' + solsUntil +
       ' SOL (SOL ' + swallowSol + ')',
-      x, y + 46, th.font(16, 800), th.C.ink, 'left', 'alphabetic');
+      x, y + 46, th.font(14, 800), th.C.ink, 'left', 'alphabetic');
     th.text(ctx, 'EVACUATE OUTER VERGE NOW (+' + evacCost + ' CHARTS BURN TO ' + evacTarget + ')',
       x, y + 68, th.font(13, 600), th.C.inkSoft, 'left', 'alphabetic');
     th.text(ctx, 'IF YOU FIND 2 MORE: CHAIN x' + chainIfTwo + ', ' + th.fmtSigned(gainIfTwo) +

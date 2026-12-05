@@ -42,6 +42,16 @@
   function draw(ctx, state) {
     var th = root.BOB.ui.theme;
     if (!th) return;
+    // Opaque full-screen backdrop (cosmetic fix 05/12): the world is
+    // still drawn underneath (fog-wall label "FOG FRONT 0.0 AU",
+    // "LONG DARK …" text), and without a backdrop it bleeds through
+    // the gaps between the debrief panels. Solid #0B1E24, the same
+    // dark field as the decision screen — the reference debrief is an
+    // opaque dark field, so this matches it. Content below unchanged.
+    ctx.save();
+    ctx.fillStyle = '#0B1E24';
+    ctx.fillRect(0, 0, th.W, th.H);
+    ctx.restore();
     var D = th.DEBRIEF_REF;
     var db = th.pick(state, ['debrief', 'totals'], {}) || {};
     var banked = th.num(state, ['debrief.banked', 'banked'], D.banked);
