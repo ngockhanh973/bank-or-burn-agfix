@@ -71,6 +71,12 @@
     var routes = th.arr(state, ['routes'], null);
     var selected = th.num(state, ['selectedRoute', 'routeIndex'], 0);
     var fogFrontX = th.num(state, ['fogFrontX'], 0.32);
+    // Fix 1: sites a rival took (state.takenSites). Missing in shot
+    // states (they never run rivalState.init) means "none taken".
+    var takenSites = (state && state.takenSites) || {};
+    var canon = (root.BOB.rivalState && root.BOB.rivalState.canonName) ||
+      function (n) { return String(n == null ? '' : n).replace(/ (Verge|Haven)$/, ''); };
+    function takenEntry(name) { return takenSites[canon(name)] || null; }
     var px = rect.x + 16, py = rect.y + 40, pw = rect.w - 32, ph = rect.h - 96;
 
     th.panel(ctx, rect.x, rect.y, rect.w, rect.h, {
@@ -165,8 +171,13 @@
       var tier = th.clamp(s.fogTier || 1, 1, 5);
       var col = th.FOG[tier].color;
       var cx = sx(s), cy = sy(s);
+      // A taken site is drawn dimmed; the rival's name comes from
+      // state.takenSites, never hard-coded.
+      var tk = takenEntry(s.name);
       if (s.beacon) {
+        if (tk) { ctx.save(); ctx.globalAlpha = 0.35; }
         th.diamond(ctx, cx, cy, 8, col, th.C.cream);
+        if (tk) { ctx.restore(); }
         var label = s.name + (typeof s.sites === 'number' ? ' (' + s.sites + ')' : '');
         var lw = labelWidth(label);
         var tries = [
@@ -183,10 +194,30 @@
         placedLabels.push(pick.box);
       } else {
         ctx.save();
+        if (tk) ctx.globalAlpha = 0.35;
         ctx.beginPath(); ctx.arc(cx, cy, s.visited ? 6 : 5, 0, Math.PI * 2);
         ctx.fillStyle = col; ctx.fill();
         ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(242, 232, 213, 0.5)'; ctx.stroke();
         ctx.restore();
+      }
+      // TAKEN BY label: below the dot first, then right, then left —
+      // same free-slot rule as the beacon labels, so it never overlaps
+      // a label already placed.
+      if (tk) {
+        var tLabel = 'TAKEN BY ' + String(tk.byName || tk.by || 'RIVAL').toUpperCase();
+        var tw = labelWidth(tLabel);
+        var tTries = [
+          { x: cx, y: cy + 22, align: 'center', box: { x0: cx - tw / 2, y0: cy + 11, x1: cx + tw / 2, y1: cy + 23 } },
+          { x: cx + 12, y: cy + 4, align: 'left', box: { x0: cx + 12, y0: cy - 7, x1: cx + 12 + tw, y1: cy + 5 } },
+          { x: cx - 12, y: cy + 4, align: 'right', box: { x0: cx - 12 - tw, y0: cy - 7, x1: cx - 12, y1: cy + 5 } }
+        ];
+        var tPick = tTries[0], u;
+        for (u = 0; u < tTries.length; u++) {
+          if (labelFree(tTries[u].box)) { tPick = tTries[u]; break; }
+          tPick = tTries[u];
+        }
+        th.text(ctx, tLabel, tPick.x, tPick.y, th.font(11, 800), th.C.coral, tPick.align, 'alphabetic');
+        placedLabels.push(tPick.box);
       }
       if (s.current) {
         ctx.save();

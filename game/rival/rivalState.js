@@ -36,6 +36,14 @@
       };
     });
     state.rivalLeader = null;
+    // Sites rivals have taken (Fix 1): {siteKey: {by, byName, sol}}.
+    // The leader claims one chart-visible system per sol (rivalAi); the
+    // star chart dims it and the route planner flags routes to it.
+    // Keyed by canonical name — 'Sablelight Verge' on the chart is
+    // graph id 'Sablelight' (see canonName). Fresh runs start empty;
+    // shot states never run rivalState.init, so every reader must treat
+    // a missing takenSites as {}.
+    state.takenSites = {};
     refreshDerived(state);
     return state.rivals;
   }
@@ -116,6 +124,42 @@
     return null;
   }
 
+  // Canonical site key: the star chart names a system 'Sablelight
+  // Verge' / 'Saltsplre Haven' while the graph id (and the burn
+  // executor, which strips ' Verge' the same way) uses 'Sablelight' /
+  // 'Saltsplre'. Strip the suffix so one key matches the chart, the
+  // graph and the frozen routes.
+  function canonName(name) {
+    return String(name == null ? '' : name).replace(/ (Verge|Haven)$/, '');
+  }
+
+  // Record that a rival has taken a site. First claim wins; a second
+  // claim on the same site (or an unknown rival id) is a no-op returning
+  // null. Emits 'rival' with tookSite so the log/board can react.
+  // Returns the entry {by, byName, sol}, or null.
+  function claimSite(state, rivalId, siteName, sol) {
+    if (!state || !siteName) return null;
+    if (!state.takenSites) state.takenSites = {};
+    var key = canonName(siteName);
+    if (!key || state.takenSites[key]) return null;
+    var rival = null;
+    var list = state.rivals || [];
+    for (var i = 0; i < list.length; i++) {
+      if (list[i].id === rivalId) { rival = list[i]; break; }
+    }
+    if (!rival) return null;
+    var entry = { by: rival.id, byName: rival.name, sol: sol || state.sol || 1 };
+    state.takenSites[key] = entry;
+    emit('rival', { name: rival.name, total: rival.banked, tookSite: key, sol: entry.sol });
+    return entry;
+  }
+
+  // The taken entry for a site (any name form), or null when free.
+  function isSiteTaken(state, siteName) {
+    if (!state || !state.takenSites || !siteName) return null;
+    return state.takenSites[canonName(siteName)] || null;
+  }
+
   // Called at the start of each new sol: per-sol counters reset, totals stay.
   // lastGain / lastStranded / lastLost are deliberately NOT reset here:
   // they describe the sol that just ended, and the board shows them
@@ -158,10 +202,18 @@
   }
 
   function emit(name, payload) {
-    if (BOB.events && BOB.events.emit) BOB.events.emit(name, payload);
+    // The live bus is BOB.core.events (events.js) — BOB.events was never
+    // defined, so emitting on it alone reaches nobody (telemetryRecorder
+    // records 'rival' on the core bus; see its note). Fall back to
+    // BOB.events so a future alias still works.
+    var bus = (BOB.core && BOB.core.events) || BOB.events;
+    if (bus && bus.emit) bus.emit(name, payload);
   }
 
   BOB.rivalState.init = init;
+  BOB.rivalState.canonName = canonName;
+  BOB.rivalState.claimSite = claimSite;
+  BOB.rivalState.isSiteTaken = isSiteTaken;
   BOB.rivalState.standings = standings;
   BOB.rivalState.leader = leader;
   BOB.rivalState.playerGap = playerGap;

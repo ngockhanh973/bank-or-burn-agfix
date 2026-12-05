@@ -45,8 +45,18 @@
         gap = th.num(state, ['banked'], R.banked) - lead.banked;
       }
       if (gap !== null && gap !== undefined) {
-        rivalLine = 'YOU LEAD ' + String(lead.name || 'RIVAL').toUpperCase() +
-          ' BY ' + th.fmt(Math.abs(gap)) + ' — BANK IT BEFORE THEY CATCH UP';
+        // Fix 1 (b): the line follows the sign — the old text always
+        // said YOU LEAD even when a rival bank had put them ahead.
+        var who = String(lead.name || 'RIVAL').toUpperCase();
+        if (gap > 0) {
+          rivalLine = 'YOU LEAD ' + who + ' BY ' + th.fmt(gap) +
+            ' — BANK IT BEFORE THEY CATCH UP';
+        } else if (gap < 0) {
+          rivalLine = who + ' LEADS YOU BY ' + th.fmt(-gap) +
+            ' — BANK NOW OR PUSH ONE MORE LOOP';
+        } else {
+          rivalLine = 'YOU ARE TIED WITH ' + who + ' — NEXT BANK TAKES THE LEAD';
+        }
       }
     }
 

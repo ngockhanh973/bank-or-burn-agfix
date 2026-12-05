@@ -55,6 +55,13 @@
     };
   }
 
+  // The live bus is BOB.core.events (events.js); BOB.events was never
+  // defined (see telemetryRecorder's note). Try the core bus first.
+  function emit(name, payload) {
+    var bus = (BOB.core && BOB.core.events) || BOB.events;
+    if (bus && bus.emit) bus.emit(name, payload);
+  }
+
   // One simulated loop for one rival. Returns { net, stranded, chain }.
   // chain is the best chain reached this loop (2..6), used for bestChain.
   // Per-find jitter (+/-10% on each base) is the only randomness in the
@@ -80,6 +87,51 @@
     return { net: net, stranded: false, lost: 0, chain: chain };
   }
 
+  // Systems a rival can take (Fix 1): names the sim knows (the graph
+  // when it is built, else the systems catalog) that the star chart can
+  // actually show (state.systems when set, else the chart's default
+  // 24). Names are compared canonicalised ('Sablelight Verge' ==
+  // 'Sablelight'), so a claim always lands on a dot the player can see.
+  // Home (Brinegate) is never taken — it is the run's starting beacon —
+  // and taken sites are excluded. Returns a canonical site name, or
+  // null when nothing is claimable.
+  function pickClaimSite(state, leader) {
+    var src = null;
+    if (state.graph && Array.isArray(state.graph.systems) && state.graph.systems.length) src = state.graph.systems;
+    else if (BOB.systemsCatalog && Array.isArray(BOB.systemsCatalog.list)) src = BOB.systemsCatalog.list;
+    else if (Array.isArray(state.systems)) src = state.systems;
+    if (!src) return null;
+    var chart = null;
+    if (Array.isArray(state.systems) && state.systems.length) chart = state.systems;
+    else if (BOB.ui && BOB.ui.starChartUi && Array.isArray(BOB.ui.starChartUi.DEFAULT_SYSTEMS)) chart = BOB.ui.starChartUi.DEFAULT_SYSTEMS;
+    var canon = (BOB.rivalState && BOB.rivalState.canonName) ||
+      function (n) { return String(n == null ? '' : n).replace(/ (Verge|Haven)$/, ''); };
+    var taken = state.takenSites || {};
+    var chartKeys = {};
+    var c, i;
+    if (chart) {
+      for (c = 0; c < chart.length; c++) chartKeys[canon(chart[c].name)] = true;
+    }
+    var pool = [];
+    for (i = 0; i < src.length; i++) {
+      var key = canon(src[i].name);
+      if (!key || key === 'Brinegate') continue;
+      if (taken[key]) continue;
+      if (chart && !chartKeys[key]) continue;
+      if (pool.indexOf(key) < 0) pool.push(key);
+    }
+    if (!pool.length) return null;
+    // Own RNG stream — seed + sol + leader index — so the claim never
+    // disturbs the banking stream the totals are tuned on.
+    var li = 0;
+    var list = state.rivals || [];
+    for (var r = 0; r < list.length; r++) {
+      if (list[r].id === leader.id) li = r;
+    }
+    var rng = rngFor(state.seed || 1, (state.sol || 1) * 1000 + 13 + li * 7);
+    return pool[Math.floor(rng() * pool.length)];
+  }
+
   // Advance every rival through one sol. Fog tier for the sol comes from
   // state.fogTier (1..5); if state has none yet, tier = min(sol, 5).
   // Called once per sol transition, from exactly one choke point per
@@ -90,11 +142,16 @@
   // no path can ever double-advance the sim. state.sol here is already
   // the NEW sol, and state.fogTier the NEW tier — the RNG seed and the
   // fog multiplier both read the sol being entered, never the old one.
+  // Fix 1: after the banking, the leader also claims one site
+  // (pickClaimSite) and a gap-sign flip to a rival lead is logged.
   function advanceSol(state) {
     if (!state.rivals || !state.rivals.length) return [];
     var sol = state.sol || 1;
     if (state._rivalSimSol === sol) return [];
     state._rivalSimSol = sol;
+    // Gap before this sol's banking, for the overtake flip (Fix 1b): a
+    // rival bank that moves the gap from >= 0 to < 0 gets its own line.
+    var gapBefore = BOB.rivalState.playerGap ? BOB.rivalState.playerGap(state).gap : null;
     var fogTier = state.fogTier || Math.min(state.sol || 1, 5);
     if (fogTier < 1) fogTier = 1;
     if (fogTier > 5) fogTier = 5;
@@ -122,6 +179,48 @@
     // Leader-first order + state.rivalGap / state.rivalLeader, so the
     // board and the forecast gap always read the sim's true leader.
     if (BOB.rivalState.refreshDerived) BOB.rivalState.refreshDerived(state);
+    // (b) OVERTAKE: a rival bank that flips the gap from the player
+    // leading (or tied) to a rival leading gets its own log line — the
+    // forecast panel already reads the gap live, but the flip itself is
+    // the moment the player must notice.
+    if (gapBefore !== null && gapBefore !== undefined && BOB.rivalState.playerGap) {
+      var gapAfter = BOB.rivalState.playerGap(state).gap;
+      if (gapBefore >= 0 && gapAfter < 0 && state.rivalLeader) {
+        var lead = state.rivalLeader;
+        if (Array.isArray(state.log)) {
+          state.log.push('S' + sol + ' ' + String(lead.name).toUpperCase() + ' BANKED +' +
+            (lead.lastGain || 0) + ' — NOW LEADS BY ' + (-gapAfter) + '.');
+        }
+        emit('rival', { name: lead.name, total: lead.banked, gained: lead.lastGain || 0, overtook: true, leadsBy: -gapAfter });
+      }
+    }
+    // (a) RIVAL TAKES A SITE: the leader after this sol's banking
+    // claims one unclaimed chart-visible system. Only a leader who
+    // actually banked this sol takes ground — a stranded leader takes
+    // nothing. The claim lands in state.takenSites (rivalState), the
+    // star chart dims the site, the route planner flags any route to
+    // it, and the log carries the line. The pick is a seeded draw on
+    // its own RNG stream, so the banked-totals stream is untouched.
+    var leader = state.rivalLeader;
+    if (leader && (leader.lastGain || 0) > 0 && BOB.rivalState.claimSite) {
+      var site = pickClaimSite(state, leader);
+      if (site) {
+        var entry = BOB.rivalState.claimSite(state, leader.id, site, sol);
+        if (entry) {
+          if (Array.isArray(state.log)) {
+            state.log.push('S' + sol + ' ' + String(leader.name).toUpperCase() + ' TOOK ' +
+              site.toUpperCase() + ' — REROUTE.');
+          }
+          // The live routes are the frozen trio (makeRoutes) — the
+          // planner's update() is not wired into the loop — so flag
+          // them here at claim time; buildRoutes flags its own output
+          // the same way for any caller that does run the planner.
+          if (BOB.burn && BOB.burn.routePlanner && BOB.burn.routePlanner.markTakenRoutes) {
+            BOB.burn.routePlanner.markTakenRoutes(state);
+          }
+        }
+      }
+    }
     return report;
   }
 

@@ -12,9 +12,12 @@
 // At the decision shot (chain x6, fog T5 x2.00) that gives exactly
 // 216 / 384 / 624, the numbers the route cards show.
 // State read: state.ship, state.chain, state.fogTier, state.graph,
-// state.routeTarget. State written: state.routes [A, B, C], state.route.
+// state.routeTarget, state.takenSites. State written: state.routes [A, B, C], state.route.
 // Never rebuilds in shot modes: the decision shot uses the frozen
 // reference routes from gameState.makeRoutes().
+// A route whose target a rival has taken (state.takenSites, Fix 1) is
+// flagged taken/blocked with label 'SITE TAKEN' and nextFind 0 —
+// offered flagged, never as a normal route; select() refuses it.
 // Events: none.
 (function () {
   'use strict';
@@ -34,6 +37,46 @@
   }
   function round1(n) {
     return Math.round(n * 10) / 10;
+  }
+
+  // Canonical site key, shared with rivalState: the frozen routes name
+  // the target 'Sablelight Verge' while the taken key is 'Sablelight'.
+  function canonName(name) {
+    if (NS.rivalState && NS.rivalState.canonName) return NS.rivalState.canonName(name);
+    return String(name == null ? '' : name).replace(/ (Verge|Haven)$/, '');
+  }
+
+  function takenEntry(state, targetId) {
+    var taken = (state && state.takenSites) || {};
+    if (!targetId) return null;
+    return taken[canonName(targetId)] || null;
+  }
+
+  // Flag every route whose target a rival has taken. The card renders
+  // label + nextFind with no edit (routeCardsUi): the title becomes
+  // 'ROUTE A — SITE TAKEN' and the find reads ~+0, because the rival
+  // stripped the site. The original lane name is kept in `lane`, the
+  // full warning in `warning` ('SITE TAKEN — REROUTE'), and select()
+  // refuses a flagged route — it is offered flagged, never as a normal
+  // route. Untaken targets pass through untouched, so the audited
+  // 216/384/624 numbers never change.
+  function flagTakenRoutes(state, routes) {
+    if (!Array.isArray(routes)) return routes;
+    for (var i = 0; i < routes.length; i++) {
+      var r = routes[i];
+      if (!r || r.taken) continue;
+      var entry = takenEntry(state, r.target);
+      if (!entry) continue;
+      if (!r.lane) r.lane = r.label || r.name || '';
+      r.taken = true;
+      r.blocked = true;
+      r.takenBy = entry.byName || entry.by;
+      r.takenSol = entry.sol;
+      r.label = 'SITE TAKEN';
+      r.warning = 'SITE TAKEN — REROUTE';
+      r.nextFind = 0;
+    }
+    return routes;
   }
 
   var routePlanner = {
@@ -96,18 +139,28 @@
         };
       }
 
-      return [
+      return flagTakenRoutes(state, [
         route('A', 'NEAR LANE', 1, 1.0, 1.0, baseTier),
         route('B', 'MID DRIFT', 2, 0.65, 2.0, Math.min(5, baseTier + 1)),
         route('C', 'FAR BURN', 3, 0.4, 0.66, Math.min(5, baseTier + 2))
-      ];
+      ]);
     },
 
-    // Pick one of the three routes as the active route.
+    // Flag the taken routes already on state (the live frozen trio):
+    // called by rivalAi at claim time, because the planner's update()
+    // is not wired into the loop. Returns state.routes.
+    markTakenRoutes: function (state) {
+      if (!state || !Array.isArray(state.routes)) return state ? state.routes : null;
+      return flagTakenRoutes(state, state.routes);
+    },
+
+    // Pick one of the three routes as the active route. A taken route
+    // is not selectable: the player must reroute to a free system.
     select: function (state, routeId) {
       if (!Array.isArray(state.routes)) return null;
       for (var i = 0; i < state.routes.length; i++) {
         if (state.routes[i].id === routeId) {
+          if (state.routes[i].blocked || state.routes[i].taken) return null;
           state.route = state.routes[i];
           return state.route;
         }
