@@ -10,7 +10,27 @@
   }
   function record(state, name, payload) {
     var list = ensure(state);
-    list.push({ name: name, sol: state.sol || 1, at: Date.now(), payload: payload || {} });
+    var p = payload || {};
+    // Strand payloads carry the live diagnostic counters, so the
+    // debrief postmortem rebuilds from real counts, not the canonical
+    // reference. Both strand writers (loop.doStrand, chainBreak.apply)
+    // go through here, so neither file needs to change. Explicit keys
+    // win; counters only fill the gaps. Copy first so the caller's
+    // emit payload is never mutated for other bus listeners.
+    if (name === 'strand' && BOB.diagnosticCounters && BOB.diagnosticCounters.snapshot) {
+      try {
+        var c = BOB.diagnosticCounters.snapshot(state);
+        var copy = {};
+        for (var key in p) {
+          if (Object.prototype.hasOwnProperty.call(p, key)) copy[key] = p[key];
+        }
+        p = copy;
+        if (typeof p.jumps !== 'number') p.jumps = c.jumps;
+        if (typeof p.oilAtJump !== 'number') p.oilAtJump = c.oilAtJump;
+        if (typeof p.warnedSols !== 'number') p.warnedSols = c.warnedSols;
+      } catch (e) { /* diagnostic only */ }
+    }
+    list.push({ name: name, sol: state.sol || 1, at: Date.now(), payload: p });
     if (list.length > 200) list.splice(0, list.length - 200);
     return list;
   }

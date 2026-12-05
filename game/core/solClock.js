@@ -35,6 +35,13 @@
     // The fog front advances 1 tier per sol.
     state.fogTier = Math.min(BOB.core.constants.FOG_TIERS, state.fogTier + 1);
     state.fogFrontAU = Math.max(0, state.fogFrontAU - 1.0);
+    // Diagnostic counter (Fix: live warned sols): the forecast warned
+    // about the fog front from sol 1 — refresh the count for this sol.
+    // A time-skip steps state.sol without this function; snapshot()
+    // re-derives from the current sol, so a skip can never stale it.
+    if (typeof BOB !== 'undefined' && BOB.diagnosticCounters && BOB.diagnosticCounters.recordForecastWarning) {
+      try { BOB.diagnosticCounters.recordForecastWarning(state); } catch (e) { /* diagnostic only */ }
+    }
     // Rivals bank each sol (fix 5): the seeded sim advances once for
     // this sol — AFTER the fog tier stepped up, so the sim reads the new
     // tier, and BEFORE anything else reads state.rivals. The terminal

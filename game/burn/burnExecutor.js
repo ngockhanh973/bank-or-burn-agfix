@@ -79,6 +79,10 @@
       }
 
       var from = burnExecutor.currentSystem(state);
+      // Diagnostic counter (Fix: live jumps/oil): capture the oil the
+      // run has BEFORE this jump's burn / thrust spend — recordJump
+      // below is called with this value, never the post-spend oil.
+      var oilBeforeJump = (typeof state.oil === 'number') ? state.oil : 0;
       state.hold.charts = hold - burn;
       // A jump also spends the route's oil (loop.js jumpToRoute).
       if (route && route.oil) state.oil = Math.max(0, (state.oil || 0) - route.oil);
@@ -92,6 +96,13 @@
       state.routeTarget = target.id;
       state.jumpFlash = { active: true, t: 0, duration: 0.6, fromX: fromX, fromY: fromY, toX: state.ship.x, toY: state.ship.y };
       log(state, 'JUMP BURN ' + burn + ' — ' + (from || '?') + ' TO ' + target.id);
+      // Diagnostic counter (Fix: live jumps/oil): this jump succeeded —
+      // count it once, with the pre-jump oil captured above. The bus
+      // listener in counters.js ignores this emit (it carries `to` /
+      // `burned`), so the jump is never double-counted.
+      if (NS.diagnosticCounters && NS.diagnosticCounters.recordJump) {
+        try { NS.diagnosticCounters.recordJump(state, oilBeforeJump); } catch (e) { /* diagnostic only */ }
+      }
       emit('jump', { from: from, to: target.id, band: req.band || '', burned: burn, chartsBurned: burn });
       return { ok: true, burned: burn, reason: '' };
     },

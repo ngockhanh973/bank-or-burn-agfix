@@ -104,7 +104,7 @@ const ORDER = [
   'feat/featToast.js', 'feat/featTracker.js',
   'storm/debriefBuilder.js', 'storm/longDark.js', 'storm/rankCalculator.js', 'storm/solArc.js',
   'storm/stormClockUi.js', 'storm/stormEvents.js',
-  'diagnostic/decisionDilemma.js', 'diagnostic/forecastEngine.js', 'diagnostic/liveAdvice.js',
+  'diagnostic/counters.js', 'diagnostic/decisionDilemma.js', 'diagnostic/forecastEngine.js', 'diagnostic/liveAdvice.js',
   'diagnostic/postmortem.js', 'diagnostic/riskMeter.js', 'diagnostic/storyCallouts.js',
   'diagnostic/telemetryRecorder.js', 'diagnostic/whyStranded.js',
   'rival/rivalNames.js', 'rival/rivalState.js', 'rival/rivalAi.js', 'rival/rivalBoard.js',

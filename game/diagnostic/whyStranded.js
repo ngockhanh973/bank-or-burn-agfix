@@ -8,8 +8,11 @@
         the loss zeroes them) or by the shot setup;
      2. the last 'strand' telemetry entry (telemetryRecorder records the
         same snapshot when the strand fires);
-     3. live state fields (strandLoss, totals.bestChain, fogTier);
-     4. the canonical reference run — ONLY when nothing real exists:
+     3. the live diagnostic counters (counters.js counts real jumps /
+        oil at jump / warned sols from gameplay) — whenever the run
+        has real data: a strand happened, or jumps were made;
+     4. live state fields (strandLoss, totals.bestChain, fogTier);
+     5. the canonical reference run — ONLY when nothing real exists:
         lost 387 at sol 4, pushed x7 in fog tier 4, warned 3 sols,
         last safe chance bank at Brinegate before tier 5 (tier 5 arrives
         sol 5 — the deadline, not the current tier), fix: bank at chain
@@ -20,9 +23,9 @@
    Result is written to BOTH state.whyStranded and state.diagnostic —
    strandedUi reads diagnostic.* — as one structured object carrying its
    own display lines, so the UI never hard-codes a number.
-   jumps / oilAtJump / warnedSols have no live counter in state yet, so
-   they keep the canonical reference values (5 systems / 12 oil / 3 sols)
-   until a counter exists; everything else is live. */
+   The staged stranded shot passes an explicit snapshot (jumps 5 /
+   oil 12 / warned 3), which always wins over the counters — so the
+   shot keeps the reference numbers while live runs show their own. */
 (function () {
   var BOB = window.BOB = window.BOB || {};
 
@@ -62,6 +65,24 @@
     var teleSol = strand ? strand.sol : undefined;
     var best = (state.totals && state.totals.bestChain) || undefined;
     var holdMax = (state.hold && state.hold.max) || CANONICAL.holdMax;
+    // Live diagnostic counters (counters.js). Use them whenever the run
+    // has real data — a strand happened (explicit snapshot, telemetry,
+    // or strandLoss), or jumps were made — and keep the canonical
+    // reference ONLY for a run with no jump and no strand (a fresh run,
+    // or a staged shot without an explicit snapshot). A real strand
+    // with zero jumps is real data too: jumps 0 / oilAtJump 0 is the
+    // truth for that run, not a reason to fall back to 5 / 12.
+    var live = null;
+    var useLive = false;
+    if (BOB.diagnosticCounters && BOB.diagnosticCounters.snapshot) {
+      try {
+        live = BOB.diagnosticCounters.snapshot(state);
+        var realStrand = (num(snap.lost, 0) > 0) ||
+          (((strand && strand.payload && strand.payload.holdLost) || 0) > 0) ||
+          ((state.strandLoss || 0) > 0);
+        useLive = !!(live && (live.jumps > 0 || live.warnedSols > 0 || realStrand));
+      } catch (e) { live = null; useLive = false; }
+    }
 
     var d = {
       // strandLoss 0 means "no strand recorded" (banking zeroes it), and
@@ -75,9 +96,9 @@
       sol: num(snap.sol, num(teleSol, num(state.sol, CANONICAL.sol))),
       oil: num(snap.oil, num(p.oil, CANONICAL.oil)),
       fogTier: num(snap.fogTier, num(p.fogTier, num(state.fogTier, CANONICAL.fogTier))),
-      jumps: num(snap.jumps, num(p.jumps, CANONICAL.jumps)),
-      oilAtJump: num(snap.oilAtJump, num(p.oilAtJump, CANONICAL.oilAtJump)),
-      warnedSols: num(snap.warnedSols, num(p.warnedSols, CANONICAL.warnedSols)),
+      jumps: num(snap.jumps, num(p.jumps, useLive ? live.jumps : CANONICAL.jumps)),
+      oilAtJump: num(snap.oilAtJump, num(p.oilAtJump, useLive ? live.oilAtJump : CANONICAL.oilAtJump)),
+      warnedSols: num(snap.warnedSols, num(p.warnedSols, useLive ? live.warnedSols : CANONICAL.warnedSols)),
       lastSafe: snap.lastSafe || p.lastSafe || CANONICAL.lastSafe,
       fixChain: num(snap.fixChain, CANONICAL.fixChain),
       fixOil: num(snap.fixOil, CANONICAL.fixOil)
