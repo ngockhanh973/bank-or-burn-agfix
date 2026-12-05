@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BANK OR BURN — burn charts to fly, chain finds x8, bank 1,000 or lose it all</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <h1>BANK OR BURN</h1>
+  <p class="tagline">Burn charts to fly · Chain finds to multiply · Bank or lose it all</p>
+</header>
+<main class="stage">
+  <canvas id="game" width="1280" height="720"></canvas>
+  <div class="controls">
+    <button id="btn-new" type="button">New Voyage [R]</button>
+    <button id="btn-pause" type="button">Pause [P]</button>
+    <span class="hint">W thrust · A/D turn · S brake · Space scan · F dock/bank · M star chart · 1-3 jump · T time-skip (docked) · O buy oil</span>
+  </div>
+</main>
+<footer class="foot">
+  <p>24 systems · 96 sites · 60 feats · 12 refits · 6 beacons · 6 sols · Long Dark ends the run. Win at 1,000 banked charts.</p>
+  <p>Shots: <a href="?shot=thesis&amp;seed=1">thesis</a> · <a href="?shot=decision&amp;seed=1">decision</a> · <a href="?shot=stranded&amp;seed=1">stranded</a> · <a href="?shot=debrief&amp;seed=1">debrief</a> (all with &amp;seed=1 for deterministic captures).</p>
+</footer>
+<!-- Dependency order: namespace first, boot last. All game modules load
+     here so the loop, the scene composer and the UI can reach them. -->
+<script src="core/namespace.js"></script>
+<script src="core/constants.js"></script>
+<script src="core/seededRandom.js"></script>
+<script src="core/math2d.js"></script>
+<script src="core/events.js"></script>
+<script src="core/input.js"></script>
+<script src="core/camera.js"></script>
+<script src="core/solClock.js"></script>
+<script src="core/saveRun.js"></script>
+<script src="core/gameState.js"></script>
+<script src="audio/audioEngine.js"></script>
+<script src="audio/pingSound.js"></script>
+<script src="audio/bankChime.js"></script>
+<script src="audio/strandSting.js"></script>
+<script src="chain/chainState.js"></script>
+<script src="chain/chainMultiplier.js"></script>
+<script src="chain/chainTrail.js"></script>
+<script src="chain/chainBreak.js"></script>
+<script src="chain/chainForecast.js"></script>
+<script src="chain/chainHold.js"></script>
+<script src="chain/chainMilestones.js"></script>
+<script src="chain/chainAnalytics.js"></script>
+<script src="burn/jumpCost.js"></script>
+<script src="burn/routeGraph.js"></script>
+<script src="burn/routePlanner.js"></script>
+<script src="burn/burnExecutor.js"></script>
+<script src="burn/burnLedger.js"></script>
+<script src="burn/burnEffects.js"></script>
+<script src="burn/coursePlotter.js"></script>
+<script src="oil/oilTank.js"></script>
+<script src="oil/thrustPhysics.js"></script>
+<script src="oil/oilShop.js"></script>
+<script src="oil/driftMonitor.js"></script>
+<script src="oil/oilTelemetry.js"></script>
+<script src="oil/oilParticles.js"></script>
+<script src="fog/fogTiers.js"></script>
+<script src="fog/fogTimeline.js"></script>
+<script src="fog/fogFront.js"></script>
+<script src="fog/fogWall.js"></script>
+<script src="fog/fogBanks.js"></script>
+<script src="fog/fogDrift.js"></script>
+<script src="fog/fogVisibility.js"></script>
+<script src="fog/fogHazards.js"></script>
+<script src="fog/fogShaderCanvas.js"></script>
+<script src="fog/fogPressure.js"></script>
+<script src="beacon/beaconData.js"></script>
+<script src="beacon/beaconState.js"></script>
+<script src="beacon/docking.js"></script>
+<script src="beacon/banking.js"></script>
+<script src="beacon/beaconDoom.js"></script>
+<script src="beacon/beaconRouteHint.js"></script>
+<script src="beacon/beaconServices.js"></script>
+<script src="beacon/beaconLights.js"></script>
+<script src="refit/refitCatalog.js"></script>
+<script src="refit/refitEffects.js"></script>
+<script src="refit/refitHistory.js"></script>
+<script src="refit/refitRecommendations.js"></script>
+<script src="refit/refitShop.js"></script>
+<script src="refit/refitState.js"></script>
+<script src="refit/refitSummary.js"></script>
+<script src="refit/refitVisuals.js"></script>
+<script src="find/findKinds.js"></script>
+<script src="find/systemsCatalog.js"></script>
+<script src="find/sitesCatalog.js"></script>
+<script src="find/discoveryLog.js"></script>
+<script src="find/findCollector.js"></script>
+<script src="find/findPopups.js"></script>
+<script src="find/glintBeaconCue.js"></script>
+<script src="find/scanPing.js"></script>
+<script src="find/siteMetrics.js"></script>
+<script src="find/siteSpawner.js"></script>
+<script src="find/siteState.js"></script>
+<script src="find/worldDatasheets.js"></script>
+<script src="feat/featsCatalog.js"></script>
+<script src="feat/featCategories.js"></script>
+<script src="feat/featProgress.js"></script>
+<script src="feat/featRewards.js"></script>
+<script src="feat/featToast.js"></script>
+<script src="feat/featTracker.js"></script>
+<script src="storm/debriefBuilder.js"></script>
+<script src="storm/longDark.js"></script>
+<script src="storm/rankCalculator.js"></script>
+<script src="storm/solArc.js"></script>
+<script src="storm/stormClockUi.js"></script>
+<script src="storm/stormEvents.js"></script>
+<script src="diagnostic/decisionDilemma.js"></script>
+<script src="diagnostic/forecastEngine.js"></script>
+<script src="diagnostic/liveAdvice.js"></script>
+<script src="diagnostic/postmortem.js"></script>
+<script src="diagnostic/riskMeter.js"></script>
+<script src="diagnostic/storyCallouts.js"></script>
+<script src="diagnostic/telemetryRecorder.js"></script>
+<script src="diagnostic/whyStranded.js"></script>
+<script src="rival/rivalNames.js"></script>
+<script src="rival/rivalState.js"></script>
+<script src="rival/rivalAi.js"></script>
+<script src="rival/rivalBoard.js"></script>
+<script src="crew/crew.js"></script>
+<script src="crew/ileen.js"></script>
+<script src="crew/bram.js"></script>
+<script src="crew/yuki.js"></script>
+<script src="crew/crewRender.js"></script>
+<script src="crew/crewLines.js"></script>
+<script src="timeskip/timeSkip.js"></script>
+<script src="timeskip/skipUi.js"></script>
+<script src="timeskip/skipEffects.js"></script>
+<script src="render/canvasManager.js"></script>
+<script src="render/nebulaBackdrop.js"></script>
+<script src="render/starfieldRender.js"></script>
+<script src="render/planetLimbRender.js"></script>
+<script src="render/worldRender.js"></script>
+<script src="render/fogRender.js"></script>
+<script src="render/beaconRender.js"></script>
+<script src="render/glintRender.js"></script>
+<script src="render/scanPingRender.js"></script>
+<script src="render/thrustPlumeRender.js"></script>
+<script src="render/shipRender.js"></script>
+<script src="render/chainRender.js"></script>
+<script src="render/lightPoolsRender.js"></script>
+<script src="render/sceneComposer.js"></script>
+<script src="entities/shipEntity.js"></script>
+<script src="entities/beaconEntity.js"></script>
+<script src="entities/glintEntity.js"></script>
+<script src="entities/gasGiantLimb.js"></script>
+<script src="entities/lanternLight.js"></script>
+<script src="entities/lanternStar.js"></script>
+<script src="entities/ambientComets.js"></script>
+<script src="entities/debrisDust.js"></script>
+<script src="entities/worldArchetypes.js"></script>
+<script src="entities/worldTextureCache.js"></script>
+<script src="ui/uiTheme.js"></script>
+<script src="ui/oneRuleBanner.js"></script>
+<script src="ui/topBar.js"></script>
+<script src="ui/decisionBanner.js"></script>
+<script src="ui/decisionModalUi.js"></script>
+<script src="ui/discoveryLogUi.js"></script>
+<script src="ui/firstMoveHint.js"></script>
+<script src="ui/forecastPanelUi.js"></script>
+<script src="ui/pauseUi.js"></script>
+<script src="ui/refitShopUi.js"></script>
+<script src="ui/routeCardsUi.js"></script>
+<script src="ui/starChartUi.js"></script>
+<script src="ui/strandedUi.js"></script>
+<script src="ui/debriefUi.js"></script>
+<script src="ui/controlsGridUi.js"></script>
+<script src="ui/tooltipUi.js"></script>
+<script src="core/loop.js"></script>
+<script src="core/boot.js"></script>
+</body>
+</html>

@@ -1,0 +1,109 @@
+// BANK OR BURN — render/fogRender.js
+// Fog as geometry: three drifting fog banks (mid layer) plus the fog
+// wall — a cloud wall with a glowing coral edge sweeping in from the
+// left, labelled with distance and CLOSING. Threat you can see.
+// Read-only: fogFront is state.fogFront (0..1 across the frame, or px
+// in state.fogFrontX), tier is state.fogTier (1..5).
+(function () {
+  var ROOT = window.BOB = window.BOB || {};
+  var render = (ROOT.render = ROOT.render || {});
+
+  var TIER_COLOURS = [
+    null,
+    'rgba(46,110,110,0.30)', 'rgba(38,96,100,0.38)', 'rgba(30,84,92,0.46)',
+    'rgba(24,72,84,0.55)', 'rgba(18,58,74,0.65)'
+  ];
+  var TIER_NAMES = [null, 'T1 SHALLOW', 'T2 DRIFT', 'T3 THICK', 'T4 HEAVY', 'T5 LONG DARK'];
+
+  var fogRender = {
+    drawBanks: function (ctx, state) {
+      var t = (state && state.time) || 0;
+      var tier = (state && state.fogTier) || 2;
+      var banks = (state && state.fogBanks) || [
+        { x: 240, y: 180, rx: 260, ry: 70, sp: 6 },
+        { x: 700, y: 520, rx: 320, ry: 80, sp: 9 },
+        { x: 1060, y: 430, rx: 220, ry: 60, sp: 4 }
+      ];
+      ctx.save();
+      banks.forEach(function (b, i) {
+        var x = ((b.x + t * b.sp) % 1500) - 120;
+        var col = TIER_COLOURS[tier];
+        for (var k = 0; k < 3; k++) {
+          var g = ctx.createRadialGradient(x + k * 40 - 40, b.y, 0, x + k * 40 - 40, b.y, b.rx);
+          g.addColorStop(0, col);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.ellipse(x + k * 40 - 40, b.y, b.rx * 0.7, b.ry * (0.8 + k * 0.15), 0, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        // faint rim so a bank reads as a cloud, not a smudge
+        ctx.strokeStyle = 'rgba(180,220,210,0.10)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(x, b.y, b.rx * 0.7, b.ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+      ctx.restore();
+    },
+
+    drawWall: function (ctx, state) {
+      var front = (state && typeof state.fogFront === 'number') ? state.fogFront : 0.16;
+      var wallX = front * 1280; // left edge -> right as the run worsens
+      var tier = (state && state.fogTier) || 2;
+      var t = (state && state.time) || 0;
+      if (wallX <= 2) return;
+      ctx.save();
+      // The swallowed zone: dark teal mass left of the wall.
+      var mass = ctx.createLinearGradient(0, 0, wallX, 0);
+      mass.addColorStop(0, 'rgba(8,26,34,0.92)');
+      mass.addColorStop(0.8, 'rgba(14,44,50,0.75)');
+      mass.addColorStop(1, 'rgba(14,44,50,0)');
+      ctx.fillStyle = mass;
+      ctx.fillRect(0, 0, wallX, 720);
+      // Billowing edge: overlapping circles along the wall line.
+      ctx.fillStyle = 'rgba(30,90,95,0.55)';
+      for (var y = -20; y < 760; y += 52) {
+        var wob = Math.sin(y * 0.02 + t * 0.6) * 18;
+        ctx.beginPath();
+        ctx.arc(wallX + wob, y, 42, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Coral glowing edge — the threat line.
+      var edge = ctx.createLinearGradient(wallX - 14, 0, wallX + 10, 0);
+      edge.addColorStop(0, 'rgba(228,87,46,0)');
+      edge.addColorStop(0.7, 'rgba(228,87,46,0.85)');
+      edge.addColorStop(1, 'rgba(255,150,90,0.95)');
+      ctx.fillStyle = edge;
+      ctx.beginPath();
+      for (var yy = 0; yy <= 720; yy += 12) {
+        var wx = wallX + Math.sin(yy * 0.02 + t * 0.6) * 14;
+        if (yy === 0) ctx.moveTo(wx, yy); else ctx.lineTo(wx, yy);
+      }
+      for (var yy2 = 720; yy2 >= 0; yy2 -= 12) {
+        ctx.lineTo(wallX + Math.sin(yy2 * 0.02 + t * 0.6) * 14 + 8, yy2);
+      }
+      ctx.closePath(); ctx.fill();
+
+      // Label: distance + CLOSING, pinned just right of the wall.
+      var au = (state && state.fogFrontAU != null) ? state.fogFrontAU : 2.1;
+      var labelX = Math.min(wallX + 18, 1080);
+      ctx.font = 'bold 17px Georgia, serif';
+      ctx.textAlign = 'left';
+      ctx.fillStyle = 'rgba(10,20,24,0.65)';
+      ctx.fillRect(labelX - 6, 96, 268, 52);
+      ctx.fillStyle = '#ff8a5c';
+      ctx.fillText('FOG FRONT ' + au.toFixed(1) + ' AU', labelX, 118);
+      ctx.fillStyle = '#f2e8d5';
+      ctx.font = 'bold 15px Georgia, serif';
+      ctx.fillText((TIER_NAMES[tier] || '') + '  —  CLOSING', labelX, 140);
+      ctx.restore();
+    },
+
+    draw: function (ctx, state) {
+      this.drawBanks(ctx, state);
+    }
+  };
+
+  render.fogRender = fogRender;
+})();

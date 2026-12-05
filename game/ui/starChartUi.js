@@ -1,0 +1,168 @@
+// starChartUi.js — the Fog-Shoal star chart, left panel of shot 2.
+// Fresh code, written from ARCHITECTURE.md + the reference shot 2.
+// The chart takes >=40% of the frame: default rect x 16-560 (544 wide),
+// y 65-545 (480 tall) inside the decision screen; the forecast panel
+// sits below it. Title 15px bold gold y ~92:
+// "FOG-SHOAL STAR CHART — 24 SYSTEMS · 96 SITES · 6 BEACONS".
+//   24 systems plotted from state.systems (array of {name, x, y in
+//   0..1 chart space, fogTier 1..5, sites, beacon, visited}); each
+//   system is a dot coloured by fog tier, beacons get a diamond marker
+//   + name label, the current system gets a gold ring, the selected
+//   route target is joined to the current system by a coloured line.
+//   Edges join each system to its two nearest neighbours (thin lines).
+//   A dashed coral vertical line marks the fog front (state.fogFrontX,
+//   fraction across the chart, default 0.32 as in shot 2).
+//   Legend 11px at the bottom: T1..T5 dots + "◆ Beacon".
+// Default system set: the 6 named beacons from ARCHITECTURE
+// (Saltsplre, Velvetfall, Brinegate, Driftspire, Tidedeep, Sablelight)
+// plus 18 further systems, positions roughly matching shot 2 (teal
+// cluster left of the fog front, orange/red to the right).
+(function () {
+  'use strict';
+  var root = (typeof window !== 'undefined') ? window : globalThis;
+  root.BOB = root.BOB || {};
+  root.BOB.ui = root.BOB.ui || {};
+
+  var X = 16, Y = 65, W = 544, H = 480;
+  // x, y are fractions of the chart plotting area.
+  var DEFAULT_SYSTEMS = [
+    { name: 'Brinegate', x: 0.30, y: 0.44, fogTier: 2, sites: 2, beacon: true, current: true },
+    { name: 'Velvetfall', x: 0.20, y: 0.28, fogTier: 1, sites: 0, beacon: true },
+    { name: 'Saltsplre Haven', x: 0.08, y: 0.52, fogTier: 1, sites: 0, beacon: true },
+    { name: 'Driftspire', x: 0.44, y: 0.44, fogTier: 4, sites: 4, beacon: true },
+    { name: 'Tidedeep', x: 0.58, y: 0.30, fogTier: 4, sites: 4, beacon: true },
+    { name: 'Sablelight Verge', x: 0.72, y: 0.78, fogTier: 5, sites: 4, beacon: true },
+    { name: 'Hollow Star', x: 0.42, y: 0.60, fogTier: 3, sites: 1 },
+    { name: 'Merrow', x: 0.34, y: 0.68, fogTier: 4, sites: 4 },
+    { name: 'Pyre Caldera', x: 0.86, y: 0.42, fogTier: 5, sites: 3 },
+    { name: 'Embershore', x: 0.62, y: 0.52, fogTier: 4, sites: 4 },
+    { name: 'Tideglass', x: 0.52, y: 0.82, fogTier: 5, sites: 3 },
+    { name: 'Lantern Deep', x: 0.16, y: 0.72, fogTier: 2, sites: 2 },
+    { name: 'Glimmer Reach', x: 0.10, y: 0.34, fogTier: 1, sites: 2 },
+    { name: 'Saltspire', x: 0.26, y: 0.14, fogTier: 1, sites: 1 },
+    { name: 'Vesper Shoal', x: 0.46, y: 0.18, fogTier: 3, sites: 3 },
+    { name: 'Cinder Wake', x: 0.66, y: 0.16, fogTier: 4, sites: 3 },
+    { name: 'Hollowmere', x: 0.78, y: 0.28, fogTier: 5, sites: 2 },
+    { name: 'Dusklight', x: 0.88, y: 0.62, fogTier: 5, sites: 4 },
+    { name: 'Pale Anchorage', x: 0.24, y: 0.86, fogTier: 2, sites: 2 },
+    { name: 'Stormglass', x: 0.58, y: 0.66, fogTier: 4, sites: 3 },
+    { name: 'Quiet Ember', x: 0.36, y: 0.30, fogTier: 2, sites: 2 },
+    { name: 'Far Lantern', x: 0.92, y: 0.20, fogTier: 5, sites: 2 },
+    { name: 'Lowtide', x: 0.06, y: 0.64, fogTier: 1, sites: 1 },
+    { name: 'Ashen Gate', x: 0.74, y: 0.92, fogTier: 5, sites: 3 }
+  ];
+
+  function nearestTwo(systems, i) {
+    var a = systems[i], dists = [], j, dx, dy;
+    for (j = 0; j < systems.length; j++) {
+      if (j === i) continue;
+      dx = systems[j].x - a.x; dy = systems[j].y - a.y;
+      dists.push({ j: j, d: dx * dx + dy * dy });
+    }
+    dists.sort(function (p, q) { return p.d - q.d; });
+    return [dists[0].j, dists[1].j];
+  }
+
+  function draw(ctx, state, rect) {
+    var th = root.BOB.ui.theme;
+    if (!th) return;
+    rect = rect || { x: X, y: Y, w: W, h: H };
+    var systems = th.arr(state, ['systems'], null) || DEFAULT_SYSTEMS;
+    var routes = th.arr(state, ['routes'], null);
+    var selected = th.num(state, ['selectedRoute', 'routeIndex'], 0);
+    var fogFrontX = th.num(state, ['fogFrontX'], 0.32);
+    var px = rect.x + 16, py = rect.y + 40, pw = rect.w - 32, ph = rect.h - 96;
+
+    th.panel(ctx, rect.x, rect.y, rect.w, rect.h, {
+      fill: th.C.panelDark, stroke: 'rgba(245, 185, 66, 0.5)', strokeWidth: 1.5, radius: 12
+    });
+    th.text(ctx, 'FOG-SHOAL STAR CHART — 24 SYSTEMS · 96 SITES · 6 BEACONS',
+      rect.x + 14, rect.y + 26, th.font(15, 800), th.C.gold, 'left', 'alphabetic');
+
+    function sx(s) { return px + s.x * pw; }
+    function sy(s) { return py + s.y * ph; }
+
+    // Edges: each system to its two nearest neighbours.
+    ctx.save();
+    ctx.strokeStyle = 'rgba(159, 184, 168, 0.30)'; ctx.lineWidth = 1;
+    var i, pair, k;
+    for (i = 0; i < systems.length; i++) {
+      pair = nearestTwo(systems, i);
+      for (k = 0; k < pair.length; k++) {
+        ctx.beginPath();
+        ctx.moveTo(sx(systems[i]), sy(systems[i]));
+        ctx.lineTo(sx(systems[pair[k]]), sy(systems[pair[k]]));
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+
+    // Fog front: dashed coral vertical line.
+    ctx.save();
+    ctx.strokeStyle = th.C.coral; ctx.lineWidth = 2; ctx.setLineDash([7, 6]);
+    ctx.beginPath();
+    ctx.moveTo(px + fogFrontX * pw, py - 6);
+    ctx.lineTo(px + fogFrontX * pw, py + ph + 6);
+    ctx.stroke(); ctx.restore();
+
+    // Selected route: current system -> route target, coloured line.
+    var cur = null, tgt = null;
+    for (i = 0; i < systems.length; i++) {
+      if (systems[i].current) cur = systems[i];
+    }
+    if (routes && routes[selected] && cur) {
+      for (i = 0; i < systems.length; i++) {
+        if (systems[i].name === routes[selected].target) tgt = systems[i];
+      }
+      if (tgt) {
+        var cols = ['#7FD4C1', '#F5B942', '#E4572E'];
+        ctx.save();
+        ctx.strokeStyle = cols[selected % 3]; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(sx(cur), sy(cur)); ctx.lineTo(sx(tgt), sy(tgt)); ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // Systems.
+    for (i = 0; i < systems.length; i++) {
+      var s = systems[i];
+      var tier = th.clamp(s.fogTier || 1, 1, 5);
+      var col = th.FOG[tier].color;
+      var cx = sx(s), cy = sy(s);
+      if (s.beacon) {
+        th.diamond(ctx, cx, cy, 8, col, th.C.cream);
+        th.text(ctx, s.name + (typeof s.sites === 'number' ? ' (' + s.sites + ')' : ''),
+          cx + 12, cy - 8, th.font(11, 700), th.C.cream, 'left', 'alphabetic');
+      } else {
+        ctx.save();
+        ctx.beginPath(); ctx.arc(cx, cy, s.visited ? 6 : 5, 0, Math.PI * 2);
+        ctx.fillStyle = col; ctx.fill();
+        ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(242, 232, 213, 0.5)'; ctx.stroke();
+        ctx.restore();
+      }
+      if (s.current) {
+        ctx.save();
+        ctx.beginPath(); ctx.arc(cx, cy, 14, 0, Math.PI * 2);
+        ctx.strokeStyle = th.C.gold; ctx.lineWidth = 2.5; ctx.stroke();
+        ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(245, 185, 66, 0.4)'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // Legend.
+    var lx = rect.x + 16, ly = rect.y + rect.h - 22;
+    for (k = 1; k <= 5; k++) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(lx, ly - 4, 5, 0, Math.PI * 2);
+      ctx.fillStyle = th.FOG[k].color; ctx.fill(); ctx.restore();
+      th.text(ctx, 'T' + k + ' x' + th.FOG[k].mult.toFixed(2), lx + 9, ly,
+        th.font(11, 700), th.C.muted, 'left', 'alphabetic');
+      lx += 62;
+    }
+    th.diamond(ctx, lx + 6, ly - 4, 6, th.C.gold, th.C.cream);
+    th.text(ctx, 'Beacon', lx + 16, ly, th.font(11, 700), th.C.muted, 'left', 'alphabetic');
+  }
+
+  root.BOB.ui.starChartUi = { draw: draw, X: X, Y: Y, W: W, H: H, DEFAULT_SYSTEMS: DEFAULT_SYSTEMS };
+})();

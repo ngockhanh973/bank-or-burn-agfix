@@ -1,0 +1,69 @@
+// BANK OR BURN — render/chainRender.js
+// Chain as geometry: the big gold chain number above the ship plus
+// one gold link per chain level trailing behind the ship. The number
+// is the mechanic made visible; the links are its receipt.
+// Read-only: state.chain (1..8), state.ship heading/position.
+(function () {
+  var ROOT = window.BOB = window.BOB || {};
+  var render = (ROOT.render = ROOT.render || {});
+
+  var chainRender = {
+    draw: function (ctx, state) {
+      var chain = (state && state.chain) || 1;
+      var ship = (state && state.ship) || { x: 520, y: 420, heading: -0.35 };
+      var t = (state && state.time) || 0;
+      var pulse = 1 + 0.06 * Math.sin(t * 4);
+
+      // Trail: one link per level, strung behind the ship along the
+      // opposite of its heading, with a slight sag and stagger.
+      var hx = Math.cos(ship.heading || 0), hy = Math.sin(ship.heading || 0);
+      var px = -hy, py = hx; // perpendicular for the sag
+      ctx.save();
+      ctx.strokeStyle = '#f5b942';
+      ctx.lineWidth = 5;
+      ctx.lineCap = 'round';
+      for (var i = 0; i < chain; i++) {
+        var d = 92 + i * 26;
+        var sag = Math.sin(i * 0.9 + t * 2) * 6;
+        var lx = ship.x - hx * d + px * sag;
+        var ly = ship.y - hy * d + py * sag;
+        ctx.save();
+        ctx.translate(lx, ly);
+        ctx.rotate((ship.heading || 0) + (i % 2 ? Math.PI / 2.6 : -Math.PI / 2.6));
+        ctx.globalAlpha = 0.55 + 0.45 * (1 - i / Math.max(chain, 1));
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 11, 6.5, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
+
+      // Big gold number above the ship.
+      ctx.save();
+      ctx.translate(ship.x, ship.y - 84);
+      ctx.scale(pulse, pulse);
+      ctx.font = 'bold 44px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(245,185,66,0.9)';
+      ctx.shadowBlur = 18;
+      ctx.fillStyle = '#f5b942';
+      ctx.fillText('x' + chain, 0, 0);
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = 'rgba(60,35,0,0.8)';
+      ctx.lineWidth = 1.5;
+      ctx.strokeText('x' + chain, 0, 0);
+      ctx.restore();
+
+      // Small "CHAIN" caption under the number so it reads at 300px.
+      ctx.save();
+      ctx.font = 'bold 12px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(242,232,213,0.9)';
+      ctx.fillText('C H A I N', ship.x, ship.y - 52);
+      ctx.restore();
+    }
+  };
+
+  render.chainRender = chainRender;
+})();

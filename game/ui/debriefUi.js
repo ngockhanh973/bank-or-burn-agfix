@@ -1,0 +1,166 @@
+// debriefUi.js — the debrief screen, shot 4.
+// Fresh code, written from ARCHITECTURE.md + the reference shot 4.
+// Measured from shot 4 (1280x720):
+//   Header panel x 70-1210 (1140 wide), y 15-105 (90 tall), dark teal,
+//   gold border: headline 42px bold gold centred, baseline y ~62:
+//     "CHARTMASTER — 1,234 CHARTS BANKED"
+//   Sub 15px cream centred, y ~88: 'LV "PALE LANTERN" · RANK S
+//     (CHARTMASTER) · NEW BEST'.
+//   7 stat boxes y 120-215 (95 tall), each ~155 wide, gap 10, from
+//   x 70: label 13px small caps muted, value 34px bold coloured.
+//     SOLS 6/6 · SITES 30/96 · BEST CHAIN x7 · REFITS 5/12 ·
+//     FEATS 40/60 · OIL BOUGHT 118 · CHARTS BURNED 15.
+//   Timeline panel x 70-1210, y 230-385 (155 tall): header 14px gold,
+//   horizontal line y ~300, 6 nodes: "SOL n" 13px gold above, dot
+//   16px (gold, sol 6 coral), label 13px bold cream below
+//   ("first bank +225" ... "banked +272 (WIN)"), "Total N" 12px teal.
+//   Postmortem cream panel x 70-1210, y 400-535 (135 tall): header
+//   14px bold coral, headline 20px bold ink, lines 14px, next-run
+//   14px bold gold-dark.
+//   Bottom row y 550-665 (115 tall): guide panel x 70-880 with three
+//   vector icons (flame / chain / beacon) + labels, arrows between;
+//   gold button x 900-1210: "NEW VOYAGE [R]" 24px bold ink +
+//   "PLAY AGAIN · BEAT 1,234 CHARTS" 12px.
+// Every number comes from state.debrief / state.totals; fallbacks are
+// the ARCHITECTURE debrief reference numbers (timeline adds to 1,234).
+(function () {
+  'use strict';
+  var root = (typeof window !== 'undefined') ? window : globalThis;
+  root.BOB = root.BOB || {};
+  root.BOB.ui = root.BOB.ui || {};
+
+  var STAT_COLORS = ['#FFFFFF', '#8FE388', '#F5B942', '#7FD4C1', '#F5B942', '#7FD4C1', '#F08055'];
+
+  function statBox(ctx, th, x, y, w, h, label, value, color) {
+    th.panel(ctx, x, y, w, h, {
+      fill: th.C.panelDark, stroke: 'rgba(245, 185, 66, 0.45)', strokeWidth: 1.2, radius: 10, shadow: false
+    });
+    th.smallCaps(ctx, label, x + w / 2, y + 26, 13, th.C.muted, 'center');
+    th.text(ctx, value, x + w / 2, y + 68, th.headlineFont(34), color, 'center', 'alphabetic');
+  }
+
+  function draw(ctx, state) {
+    var th = root.BOB.ui.theme;
+    if (!th) return;
+    var D = th.DEBRIEF_REF;
+    var db = th.pick(state, ['debrief', 'totals'], {}) || {};
+    var banked = th.num(state, ['debrief.banked', 'banked'], D.banked);
+    var rank = th.str(state, ['debrief.rank'], D.rank);
+    var rankName = th.str(state, ['debrief.rankName'], D.rankName);
+    var newBest = th.pick(state, ['debrief.newBest'], D.newBest);
+    var ship = th.str(state, ['shipName'], th.THESIS_REF.shipName);
+    var sols = th.num(state, ['debrief.sols', 'sols'], D.sols);
+    var solsTotal = th.num(state, ['debrief.solsTotal', 'solsTotal'], D.solsTotal);
+    var sites = th.num(state, ['debrief.sites', 'sites'], D.sites);
+    var sitesTotal = th.num(state, ['debrief.sitesTotal', 'sitesTotal'], D.sitesTotal);
+    var bestChain = th.num(state, ['debrief.bestChain'], D.bestChain);
+    var refits = th.num(state, ['debrief.refits', 'refits'], D.refits);
+    var refitsTotal = th.num(state, ['debrief.refitsTotal', 'refitsTotal'], D.refitsTotal);
+    var feats = th.num(state, ['debrief.feats', 'feats'], D.feats);
+    var featsTotal = th.num(state, ['debrief.featsTotal', 'featsTotal'], D.featsTotal);
+    var oilBought = th.num(state, ['debrief.oilBought'], D.oilBought);
+    var burned = th.num(state, ['debrief.chartsBurned', 'chartsBurned'], D.chartsBurned);
+    var timeline = th.arr(state, ['debrief.timeline', 'timeline'], null) || D.timeline;
+    var pm = th.pick(state, ['debrief.postmortem'], {}) || {};
+    var pmLost = th.num(state, ['debrief.postmortem.lost'], 369);
+    var pmSol = th.num(state, ['debrief.postmortem.sol'], 4);
+    var pmChain = th.num(state, ['debrief.postmortem.chain'], 7);
+    var pmTier = th.num(state, ['debrief.postmortem.fogTier'], 5);
+    var pmWarned = th.num(state, ['debrief.postmortem.warnedSols'], 3);
+    var pmLastSafe = th.str(state, ['debrief.postmortem.lastSafe'], 'BANK AT BRINEGATE BEFORE TIER 5');
+    var pmFix = th.str(state, ['debrief.postmortem.nextRun'],
+      'NEXT RUN: BANK AT CHAIN x6 WHEN OIL <20 (BUY 40 OIL FOR 25 CREDITS)');
+    void db; void pm;
+
+    // Header.
+    th.panel(ctx, 70, 15, 1140, 90, {
+      fill: th.C.panelDark, stroke: th.C.gold, strokeWidth: 2, radius: 12
+    });
+    th.text(ctx, rankName.toUpperCase() + ' — ' + th.fmt(banked) + ' CHARTS BANKED',
+      640, 62, th.headlineFont(42), th.C.gold, 'center', 'alphabetic');
+    th.text(ctx, ship + ' · RANK ' + rank + ' (' + rankName.toUpperCase() + ')' +
+      (newBest ? ' · NEW BEST' : ''), 640, 88, th.font(15, 700), th.C.cream, 'center', 'alphabetic');
+
+    // Stat boxes.
+    var stats = [
+      ['SOLS', sols + '/' + solsTotal],
+      ['SITES', sites + '/' + sitesTotal],
+      ['BEST CHAIN', 'x' + bestChain],
+      ['REFITS', refits + '/' + refitsTotal],
+      ['FEATS', feats + '/' + featsTotal],
+      ['OIL BOUGHT', th.fmt(oilBought)],
+      ['CHARTS BURNED', th.fmt(burned)]
+    ];
+    var bw = 155, gap = 10, x = 70, i;
+    for (i = 0; i < stats.length; i++) {
+      statBox(ctx, th, x, 120, bw, 95, stats[i][0], stats[i][1], STAT_COLORS[i]);
+      x += bw + gap;
+    }
+
+    // Voyage timeline.
+    th.panel(ctx, 70, 230, 1140, 155, {
+      fill: th.C.panelDark, stroke: 'rgba(245, 185, 66, 0.45)', strokeWidth: 1.2, radius: 12, shadow: false
+    });
+    th.text(ctx, 'VOYAGE TIMELINE — SOL 1 TO SOL ' + solsTotal + ' (THE LONG DARK ARC)',
+      90, 258, th.font(14, 800), th.C.gold, 'left', 'alphabetic');
+    var tx0 = 150, tx1 = 1130, ty = 302;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(245, 185, 66, 0.55)'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(tx0, ty); ctx.lineTo(tx1, ty); ctx.stroke();
+    ctx.restore();
+    for (i = 0; i < timeline.length; i++) {
+      var t = timeline[i];
+      var nx = tx0 + (i * (tx1 - tx0)) / Math.max(1, timeline.length - 1);
+      var isWin = !!t.win;
+      th.text(ctx, 'SOL ' + t.sol, nx, ty - 24, th.font(13, 800), th.C.gold, 'center', 'alphabetic');
+      ctx.save();
+      ctx.beginPath(); ctx.arc(nx, ty, 9, 0, Math.PI * 2);
+      ctx.fillStyle = isWin ? th.C.coral : th.C.gold; ctx.fill();
+      ctx.lineWidth = 2; ctx.strokeStyle = th.C.cream; ctx.stroke();
+      ctx.restore();
+      var deltaTxt = t.delta >= 0 ? 'banked +' + th.fmt(t.delta) : 'stranded ' + th.fmt(t.delta);
+      if (t.label === 'first bank') deltaTxt = 'first bank +' + th.fmt(t.delta);
+      if (isWin) deltaTxt += ' (WIN)';
+      th.text(ctx, deltaTxt, nx, ty + 30, th.font(13, 800), th.C.cream, 'center', 'alphabetic');
+      th.text(ctx, 'Total ' + th.fmt(t.total), nx, ty + 50, th.font(12, 600), th.C.tealBright, 'center', 'alphabetic');
+    }
+
+    // Postmortem.
+    th.panel(ctx, 70, 400, 1140, 135, {
+      fill: th.C.cream, stroke: th.C.coral, strokeWidth: 1.5, radius: 12
+    });
+    th.text(ctx, 'POSTMORTEM & RUN DIAGNOSTIC', 90, 428, th.font(14, 800), th.C.coralDeep, 'left', 'alphabetic');
+    th.text(ctx, 'LOST ' + th.fmt(pmLost) + ' CHARTS AT SOL ' + pmSol + ' — PUSHED TO x' + pmChain + ' IN FOG TIER ' + pmTier,
+      90, 458, th.font(20, 800), th.C.ink, 'left', 'alphabetic');
+    th.text(ctx, 'FORECAST WARNED ' + pmWarned + ' SOLS AHEAD · LAST SAFE CHANCE: ' + pmLastSafe,
+      90, 484, th.font(14, 600), th.C.inkSoft, 'left', 'alphabetic');
+    th.text(ctx, pmFix, 90, 512, th.font(14, 800), '#8A6D1B', 'left', 'alphabetic');
+
+    // Guide (3 vector icons) + New Voyage button.
+    th.panel(ctx, 70, 550, 810, 115, {
+      fill: th.C.panelDark, stroke: 'rgba(245, 185, 66, 0.45)', strokeWidth: 1.2, radius: 12, shadow: false
+    });
+    var steps = [
+      { icon: 'flame', title: '1. BURN', sub: 'Spend 1–3 charts to jump far' },
+      { icon: 'chain', title: '2. CHAIN', sub: 'Multiply finds x2 → x8' },
+      { icon: 'beacon', title: '3. BANK', sub: 'Dock at beacon to lock 1,000' }
+    ];
+    var gx = 110;
+    for (i = 0; i < steps.length; i++) {
+      var st = steps[i];
+      if (st.icon === 'flame') th.flame(ctx, gx + 12, 600, 26, th.C.coral);
+      if (st.icon === 'chain') th.chainLink(ctx, gx + 12, 600, 26, th.C.gold);
+      if (st.icon === 'beacon') th.beaconGlyph(ctx, gx + 12, 600, 26, th.C.gold);
+      th.text(ctx, st.title, gx + 34, 598, th.font(18, 800), th.C.gold, 'left', 'alphabetic');
+      th.text(ctx, st.sub, gx + 34, 622, th.font(13, 600), th.C.cream, 'left', 'alphabetic');
+      if (i < 2) {
+        th.text(ctx, '->', gx + 218, 606, th.font(20, 800), th.C.gold, 'left', 'alphabetic');
+      }
+      gx += 258;
+    }
+    th.button(ctx, 900, 550, 310, 115, 'NEW VOYAGE [R]', 'PLAY AGAIN · BEAT ' + th.fmt(banked) + ' CHARTS',
+      { fill: th.C.gold, stroke: th.C.gold, labelSize: 24, labelColor: th.C.ink, subSize: 12, subColor: th.C.inkSoft, radius: 12 });
+  }
+
+  root.BOB.ui.debriefUi = { draw: draw };
+})();

@@ -1,0 +1,93 @@
+// BANK OR BURN — render/planetLimbRender.js
+// Gas giant Brinegate: pale sage bands, thin gold rings tilted about
+// -15 degrees, soft glow. Centre near (1120, 220), radius 150-180 —
+// measured sage at (1120,220) in the reference is rgb(166,181,148).
+(function () {
+  var ROOT = window.BOB = window.BOB || {};
+  var render = (ROOT.render = ROOT.render || {});
+
+  var BANDS = [
+    // offset fraction of r, half-height fraction, colour
+    [-0.85, 0.10, '#b9c4a4'],
+    [-0.62, 0.13, '#a6b594'],   // reference sage #a6b594
+    [-0.38, 0.11, '#c2cdb0'],
+    [-0.14, 0.14, '#93a67f'],
+    [0.10, 0.10, '#b3bfa0'],
+    [0.34, 0.13, '#a6b594'],
+    [0.58, 0.11, '#c8d2b6'],
+    [0.80, 0.10, '#8fa07c']
+  ];
+
+  var planetLimbRender = {
+    draw: function (ctx, state) {
+      var p = (state && state.planet) || { x: 1120, y: 220, r: 165 };
+      var cx = p.x, cy = p.y, r = p.r;
+
+      // Soft halo glow behind the limb.
+      var glow = ctx.createRadialGradient(cx, cy, r * 0.4, cx, cy, r * 1.7);
+      glow.addColorStop(0, 'rgba(166,181,148,0.28)');
+      glow.addColorStop(0.6, 'rgba(120,140,110,0.12)');
+      glow.addColorStop(1, 'rgba(120,140,110,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath(); ctx.arc(cx, cy, r * 1.7, 0, Math.PI * 2); ctx.fill();
+
+      ctx.save();
+      // Clip to the disc, then paint horizontal sage bands.
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
+      ctx.fillStyle = '#a6b594';
+      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+      BANDS.forEach(function (b) {
+        ctx.fillStyle = b[2];
+        ctx.fillRect(cx - r, cy + b[0] * r - b[1] * r, r * 2, b[1] * r * 2);
+      });
+      // Wavy band edges: a few translucent darker strokes across bands.
+      ctx.strokeStyle = 'rgba(90,105,75,0.35)';
+      ctx.lineWidth = 3;
+      for (var i = 0; i < 6; i++) {
+        var yy = cy - r + (i + 0.5) * (r * 2 / 6);
+        ctx.beginPath();
+        ctx.moveTo(cx - r, yy);
+        for (var x = -r; x <= r; x += 24) {
+          ctx.lineTo(cx + x, yy + Math.sin(x * 0.03 + i * 1.7) * 5);
+        }
+        ctx.stroke();
+      }
+      // Night side shading on the lower-left limb.
+      var shade = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+      shade.addColorStop(0, 'rgba(10,25,30,0.45)');
+      shade.addColorStop(0.45, 'rgba(10,25,30,0)');
+      shade.addColorStop(1, 'rgba(245,220,140,0.10)');
+      ctx.fillStyle = shade;
+      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+      ctx.restore();
+
+      // Thin gold rings, ellipse tilted about -15 degrees, drawn both
+      // in front of (lower arc) and behind (upper arc) the disc.
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-15 * Math.PI / 180);
+      ctx.strokeStyle = 'rgba(245,185,66,0.85)';
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.ellipse(0, 0, r * 1.75, r * 0.42, 0, Math.PI, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(245,185,66,0.45)';
+      ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.ellipse(0, 0, r * 1.95, r * 0.5, 0, Math.PI, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(245,185,66,0.9)';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.ellipse(0, 0, r * 1.75, r * 0.42, 0, 0, Math.PI); ctx.stroke();
+      ctx.strokeStyle = 'rgba(230,170,60,0.5)';
+      ctx.lineWidth = 5;
+      ctx.beginPath(); ctx.ellipse(0, 0, r * 1.55, r * 0.36, 0, 0, Math.PI); ctx.stroke();
+      ctx.restore();
+
+      // Limb highlight on the sunlit edge.
+      ctx.save();
+      ctx.strokeStyle = 'rgba(240,230,190,0.5)';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(cx, cy, r - 1, -Math.PI * 0.45, Math.PI * 0.15); ctx.stroke();
+      ctx.restore();
+    }
+  };
+
+  render.planetLimbRender = planetLimbRender;
+})();

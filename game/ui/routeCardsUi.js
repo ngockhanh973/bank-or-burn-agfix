@@ -1,0 +1,78 @@
+// routeCardsUi.js — the three route cards, middle column of shot 2.
+// Fresh code, written from ARCHITECTURE.md + the reference shot 2.
+// Measured from shot 2 (1280x720): panel x 575-890 (315 wide),
+// y 65-655 (590 tall). Header 15px bold gold y ~92:
+// "PICK 1 OF 3 ROUTES (BURN CHARTS)". Three cards, each ~170 tall:
+//   Card A y 102-272, B y 282-452, C y 462-632 (approx, gap 10).
+//   Title 16px bold (A teal, B gold, C coral): "ROUTE A — NEAR LANE",
+//   right-aligned 11px "RISK · ◆ BEACON".
+//   Target 15px bold cream: "-> Driftspire (4 sites)".
+//   Costs 14px: "Burn 1 chart · 9 oil · 0.3 sol".
+//   Fog/next 14px gold: "Fog T5 (x2.00) · Next find ~+231".
+//   Note 11px muted italic: "Spends 1 lowest chart(s) from hold to warp."
+//   Button 36px tall: "BURN 1 & JUMP TO DRIFTSPIRE" 14px bold.
+// Route data comes from state.routes (array of 3: {key, name, target,
+// sites, burn, oil, sols, fogTier, fogMult, nextFind}). Defaults are
+// the exact shot-2 routes. NOTE: the brief §5j listed different route
+// numbers (12 oil / T2 / +90); the fix-shot image shows 9 oil / T5 /
+// +231, and the task orders the HUD to match the shots, so the image
+// numbers are the defaults — live state always wins over defaults.
+(function () {
+  'use strict';
+  var root = (typeof window !== 'undefined') ? window : globalThis;
+  root.BOB = root.BOB || {};
+  root.BOB.ui = root.BOB.ui || {};
+
+  var X = 575, Y = 65, W = 315, H = 590;
+  var DEFAULT_ROUTES = [
+    { key: 'A', name: 'NEAR LANE', target: 'Driftspire', sites: 4, burn: 1, oil: 9, sols: 0.3, fogTier: 5, fogMult: 2.00, nextFind: 231 },
+    { key: 'B', name: 'MID DRIFT', target: 'Tidedeep', sites: 4, burn: 2, oil: 6, sols: 0.4, fogTier: 5, fogMult: 2.00, nextFind: 300 },
+    { key: 'C', name: 'FAR BURN', target: 'Sablelight Verge', sites: 4, burn: 3, oil: 4, sols: 0.2, fogTier: 5, fogMult: 2.00, nextFind: 360 }
+  ];
+  var TITLE_COLORS = ['#7FD4C1', '#F5B942', '#E4572E'];
+  var BTN = [
+    { fill: '#0F2E2E', stroke: '#7FD4C1', label: '#7FD4C1' },
+    { fill: '#F5B942', stroke: '#F5B942', label: '#12211F' },
+    { fill: '#E4572E', stroke: '#E4572E', label: '#FFFFFF' }
+  ];
+
+  function routeCard(ctx, th, x, y, w, h, r, i) {
+    th.panel(ctx, x, y, w, h, {
+      fill: th.C.panelDark, stroke: 'rgba(245, 185, 66, 0.4)', strokeWidth: 1.2, radius: 10, shadow: false
+    });
+    th.text(ctx, 'ROUTE ' + r.key + ' — ' + r.name, x + 14, y + 26,
+      th.font(16, 800), TITLE_COLORS[i % 3], 'left', 'alphabetic');
+    th.text(ctx, 'RISK · ◆ BEACON', x + w - 14, y + 24, th.font(11, 700), th.C.coralSoft, 'right', 'alphabetic');
+    th.text(ctx, '-> ' + r.target + ' (' + r.sites + ' sites)', x + 14, y + 52,
+      th.font(15, 800), th.C.cream, 'left', 'alphabetic');
+    th.text(ctx, 'Burn ' + r.burn + ' chart' + (r.burn === 1 ? '' : 's') + ' · ' + r.oil + ' oil · ' + r.sols + ' sol',
+      x + 14, y + 76, th.font(14, 600), th.C.cream, 'left', 'alphabetic');
+    th.text(ctx, 'Fog T' + r.fogTier + ' (x' + Number(r.fogMult).toFixed(2) + ') · Next find ~+' + th.fmt(r.nextFind),
+      x + 14, y + 100, th.font(14, 700), th.C.gold, 'left', 'alphabetic');
+    th.text(ctx, 'Spends ' + r.burn + ' lowest chart(s) from hold to warp.',
+      x + 14, y + 122, 'italic 11px "Trebuchet MS", Verdana, sans-serif', th.C.muted, 'left', 'alphabetic');
+    var b = BTN[i % 3];
+    th.button(ctx, x + 14, y + h - 46, w - 28, 34,
+      'BURN ' + r.burn + ' & JUMP TO ' + String(r.target).toUpperCase(), null,
+      { fill: b.fill, stroke: b.stroke, labelSize: 14, labelColor: b.label });
+  }
+
+  function draw(ctx, state, rect) {
+    var th = root.BOB.ui.theme;
+    if (!th) return;
+    rect = rect || { x: X, y: Y, w: W, h: H };
+    var routes = th.arr(state, ['routes'], null) || DEFAULT_ROUTES;
+    th.panel(ctx, rect.x, rect.y, rect.w, rect.h, {
+      fill: 'rgba(6, 28, 27, 0.55)', stroke: 'rgba(245, 185, 66, 0.5)', strokeWidth: 1.5, radius: 12
+    });
+    th.text(ctx, 'PICK 1 OF 3 ROUTES (BURN CHARTS)', rect.x + 14, rect.y + 26,
+      th.font(15, 800), th.C.gold, 'left', 'alphabetic');
+    var cardH = 168, gap = 10, y = rect.y + 38, i;
+    for (i = 0; i < 3 && i < routes.length; i++) {
+      routeCard(ctx, th, rect.x + 12, y, rect.w - 24, cardH, routes[i], i);
+      y += cardH + gap;
+    }
+  }
+
+  root.BOB.ui.routeCardsUi = { draw: draw, X: X, Y: Y, W: W, H: H, DEFAULT_ROUTES: DEFAULT_ROUTES };
+})();

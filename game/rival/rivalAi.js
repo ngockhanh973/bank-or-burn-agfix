@@ -1,0 +1,146 @@
+// rivalAi.js — how the three rivals advance each sol.
+// The sim is the same economy the player lives in (ARCHITECTURE.md §5f):
+// one loop is 4 finds, bases 9/9/18/32 (Glint, Glint, Cache, Relic —
+// the audited Antigravity-fix tier values 9/18/32/52) times chain
+// x2/x3/x4/x5 = 277 gross at fog x1.0, minus 1-3 charts burn per jump
+// and 25 banked per 40 oil. Net per loop is ~247 at fog tier 1 (the
+// design "about 240") and rises with the fog tier. Cross-check: a Cache
+// at chain x6 in fog tier 4 pays 18 x 6 x 1.75 = +189 exactly — the
+// +189 on the thesis shot. The design-v2 bases (10/25/60/120) would
+// give +252 and are WRONG for this repo; they are not used anywhere.
+// A rival completes about 0.6 productive loops per sol: like the player
+// in the canonical debrief timeline (~240 banked per sol, 1,234 over 6
+// sols), the rest of a rival's sol goes to travel, scouting and refits.
+// That pace factor is what keeps rival totals on the same scale as the
+// player's 1,000-chart win — without it a rival doing 2 full loops per
+// sol would bank ~4,000 and the race would be meaningless. Each rival
+// has a skill multiplier (rivalNames) and an 8% strand chance per sol
+// that wipes that sol's unbanked hold (~300 charts, same as the player).
+// The RNG is seeded from run seed + sol (mulberry32), so the same seed
+// always produces the same rival totals. Nothing here hard-codes a
+// banked total: totals are the sum of simulated sols, so the debrief
+// board and the forecast gap line always show numbers the sim earned.
+// update() runs once per tick and fires exactly once when the sol number
+// on state changes; advanceSol() is the testable core.
+(function () {
+  var BOB = (window.BOB = window.BOB || {});
+  BOB.rivalAi = BOB.rivalAi || {};
+
+  // ARCHITECTURE.md economy constants (same numbers the player uses).
+  // Audited tier bases (ARCHITECTURE.md): Glint 9, Cache 18, Relic 32,
+  // Wonder 52. A typical loop is Glint, Glint, Cache, Relic.
+  var LOOP_BASES = [9, 9, 18, 32]; // find bases across one loop
+  var LOOP_CHAINS = [2, 3, 4, 5]; // chain multipliers across one loop
+  var FOG_MULT = [1, 1.0, 1.25, 1.5, 1.75, 2.0]; // index by fog tier 1..5
+  var LOOPS_PER_SOL = 1; // one simulated loop per rival per sol
+  var PACE = 0.6; // productive share of a sol (travel/scout/refit eats rest)
+  var BURN_PER_LOOP = 5; // 1+2+2 charts across the jumps of one loop
+  var OIL_COST_PER_LOOP = 25; // 25 banked buys 40 oil, ~one loop of thrust
+  var STRAND_CHANCE = 0.08;
+  var STRAND_HOLD = 300; // charts lost when a rival strands at chain x6
+
+  // Small deterministic RNG (mulberry32). Seeded from run seed + sol so
+  // the same seed always produces the same rival totals on every machine.
+  function rngFor(seed, sol) {
+    var s = (seed >>> 0) * 2654435761 + sol * 40503 + 97;
+    s = s >>> 0;
+    return function () {
+      s = (s + 0x6d2b79f5) >>> 0;
+      var t = s;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  // One simulated loop for one rival. Returns { net, stranded, chain }.
+  // chain is the best chain reached this loop (2..6), used for bestChain.
+  // Per-find jitter (+/-10% on each base) is the only randomness in the
+  // gross; the 277 figure is the ARCHITECTURE.md worked loop with the
+  // audited bases (9x2 + 9x3 + 18x4 + 32x5).
+  function simulateLoop(rng, skill, fogTier) {
+    var gross = 0;
+    var chain = 1;
+    for (var f = 0; f < LOOP_BASES.length; f++) {
+      var jitter = 0.9 + rng() * 0.2;
+      gross += Math.round(LOOP_BASES[f] * jitter * LOOP_CHAINS[f] * FOG_MULT[fogTier]);
+      chain = LOOP_CHAINS[f] + 1;
+      if (chain > 8) chain = 8;
+    }
+    var net = Math.round((gross - BURN_PER_LOOP - OIL_COST_PER_LOOP) * PACE * skill);
+    if (net < 0) net = 0;
+    var stranded = rng() < STRAND_CHANCE;
+    if (stranded) {
+      // Strand wipes the unbanked hold: this sol banks nothing and the
+      // rival loses roughly one loop of progress, same as the player.
+      return { net: 0, stranded: true, lost: STRAND_HOLD, chain: chain };
+    }
+    return { net: net, stranded: false, lost: 0, chain: chain };
+  }
+
+  // Advance every rival through one sol. Fog tier for the sol comes from
+  // state.fogTier (1..5); if state has none yet, tier = min(sol, 5).
+  function advanceSol(state) {
+    if (!state.rivals || !state.rivals.length) return [];
+    var fogTier = state.fogTier || Math.min(state.sol || 1, 5);
+    if (fogTier < 1) fogTier = 1;
+    if (fogTier > 5) fogTier = 5;
+    var rng = rngFor(state.seed || 1, state.sol || 1);
+    var report = [];
+    state.rivals.forEach(function (rival) {
+      var solNet = 0;
+      var stranded = false;
+      var lost = 0;
+      var bestChain = rival.bestChain || 1;
+      for (var l = 0; l < LOOPS_PER_SOL; l++) {
+        var loop = simulateLoop(rng, rival.skill || 1, fogTier);
+        if (loop.stranded) {
+          stranded = true;
+          lost += loop.lost;
+          BOB.rivalState.recordStrand(state, rival.id, loop.lost);
+        } else {
+          solNet += loop.net;
+        }
+        if (loop.chain > bestChain) bestChain = loop.chain;
+      }
+      if (solNet > 0) BOB.rivalState.addBanked(state, rival.id, solNet, bestChain);
+      report.push({ id: rival.id, name: rival.name, gained: solNet, stranded: stranded, lost: lost, total: rival.banked });
+    });
+    return report;
+  }
+
+  function init(state) {
+    state._rivalLastSol = state.sol || 1;
+  }
+
+  // Main-loop hook: update(dt, state). Fires once per sol change.
+  function update(dt, state) {
+    if (!state.rivals) return;
+    var sol = state.sol || 1;
+    if (state._rivalLastSol === undefined) state._rivalLastSol = sol;
+    if (sol !== state._rivalLastSol) {
+      state._rivalLastSol = sol;
+      BOB.rivalState.newSol(state);
+      advanceSol(state);
+    }
+  }
+
+  // Expected net per sol for a rival of the given skill at the given fog
+  // tier (no randomness, no strand): the same formula simulateLoop uses,
+  // for the forecast line and for balanceSim to cross-check against.
+  function expectedNetPerLoop(skill, fogTier) {
+    var gross = 0;
+    for (var f = 0; f < LOOP_BASES.length; f++) gross += LOOP_BASES[f] * LOOP_CHAINS[f];
+    gross *= FOG_MULT[fogTier];
+    return Math.round((gross - BURN_PER_LOOP - OIL_COST_PER_LOOP) * PACE * skill);
+  }
+
+  BOB.rivalAi.init = init;
+  BOB.rivalAi.update = update;
+  BOB.rivalAi.advanceSol = advanceSol;
+  BOB.rivalAi.simulateLoop = simulateLoop;
+  BOB.rivalAi.expectedNetPerLoop = expectedNetPerLoop;
+  BOB.rivalAi.LOOPS_PER_SOL = LOOPS_PER_SOL;
+  BOB.rivalAi.PACE = PACE;
+  BOB.rivalAi.STRAND_CHANCE = STRAND_CHANCE;
+})();

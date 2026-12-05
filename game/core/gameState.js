@@ -1,0 +1,291 @@
+// BANK OR BURN — the shared game state.
+// Creates the fresh state object (field names are exact, from
+// ARCHITECTURE.md), resets it for a new run, and sets up the exact
+// reference state for each of the four shots (thesis / decision /
+// stranded / debrief) when the page is loaded with ?shot=...&seed=1.
+(function () {
+  'use strict';
+
+  var C = null;
+
+  function consts() {
+    if (!C) C = BOB.core.constants;
+    return C;
+  }
+
+  function makeBeacons(rng) {
+    var names = consts().BEACON_NAMES;
+    // Fixed beacon positions on the world map; Brinegate is the home
+    // beacon the shots are framed around.
+    var spots = [
+      { x: 420, y: 900 },
+      { x: 900, y: 420 },
+      { x: 1600, y: 900 },
+      { x: 2100, y: 520 },
+      { x: 2500, y: 1150 },
+      { x: 2900, y: 700 }
+    ];
+    var out = [];
+    for (var i = 0; i < names.length; i += 1) {
+      out.push({
+        name: names[i],
+        lit: true,
+        doomed: false,
+        x: spots[i].x,
+        y: spots[i].y,
+        fogTier: 1 + (i % 5)
+      });
+    }
+    return out;
+  }
+
+  function makeRivals() {
+    var names = consts().RIVAL_NAMES;
+    return [
+      { name: names[0], banked: 512, color: '#E4572E' },
+      { name: names[1], banked: 388, color: '#7ED957' },
+      { name: names[2], banked: 291, color: '#7FB3D5' }
+    ];
+  }
+
+  function makeCrew() {
+    return [
+      { name: 'Ileen Voss', trait: 'Fears the Dark', active: false,
+        text: 'Extra oil in fog tier 4+ unless near a lit beacon.' },
+      { name: 'Bram Okonkwo', trait: 'Light Sleeper', active: false,
+        text: 'First strand warning each sol is free.' },
+      { name: 'Yuki Tan', trait: 'Night Owl', active: false,
+        text: 'Larger scan radius at night sols.' }
+    ];
+  }
+
+  function makeRoutes() {
+    // The three routes of the decision shot (values from the reference
+    // shot: burn / oil / sols / fog tier / next find).
+    return [
+      { id: 'A', label: 'NEAR LANE', target: 'Driftspire', sites: 4,
+        burn: 1, oil: 9, sols: 0.3, fogTier: 5, nextFind: 231 },
+      { id: 'B', label: 'MID DRIFT', target: 'Tidedeep', sites: 4,
+        burn: 2, oil: 6, sols: 0.4, fogTier: 5, nextFind: 300 },
+      { id: 'C', label: 'FAR BURN', target: 'Sablelight Verge', sites: 4,
+        burn: 3, oil: 4, sols: 0.2, fogTier: 5, nextFind: 360 }
+    ];
+  }
+
+  function makeGlintsForThesis() {
+    // Two caches visible in the thesis shot, each worth +189.
+    // +189 is exact from the audited find line: Cache base 18 x chain 6
+    // x fog tier 4 (x1.75) = 189. The value is stored on the glint
+    // itself, so the HUD number comes from state, not from a drawn label.
+    return [
+      { x: 700, y: 560, kind: 'Cache', base: 18, value: 189, found: false },
+      { x: 780, y: 470, kind: 'Cache', base: 18, value: 189, found: false }
+    ];
+  }
+
+  function newState(seed) {
+    var rng = BOB.core.random.reseed(seed || 1);
+    var state = {
+      seed: seed || 1,
+      mode: 'play',
+      sol: 1,
+      solSecondsLeft: consts().SOL_SECONDS,
+      longDarkSeconds: consts().SOLS_PER_RUN * consts().SOL_SECONDS,
+      ship: { x: 1600, y: 900, heading: 0, vx: 0, vy: 0 },
+      oil: consts().OIL_MAX,
+      oilMax: consts().OIL_MAX,
+      chain: 1,
+      hold: { charts: 0, count: 0, max: consts().HOLD_MAX },
+      banked: 0,
+      winTarget: consts().WIN_BANKED,
+      credits: 0,
+      refits: [],
+      featsDone: 0,
+      featIds: [],
+      sitesVisited: 0,
+      siteIds: [],
+      fogTier: 1,
+      fogFrontAU: consts().FOG_FRONT_START_AU,
+      beacons: makeBeacons(rng),
+      route: null,
+      routes: makeRoutes(),
+      rivals: makeRivals(),
+      crew: makeCrew(),
+      log: [],
+      totals: BOB.core.saveRun.freshTotals(),
+      glints: [],
+      scanPing: null,
+      scanCooldown: 0,
+      strandWarningsUsed: 0,
+      dockedAt: null,
+      previousBest: 0,
+      nextFindValue: 0,
+      strandLoss: 0,
+      popups: [],
+      particles: [],
+      playTime: 0,
+      shot: null,
+      summary: null
+    };
+    return state;
+  }
+
+  function resetRun(seed) {
+    var state = newState(seed);
+    state.log.push('S1 Cast off from Brinegate — bank 1,000 charts to win.');
+    state.log.push('S1 Scan (Space) to light the nearest glints.');
+    BOB.state = state;
+    BOB.core.camera.init(state);
+    return state;
+  }
+
+  function baseShotState(seed) {
+    var state = newState(seed);
+    state.shot = true;
+    return state;
+  }
+
+  // Shot 1 reference numbers (ARCHITECTURE.md): chain x6, hold 3/10 at
+  // risk +387, banked 746/1,000, oil 66/100, sol 4/6, Long Dark 04:54,
+  // feats 29/60, sites 21/96, refits 2/12, credits 576, next find +189,
+  // strand -387, two caches +189 each, fog front 2.1 AU closing.
+  function setupThesis(seed) {
+    var state = baseShotState(seed);
+    state.mode = 'thesis';
+    state.sol = 4;
+    state.solSecondsLeft = 66;
+    state.longDarkSeconds = 294; // 04:54
+    state.ship = { x: 640, y: 400, heading: 0, vx: 60, vy: 0 };
+    state.oil = 66;
+    state.chain = 6;
+    state.hold = { charts: 387, count: 3, max: 10 };
+    state.banked = 746;
+    state.credits = 576;
+    state.refits = ['engine-t1', 'scanner-t1'];
+    state.featsDone = 29;
+    state.sitesVisited = 21;
+    state.fogTier = 4;
+    state.fogFrontAU = 2.1;
+    state.nextFindValue = 189;
+    state.strandLoss = 387;
+    state.glints = makeGlintsForThesis();
+    state.scanPing = { x: 640, y: 400, r: 120, maxR: 320, alpha: 0.8 };
+    state.dockedAt = null;
+    state.log = [
+      'S4 Feat: ATLAS BURNER (29/60)',
+      'S4 Burned 1 chart -> Brinegate (T4)',
+      'S4 Hollow Star Sextant Crate +180 at chain x5'
+    ];
+    state.rivals = [
+      { name: 'Vexa Marlowe', banked: 512, color: '#E4572E' },
+      { name: 'Corin Ash', banked: 388, color: '#7ED957' },
+      { name: 'Juno Reyes', banked: 291, color: '#7FB3D5' }
+    ];
+    BOB.state = state;
+    BOB.core.camera.init(state);
+    return state;
+  }
+
+  // Shot 2: same run as thesis, star chart + routes + refit shop open.
+  function setupDecision(seed) {
+    var state = setupThesis(seed);
+    state.mode = 'decision';
+    state.route = state.routes[0];
+    state.log = [
+      'S4 Forecast: Sablelight swallowed in 1 sol (Sol 5)',
+      'S4 If you find 2 more: chain x8, +410 — if you strand: -387',
+      'S4 Best now: bank at chain x6 — +387 safe, next find only +189'
+    ];
+    return state;
+  }
+
+  // Shot 3 reference numbers: stranded at chain x7, 369 charts lost,
+  // oil 0/100, hold 0/10, banked 746/1,000, sol 4/6, Long Dark 04:06,
+  // fog tier 5, forecast warned 3 sols ahead, last safe chance bank at
+  // Brinegate before tier 5.
+  function setupStranded(seed) {
+    var state = baseShotState(seed);
+    state.mode = 'stranded';
+    state.sol = 4;
+    state.solSecondsLeft = 41;
+    state.longDarkSeconds = 246; // 04:06
+    state.ship = { x: 640, y: 330, heading: 0.2, vx: 4, vy: 2 };
+    state.oil = 0;
+    state.chain = 7;
+    state.hold = { charts: 0, count: 0, max: 10 };
+    state.banked = 746;
+    state.credits = 576;
+    state.refits = ['engine-t1', 'scanner-t1'];
+    state.featsDone = 29;
+    state.sitesVisited = 21;
+    state.fogTier = 5;
+    state.fogFrontAU = 0.6;
+    state.nextFindValue = 36;
+    state.strandLoss = 369;
+    state.totals.lost = 369;
+    state.totals.bestChain = 7;
+    state.glints = [
+      { x: 820, y: 420, kind: 'Cache', base: 18, value: 36, found: false }
+    ];
+    state.log = [
+      'S4 Jumped 5 systems on 12 oil — ran dry in fog tier 5',
+      'S4 Forecast warned 3 sols ahead',
+      'S4 Last safe chance: bank at Brinegate before tier 5'
+    ];
+    BOB.state = state;
+    BOB.core.camera.init(state);
+    return state;
+  }
+
+  // Shot 4 reference numbers (ARCHITECTURE.md debrief): 1,234 banked,
+  // rank S Chartmaster, new best, sols 6/6, sites 30/96, best chain x7,
+  // refits 5/12, feats 40/60, oil bought 118, charts burned 15, timeline
+  // 225 / 462 / 746 / 746 / 962 / 1,234.
+  function setupDebrief(seed) {
+    var state = baseShotState(seed);
+    state.mode = 'debrief';
+    state.sol = 6;
+    state.solSecondsLeft = 0;
+    state.longDarkSeconds = 0;
+    state.ship = { x: 640, y: 400, heading: 0, vx: 0, vy: 0 };
+    state.oil = 12;
+    state.chain = 1;
+    state.hold = { charts: 0, count: 0, max: 10 };
+    state.banked = 1234;
+    state.credits = 576;
+    state.refits = ['engine-t1', 'engine-t2', 'tank-t1', 'scanner-t1', 'hull-t1'];
+    state.featsDone = 40;
+    state.sitesVisited = 30;
+    state.fogTier = 5;
+    state.fogFrontAU = 0;
+    state.totals = BOB.core.saveRun.referenceDebriefTotals();
+    state.summary = BOB.core.saveRun.summarize(state);
+    state.log = [
+      'S6 Long Dark arrived — run complete',
+      'S6 Banked +272 (WIN) — total 1,234',
+      'S4 Lost 369 charts at sol 4 — pushed to x7 in fog tier 5'
+    ];
+    BOB.state = state;
+    BOB.core.camera.init(state);
+    return state;
+  }
+
+  function setupShot(shot, seed) {
+    if (shot === 'thesis') return setupThesis(seed);
+    if (shot === 'decision') return setupDecision(seed);
+    if (shot === 'stranded') return setupStranded(seed);
+    if (shot === 'debrief') return setupDebrief(seed);
+    return resetRun(seed);
+  }
+
+  BOB.core.gameState = {
+    newState: newState,
+    resetRun: resetRun,
+    setupShot: setupShot,
+    setupThesis: setupThesis,
+    setupDecision: setupDecision,
+    setupStranded: setupStranded,
+    setupDebrief: setupDebrief,
+    makeRoutes: makeRoutes
+  };
+})(typeof window !== 'undefined' ? window : globalThis);

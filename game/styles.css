@@ -1,0 +1,84 @@
+/* BANK OR BURN — page + canvas style. Dark page, canvas centered. */
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #07161a;
+  color: #f2e8d5;
+  font-family: Verdana, Geneva, sans-serif;
+}
+
+.top {
+  text-align: center;
+  padding: 14px 10px 6px;
+}
+
+.top h1 {
+  margin: 0;
+  color: #f5b942;
+  font-size: 30px;
+  letter-spacing: 4px;
+}
+
+.top .tagline {
+  margin: 4px 0 0;
+  color: #7ed3c0;
+  font-size: 14px;
+  letter-spacing: 1px;
+}
+
+.stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 6px 10px 10px;
+}
+
+#game {
+  width: min(1280px, 96vw);
+  height: auto;
+  background: #0e3a3a;
+  border: 2px solid #f5b942;
+  border-radius: 8px;
+  display: block;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.controls button {
+  background: #f5b942;
+  color: #12292e;
+  border: none;
+  border-radius: 6px;
+  padding: 10px 18px;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.controls button:hover {
+  background: #ffcf6e;
+}
+
+.controls .hint {
+  color: #b9c9b8;
+  font-size: 13px;
+}
+
+.foot {
+  text-align: center;
+  color: #8fa8a0;
+  font-size: 13px;
+  padding: 4px 16px 18px;
+}
+
+.foot a {
+  color: #f5b942;
+}
