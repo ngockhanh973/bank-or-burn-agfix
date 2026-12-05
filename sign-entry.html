@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign make.fun entry — news-image-20261204</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 720px; margin: 32px auto; padding: 0 16px; color: #111; }
+  h1 { font-size: 20px; }
+  pre { background: #f4f4f4; border: 1px solid #ddd; padding: 12px; white-space: pre-wrap; word-break: break-word; font-size: 13px; }
+  button { font-size: 16px; padding: 12px 20px; cursor: pointer; }
+  #sig { background: #eef7ee; border: 1px solid #9ccc9c; padding: 12px; word-break: break-all; font-size: 13px; display: none; }
+  #err { color: #b00; }
+  .note { color: #555; font-size: 13px; }
+</style>
+</head>
+<body>
+<h1>Sign make.fun entry — news-image-20261204 (be40417)</h1>
+<p class="note">This page signs <b>only</b> the exact entry message below with your Phantom / Solflare wallet. Nothing is sent anywhere. The message is 381 bytes, LF line breaks, no trailing newline. Sign it, then copy the base58 signature and send it back to Muse so it can submit within 10 minutes.</p>
+<h2>Message to sign (exact bytes)</h2>
+<pre id="msg">make.fun entry v1
+Domain: make.fun
+Competition: news-image-20261204
+Repo: https://github.com/ngockhanh973/news-image-20261204
+Commit: be40417dd134ef01f3f66802cefe13e7f4ff6f11
+Transcripts: 733afc677ff414178cb930a9096d87363d29d30cf3624d2d24e5ee96b98f96f9
+Wallet: BhNVcWifP83Zhan9BF2agy7qpBnbumx5XYjGyNmrkJmt
+Nonce: 51045fb8881c98c2265c36b56b293ad9
+Issued At: 2026-12-05T11:25:18.131Z</pre>
+<p><button id="signBtn">Sign with Phantom / Solflare</button></p>
+<p id="err"></p>
+<h2>Signature (base58) — copy this and send it to Muse</h2>
+<pre id="sig"></pre>
+<script>
+const ALPHABET = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+function base58encode(bytes) {
+  let zeros = 0;
+  while (zeros < bytes.length && bytes[zeros] === 0) zeros++;
+  const digits = [0];
+  for (let i = zeros; i < bytes.length; i++) {
+    let carry = bytes[i];
+    for (let j = 0; j < digits.length; j++) {
+      carry += digits[j] << 8;
+      digits[j] = carry % 58;
+      carry = (carry / 58) | 0;
+    }
+    while (carry > 0) { digits.push(carry % 58); carry = (carry / 58) | 0; }
+  }
+  let out = "1".repeat(zeros);
+  for (let i = digits.length - 1; i >= 0; i--) out += ALPHABET[digits[i]];
+  return out;
+}
+document.getElementById('signBtn').addEventListener('click', async () => {
+  const err = document.getElementById('err');
+  const sigBox = document.getElementById('sig');
+  err.textContent = '';
+  try {
+    const provider = window.solana || window.phantom?.solana;
+    if (!provider) { err.textContent = 'No Solana wallet found in this browser. Open this page in Chrome where Phantom / Solflare is installed and unlocked.'; return; }
+    if (provider.connect) { try { await provider.connect(); } catch (e) {} }
+    const msg = document.getElementById('msg').textContent;
+    const encoded = new TextEncoder().encode(msg);
+    const res = await provider.signMessage(encoded, 'utf8');
+    const sigBytes = res.signature || res;
+    const b58 = base58encode(new Uint8Array(sigBytes));
+    sigBox.textContent = b58;
+    sigBox.style.display = 'block';
+  } catch (e) {
+    err.textContent = 'Signing failed: ' + (e && e.message ? e.message : e);
+  }
+});
+</script>
+</body>
+</html>
