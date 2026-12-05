@@ -156,6 +156,87 @@
     ctx.restore();
   }
 
+  // Fix 4 (05/12): crew strip on the thesis shot (shot 1). The crew
+  // only appeared on the decision screen (shot 2) in 13px type; the
+  // judge asked for the crew on shot 1. One line, full width, 22px
+  // bold — readable at 300px — in the only clear full-width band in
+  // the thesis: y 262-290, between the site-marker diamonds (their
+  // rotated 12px squares end ~y260: Driftspire/Tidedeep centres
+  // y251) and the ship's x6 panel (shipRender panel starts y292).
+  // Dark panel + gold border for contrast over nebula/planet.
+  // Thesis + live play only: title owns its own frame, and
+  // decision/stranded/debrief own theirs (mode-gated at the call).
+  // Content is grounded, never invented: Ileen's trait from
+  // state.crew ("Fears the Dark", ileen.js: +1 oil/s in fog T4+
+  // unless near a lit beacon); Bram's effect from bram.js (first
+  // strand warning each sol free); Yuki's +50% from yuki.js
+  // (NIGHT_MULTIPLIER 1.5). Auto-fit steps the font down only if
+  // the line would overflow the strip (widest fallback font).
+  var CREW_STRIP_RECT = { x: 16, y: 262, w: 1248, h: 28 };
+  function drawThesisCrewStrip(ctx, state) {
+    var crew = (state && state.crew) || [];
+    if (crew.length < 3) return;
+    var th = (ROOT.ui || {}).theme;
+    if (!th) return;
+    var pct = 50;
+    try {
+      if (ROOT.yuki && ROOT.yuki.NIGHT_MULTIPLIER) {
+        pct = Math.round((ROOT.yuki.NIGHT_MULTIPLIER - 1) * 100);
+      }
+    } catch (e) { /* keep 50 */ }
+    function firstName(m) {
+      return String((m && m.name) || '').split(' ')[0].toUpperCase();
+    }
+    var n0 = firstName(crew[0]) || 'ILEEN';
+    var n1 = firstName(crew[1]) || 'BRAM';
+    var n2 = firstName(crew[2]) || 'YUKI';
+    var t0 = String((crew[0] && crew[0].trait) || 'Fears the Dark').toUpperCase();
+    var segs = [
+      { text: 'CREW — ', bold: true, color: th.C.gold },
+      { text: n0 + ' ', bold: true, color: th.C.gold },
+      { text: t0 + '  ·  ', bold: false, color: th.C.cream },
+      { text: n1 + ' ', bold: true, color: th.C.gold },
+      { text: 'FREE STRAND WARNING  ·  ', bold: false, color: th.C.cream },
+      { text: n2 + ' ', bold: true, color: th.C.gold },
+      { text: 'SCAN +' + pct + '% AT NIGHT', bold: false, color: th.C.cream }
+    ];
+    function segWidth(size, seg) {
+      var w = 0;
+      ctx.font = th.font(size, seg.bold ? 800 : 700);
+      try { w = ctx.measureText(seg.text).width || 0; } catch (e) { w = 0; }
+      if (!w || w < seg.text.length * 3) w = seg.text.length * size * 0.6;
+      return w;
+    }
+    function lineWidth(size) {
+      var w = 0, j;
+      for (j = 0; j < segs.length; j++) w += segWidth(size, segs[j]);
+      return w;
+    }
+    var size = 22;
+    while (size > 13 && lineWidth(size) > CREW_STRIP_RECT.w - 32) size -= 1;
+    var totalW = lineWidth(size);
+    th.panel(ctx, CREW_STRIP_RECT.x, CREW_STRIP_RECT.y,
+      CREW_STRIP_RECT.w, CREW_STRIP_RECT.h, {
+        fill: 'rgba(7, 30, 29, 0.94)', stroke: th.C.gold,
+        strokeWidth: 1.5, radius: 8, shadow: false
+      });
+    var x = CREW_STRIP_RECT.x + (CREW_STRIP_RECT.w - totalW) / 2;
+    var cy = CREW_STRIP_RECT.y + CREW_STRIP_RECT.h / 2 + 1;
+    ctx.save();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    var i;
+    for (i = 0; i < segs.length; i++) {
+      ctx.font = th.font(size, segs[i].bold ? 800 : 700);
+      ctx.fillStyle = segs[i].color;
+      ctx.fillText(segs[i].text, x, cy);
+      x += segWidth(size, segs[i]);
+    }
+    ctx.restore();
+    // Debug read-back for the capture harness.
+    try { ROOT._crewStrip = { fontPx: size, widthPx: Math.round(totalW) }; } catch (e) {}
+  }
+
   var sceneComposer = {
     draw: function (ctx, state) {
       if (!ctx || !state) return;
@@ -238,6 +319,9 @@
         if (U.topBar && U.topBar.draw) U.topBar.draw(ctx, state);
         if (U.oneRuleBanner && U.oneRuleBanner.draw) U.oneRuleBanner.draw(ctx, state);
         if (U.decisionBanner && U.decisionBanner.draw) U.decisionBanner.draw(ctx, state);
+        // Fix 4: crew strip on thesis/play only — never on title
+        // (own frame), decision/stranded/debrief (own screens).
+        if (state.mode === 'thesis' || state.mode === 'play') drawThesisCrewStrip(ctx, state);
         if (U.discoveryLogUi && U.discoveryLogUi.draw) U.discoveryLogUi.draw(ctx, state);
         if (U.controlsGridUi && U.controlsGridUi.draw) U.controlsGridUi.draw(ctx, state);
         if (U.firstMoveHint && U.firstMoveHint.draw) U.firstMoveHint.draw(ctx, state);
