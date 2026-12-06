@@ -184,6 +184,32 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // at 384x240 on the contact sheet; 375px PASS (headless-500px
 // caveat as P19-P23); playtestCdp 4 PASS/6 FAIL, step outcomes
 // byte-identical to P23 (only the Chrome binary name differs).
+// P25 (verdict L33, display-only, no number moves): P24 wins 2-0
+// (leg 1 margin 3 net +14, leg 2 margin 3 net +14, 6/6 both legs;
+// Title holds margin 1 both legs — CINDER's headline is very clean,
+// NOT touched) but BOTH legs still name the same two legibility
+// points, both evidenced INSIDE the 768x480 sheet: (a) the mid-
+// timeline cumulative TOTALs still read blurry at 384x240 — only
+// TOTAL 225 (SOL 1) and TOTAL 1,299 (SOL 6) read clearly; (b) the
+// standings strip text is still small. Shot 4 only: TOTAL 24 ->
+// 28px/800 (26px measured first and REJECTED — ink-survival at
+// judging size: 95 ink px vs 92 at 24px, +3%; 28px gives 128, +39%,
+// bbox 6 -> 7 rows; weight 900 is a no-op in the real render, so
+// 800 stays). "TOTAL 1,299" measures 168.6px at 28px, 27.4px spare
+// in the 196px node spacing. Baselines shift to keep the gaps:
+// TOTAL 360 -> 358 (ty+56), delta 336 -> 334 (ty+32) so the delta-
+// baseline-to-TOTAL-caps-top gap stays 5px (caps top 339); FINDS
+// 380 -> 381 so the comma tail (363) clears the FINDS caps top
+// (364) by 1px — the tail hangs over the 'E' of WONDER (x954-970).
+// Standings strip 14 -> 15px/700, the only notch that fits: the
+// real strip measures 1119.2px at 14px (live fillText read-back,
+// NOT P23's "~746px" estimate), 1199.1px at 15px (right edge
+// x1269.1, 10.9px clear); 16px would be 1279px and CLIP past 1280.
+// Header stays 14px/800. Timeline stays 225/467/760/775/1.007/
+// 1.299 — the old 225/462/746/746/962/1.234 row is NOT the current
+// total. Oil cost "N OIL" 34px, FINDS 24px, "1,299" 96px, formula
+// plate 30px, headline +189 122px, thesis ship 1.84x, anchor
+// glint (780,470) all untouched.
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,

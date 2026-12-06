@@ -243,7 +243,10 @@
         deltaColor = th.C.coral;
       } else if (t.label === 'first bank') deltaTxt = '+' + th.fmt(t.delta) + ' FIRST BANK';
       else deltaTxt = '+' + th.fmt(t.delta) + intPart;
-      th.text(ctx, deltaTxt, nx, ty + 34, th.font(18, 800), deltaColor, 'center', 'alphabetic');
+      // P25 (verdict L33, display-only): delta baseline steps up 2px
+      // (ty+34 -> ty+32) so the TOTAL row can grow to 28px while the
+      // delta-baseline-to-TOTAL-caps-top gap stays 5px (see TOTAL note).
+      th.text(ctx, deltaTxt, nx, ty + 32, th.font(18, 800), deltaColor, 'center', 'alphabetic');
       // P24 (verdict L32, display-only): TOTAL steps 22 -> 24px, weight
       // stays 800 — both L32 legs still read the per-sol cumulative
       // totals as "đọc mờ" at 384x240. Measured in the real font
@@ -253,7 +256,22 @@
       // FINDS ledger caps top (y+363) still sits 3px under this
       // baseline (y+360) because the ink bottom is the baseline
       // itself (no descenders). Numbers unchanged.
-      th.text(ctx, 'TOTAL ' + th.fmt(t.total), nx, ty + 58, th.font(24, 800), th.C.tealBright, 'center', 'alphabetic');
+      // P25 (verdict L33, display-only): TOTAL steps 24 -> 28px/800 —
+      // 26px was measured first and REJECTED: an ink-survival test at
+      // judging size (bob-measure-total-p25c.mjs, 0.3x downsample) gives
+      // 26px only 95 ink px vs 92 at 24px (+3%, same 5-6 row bbox) while
+      // 28px gives 128 ink px (+39%) and a 7-row bbox. Weight 900 is a
+      // no-op in the real render (identical ink at 26 and 28px), so the
+      // weight stays 800. Baseline steps up 2px (ty+58 -> ty+56, y 360
+      // -> 358) and the delta row steps up with it (ty+32), so the
+      // delta-baseline-to-caps-top gap stays 5px (caps top 358-19=339
+      // vs delta baseline 334). "TOTAL 1,299" measures 168.6px at 28px,
+      // 27.4px spare in the 196px node spacing. The comma tail reaches
+      // 358+5=363; the FINDS ledger steps down 1px (baseline 381, caps
+      // top 364) so the tail clears it by 1px — the tail hangs over the
+      // 'E' of WONDER (x954-970), measured in bob-measure-total-p25b.
+      // Numbers unchanged.
+      th.text(ctx, 'TOTAL ' + th.fmt(t.total), nx, ty + 56, th.font(28, 800), th.C.tealBright, 'center', 'alphabetic');
     }
 
     // P20 (verdict L28, display-only): the ledger steps 21 -> 24px —
@@ -273,13 +291,18 @@
     var findsFont = th.font(24, 800);
     var findsW = measureTextPx(ctx, findsLabel + findsRest, findsFont, 24);
     var findsX = 640 - findsW / 2;
-    th.text(ctx, findsLabel, findsX, 380, findsFont, th.C.gold, 'left', 'alphabetic');
+    // P25 (verdict L33, display-only): ledger baseline steps down 1px
+    // (380 -> 381) so the TOTAL comma tail (y363 at the new 28px/358
+    // baseline) clears the FINDS caps top (364) by 1px. Panel bottom
+    // stays 385, so the ink bottom (381) still clears it by 4px.
+    // FINDS size stays 24px.
+    th.text(ctx, findsLabel, findsX, 381, findsFont, th.C.gold, 'left', 'alphabetic');
     th.text(ctx, findsRest, findsX + measureTextPx(ctx, findsLabel, findsFont, 24),
-      380, findsFont, th.C.cream, 'left', 'alphabetic');
+      381, findsFont, th.C.cream, 'left', 'alphabetic');
     // Debug read-back for the capture harness.
     root.BOB._debriefFinds = {
       kinds: kindsTotal, glint: fb.Glint, cache: fb.Cache,
-      relic: fb.Relic, wonder: fb.Wonder, fontPx: 24, totalFontPx: 24,
+      relic: fb.Relic, wonder: fb.Wonder, fontPx: 24, totalFontPx: 28,
       heroNumPx: giantPx, heroWordsPx: wordsPx, headerH: 115
     };
 
@@ -360,7 +383,16 @@
       // descenders, so baseline y+708 stays 12px clear of the screen
       // bottom (720). Header stays 14px/800 gold.
       th.text(ctx, 'RIVAL STANDINGS — FINAL', 70, 688, th.font(14, 800), th.C.gold, 'left', 'alphabetic');
-      th.text(ctx, parts.join('  ·  '), 70, 708, th.font(14, 700), th.C.cream, 'left', 'alphabetic');
+      // P25 (verdict L33, display-only): strip rows step 14 -> 15px —
+      // the only notch that fits. Measured on the REAL strip string
+      // (bob-measure-total-p25.mjs, live fillText read-back): 1119.2px
+      // at 14px, 1199.1px at 15px (right edge x1269.1, 10.9px clear of
+      // the screen edge); 16px would be 1279px and CLIP past 1280.
+      // (P23's "~746px" estimate was wrong; the live strip is 1119px.)
+      // Header stays 14px/800 gold; caps top 708-11=697, 9px under the
+      // header baseline (688); no descenders, ink bottom 711, 9px clear
+      // of the screen bottom (720). Ink-survival at 0.3x: 182 -> 187px.
+      th.text(ctx, parts.join('  ·  '), 70, 708, th.font(15, 700), th.C.cream, 'left', 'alphabetic');
     })();
   }
 
