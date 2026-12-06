@@ -192,9 +192,34 @@
     }
 
     // Voyage timeline.
-    th.panel(ctx, 70, 230, 1140, 155, {
+    th.panel(ctx, 70, 230, 1140, 160, {
       fill: th.C.panelDark, stroke: 'rgba(245, 185, 66, 0.45)', strokeWidth: 1.2, radius: 12, shadow: false
     });
+    // P26 (verdict L34, display-only, no number moves): L34 legs agree
+    // the mid-timeline TOTALs (SOL 2-5) still read blurry at 384x240
+    // while TOTAL 225 / TOTAL 1,299 read — P25's 28px alone was not
+    // enough. Measured at judging size (bob-measure-total-p26.mjs,
+    // 0.3x downsample of the q91 JPEG): the TOTAL row was already
+    // separated from the delta row (2 dark rows) but only 2 dark rows
+    // from the FINDS ledger below, and only the END totals have clear
+    // space under them — the FINDS line spans x259-1021, directly
+    // under the mid totals. Fix, all measured: (i) rows respaced —
+    // delta ty+32 -> ty+28 (baseline 330, caps top 317, 4px under the
+    // node-dot bottom 313), TOTAL ty+56 -> ty+54 (baseline 356),
+    // FINDS 381 -> 386 and the panel 155 -> 160 tall (bottom 390,
+    // 10px clear of the postmortem at 400), so the TOTAL->FINDS
+    // valley grows 6 -> 13px (2 -> 4 dark rows at 0.3x); (ii) TOTAL
+    // 28 -> 30px (see TOTAL note) + brighter teal #A9EAD9 (was
+    // th.C.tealBright #7FD4C1) — mid-TOTAL ink at 0.3x/JPEG 414 ->
+    // 533 (+29%), valleys 2/4 dark rows. Halo considered and NOT
+    // applied: both valleys already read 0 ink at 0.3x, a dark
+    // stroke can only eat TOTAL edge ink. (iii) Shot-1 headline
+    // breathing evaluated and DECLINED: the dense small text around
+    // the map is the formula plate (forbidden), the crew strip
+    // (forbidden) and site/fog labels that decisions refer to — no
+    // safe reduction measured. Timeline stays 225/467/760/775/
+    // 1.007/1.299 — the old 225/462/746/746/962/1.234 row is NOT the
+    // current total.
     th.text(ctx, 'VOYAGE TIMELINE — SOL 1 TO SOL ' + solsTotal + ' (THE LONG DARK ARC)',
       90, 258, th.font(14, 800), th.C.gold, 'left', 'alphabetic');
     var tx0 = 150, tx1 = 1130, ty = 302;
@@ -246,7 +271,7 @@
       // P25 (verdict L33, display-only): delta baseline steps up 2px
       // (ty+34 -> ty+32) so the TOTAL row can grow to 28px while the
       // delta-baseline-to-TOTAL-caps-top gap stays 5px (see TOTAL note).
-      th.text(ctx, deltaTxt, nx, ty + 32, th.font(18, 800), deltaColor, 'center', 'alphabetic');
+      th.text(ctx, deltaTxt, nx, ty + 28, th.font(18, 800), deltaColor, 'center', 'alphabetic');
       // P24 (verdict L32, display-only): TOTAL steps 22 -> 24px, weight
       // stays 800 — both L32 legs still read the per-sol cumulative
       // totals as "đọc mờ" at 384x240. Measured in the real font
@@ -271,7 +296,13 @@
       // top 364) so the tail clears it by 1px — the tail hangs over the
       // 'E' of WONDER (x954-970), measured in bob-measure-total-p25b.
       // Numbers unchanged.
-      th.text(ctx, 'TOTAL ' + th.fmt(t.total), nx, ty + 56, th.font(28, 800), th.C.tealBright, 'center', 'alphabetic');
+      th.text(ctx, 'TOTAL ' + th.fmt(t.total), nx, ty + 54, th.font(30, 800), '#A9EAD9', 'center', 'alphabetic');
+      // P26: 28 -> 30px, colour #7FD4C1 -> #A9EAD9 (brighter teal, still
+      // teal family). "TOTAL 1,299" measures 179px at 30px (live ink
+      // extent, bob-diag-total-w-p26.mjs), 17px spare in the 196px
+      // node spacing; neighbours clear by 18px. Caps top 336, 6px
+      // under the delta baseline (330); comma tail 359, 10px clear
+      // of the FINDS caps top (369). Numbers unchanged.
     }
 
     // P20 (verdict L28, display-only): the ledger steps 21 -> 24px —
@@ -296,13 +327,13 @@
     // baseline) clears the FINDS caps top (364) by 1px. Panel bottom
     // stays 385, so the ink bottom (381) still clears it by 4px.
     // FINDS size stays 24px.
-    th.text(ctx, findsLabel, findsX, 381, findsFont, th.C.gold, 'left', 'alphabetic');
+    th.text(ctx, findsLabel, findsX, 386, findsFont, th.C.gold, 'left', 'alphabetic');
     th.text(ctx, findsRest, findsX + measureTextPx(ctx, findsLabel, findsFont, 24),
-      381, findsFont, th.C.cream, 'left', 'alphabetic');
+      386, findsFont, th.C.cream, 'left', 'alphabetic');
     // Debug read-back for the capture harness.
     root.BOB._debriefFinds = {
       kinds: kindsTotal, glint: fb.Glint, cache: fb.Cache,
-      relic: fb.Relic, wonder: fb.Wonder, fontPx: 24, totalFontPx: 28,
+      relic: fb.Relic, wonder: fb.Wonder, fontPx: 24, totalFontPx: 30,
       heroNumPx: giantPx, heroWordsPx: wordsPx, headerH: 115
     };
 
@@ -371,7 +402,7 @@
         // STRANDED / NO BANK YET statuses are already unambiguous.
         var status = row.status || '';
         if (status.indexOf('BANKED +') === 0) {
-          status = 'SOL ' + (state.sol || 6) + ' LAST BANK +' + status.slice(8);
+          status = 'SOL ' + (state.sol || 6) + ' +' + status.slice(8);
         }
         if (status && !row.isPlayer) s += ' (' + status + ')';
         parts.push(s);
@@ -393,6 +424,11 @@
       // header baseline (688); no descenders, ink bottom 711, 9px clear
       // of the screen bottom (720). Ink-survival at 0.3x: 182 -> 187px.
       th.text(ctx, parts.join('  ·  '), 70, 708, th.font(15, 700), th.C.cream, 'left', 'alphabetic');
+      // P26: "(SOL 6 LAST BANK +299)" -> "(SOL 6 +299)" — drops
+      // "LAST BANK " x3. Strip 1199.1 -> 926.6px at 15px, right edge
+      // x995 (live ink), 284px margin (was 12px). Leg 1's "#3 cut"
+      // was NOT reproduced: #3 is fully visible in the P25 PNG — the
+      // strip was only flush to the edge. Header stays 14px/800.
     })();
   }
 

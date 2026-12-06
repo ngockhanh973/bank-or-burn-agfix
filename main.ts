@@ -233,6 +233,29 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // starts ("Hatch WebGL domain policy is required for browser
 // startup"), so playtest ran with CHROME_BIN set to the Playwright
 // Chromium 159 that all other CDP drivers already use.
+// P26 (verdict L34, display-only, no number moves): P25 wins 2-0
+// (leg 1 margin 2 net +8, leg 2 margin 3 net +6) but BOTH legs still
+// name the mid-timeline TOTALs (SOL 2-5) "đọc mờ" at 384x240 —
+// only TOTAL 225 (SOL 1) and TOTAL 1,299 (SOL 6) read — and Title
+// loses both legs (-2/-1, leg 1: headline crowded by small text
+// around the map). Shot 4 only: TOTAL 28 -> 30px + brighter teal
+// #A9EAD9 (was #7FD4C1), rows respaced (delta ty+32 -> ty+28,
+// TOTAL ty+56 -> ty+54, FINDS 381 -> 386, panel 155 -> 160 tall)
+// so the TOTAL->FINDS valley grows 6 -> 13px; standings strip
+// "(SOL 6 LAST BANK +299)" -> "(SOL 6 +299)" (strip 1199.1 ->
+// 926.6px, right edge x995, 284px margin). Measured at judging
+// size (bob-measure-total-p26.mjs, 0.3x of the q91 JPEG): mid-TOTAL
+// ink 414 -> 533 (+29%), TOTAL->FINDS valley 2 -> 4 dark rows,
+// delta->TOTAL valley stays 2 dark rows (clean). Halo considered
+// and NOT applied (valleys already 0 ink at 0.3x). Shot-1 headline
+// breathing evaluated and DECLINED: the dense small text around the
+// map is the formula plate (forbidden), the crew strip (forbidden)
+// and site/fog labels decisions refer to — no safe reduction
+// measured. Timeline stays 225/467/760/775/1.007/1.299 — the old
+// 225/462/746/746/962/1.234 row is NOT the current total. Oil cost
+// "N OIL" 34px, FINDS 24px, "1,299" 96px, formula plate 30px,
+// headline +189 122px, thesis ship 1.84x, anchor glint (780,470)
+// all untouched.
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,
