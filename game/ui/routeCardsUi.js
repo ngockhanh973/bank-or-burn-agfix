@@ -4,7 +4,7 @@
 // six rows per card at 11-16px, unreadable at 384x240. Each card now
 // has FOUR rows: title 18px, target 16px, ONE big next-find line
 // ("NEXT FIND" 13px over "+384" 44px gold + kind/fog suffix 14px),
-// costs 14px, button. The "RISK · ◆ BEACON" line and the 10px
+// costs split (16px lead + 34px oil number, P23), button. The "RISK · ◆ BEACON" line and the 10px
 // "Spends..." note are gone — the fog tier lives in the big line's
 // suffix and the beacon is on the star chart, so nothing the player
 // decides on is lost. A taken route names its rival in full (P3,
@@ -47,12 +47,13 @@
     // LAYOUT P2 (verdict L8): four rows, not six. Title 18px (y+26),
     // target 16px (y+52), "NEXT FIND" 13px label (y+74) over the big
     // number 44px gold (baseline y+108) with the kind + fog suffix
-    // 14px on the same baseline, costs 14px (y+130), button 32 tall
-    // (y+h-40, ends 8px clear of the card bottom). The big number is
-    // the whole card: at 384x240 it reads as ~12px, the only route
-    // number the judge needs in one glance. A taken route shows the
-    // same big line greyed ("+0") with the rival's name in place of
-    // the costs line (P3: "VEXA MARLOWE TOOK DRIFTSPIRE — REROUTE")
+    // 14px on the same baseline, costs split (16px lead + 34px oil
+    // number, baseline y+134 — P23), button 32 tall (y+h-36, ends
+    // 4px clear of the card bottom). The big number is the whole
+    // card: at 384x240 it reads as ~12px, the only route number the
+    // judge needs in one glance. A taken route shows the same big
+    // line greyed ("+0") with the rival's name in place of the
+    // costs line (P3: "VEXA MARLOWE TOOK DRIFTSPIRE — REROUTE")
     // and on the grey button — the flag/select refusal lives in
     // routePlanner, this is display-only.
     var key = r.key || r.id || 'ABC'[i] || '?';
@@ -129,38 +130,40 @@
         var warnSize = 14;
         while (warnSize > 11 && textWidth(warnText, th.font(warnSize, 800), warnSize) > w - 28) warnSize -= 1;
         th.text(ctx, warnText,
-          x + 14, y + 130, th.font(warnSize, 800), th.C.coral, 'left', 'alphabetic');
+          x + 14, y + 134, th.font(warnSize, 800), th.C.coral, 'left', 'alphabetic');
       } else {
         th.text(ctx, r.warning || 'SITE TAKEN — REROUTE',
-          x + 14, y + 130, th.font(14, 800), th.C.coral, 'left', 'alphabetic');
+          x + 14, y + 134, th.font(14, 800), th.C.coral, 'left', 'alphabetic');
       }
     } else {
-      // P5: the costs line drops the "· 0.4 sol" tail (the least-read
-      // number on the card — all three routes cost <1 sol) and steps
-      // 14 -> 15px, so the line is "Burn 2 charts · 6 oil". The sols
+      // P23 (verdict L31, display-only): both L31 legs STILL read the
+      // oil cost as the smallest text on shot 2 — "Burn 2 charts · 6 oil"
+      // at 23px never reads in one glance at 300px (23px = 5.4px glyphs
+      // at 0.234 scale). History: P5 dropped the "· 0.4 sol" tail, P21
+      // 19 -> 21px, P22 21 -> 23px — each step still named unreadable.
+      // The full string cannot simply grow: measured in the real font
+      // (bob-measure-oil-p23.mjs) it is 242.7px at 26px and 280.1px at
+      // 30px — past the 263px inner width — and a taller line would
+      // graze the big number, whose glyphs end on baseline y+108
+      // ("+384" 48px: asc 34, caps top y+74, exactly the NEXT FIND
+      // label baseline). So the line SPLITS on one baseline: the lead
+      // "BURN N CHARTS · " at 16px/700 and the oil number "N OIL" at
+      // 34px/800 — the number is the glance target (34px = 8.0px glyphs
+      // at 300px). Measured: lead 144.9px + "6 OIL" 85px = 229.9px in
+      // the 263px inner width, 33px spare, identical for all three
+      // routes ("4 OIL" / "9 OIL" also 85px). Baseline steps y+130 ->
+      // y+134 and the button steps y+h-40 -> y+h-36 (top y+141, ends
+      // y+173, 4px clear of the card bottom) so the 34px caps top out
+      // at y+111 — 3px under the big-number baseline — and the baseline
+      // stays 7px clear of the button. Same-baseline split, as the big
+      // line does (48px number + 14px suffix share y+108). The sols
       // value stays in the route data (numberSync checks it there).
-      // P21 (verdict L29, display-only): 19 -> 21px — both L29 judges
-      // still read the per-route oil cost as blurry at 384x240, and it
-      // is the one line both legs named. Baseline stays y+130, button
-      // top y+137: the string "Burn N charts · M oil" carries no
-      // descenders, so its caps bottom out on the baseline, 7px clear
-      // of the button, and its caps top out ~115, ~7px under the
-      // big-number baseline (y+108).
-      // P22 (verdict L30, display-only): 21 -> 23px — both L30 legs
-      // again named the oil cost "chữ nhỏ nhất shot 2, chưa đọc trong
-      // 1 liếc ở 300px". Measured FIRST in headless Chrome with the
-      // game's exact font string (bob-measure-oil-p22.mjs) before
-      // touching the size — the real font is far narrower than the
-      // 0.6x fallback estimate the P21 comment quoted (~277px was a
-      // fallback guess, never a measurement): "Burn 2 charts · 6 oil"
-      // is 196.0px at 21px and 214.7px at 23px, so at 23px it ends at
-      // x+229 inside the 263px inner width (w-28) with ~48px spare,
-      // never near the card edge. Vertical: ascent 18px at 23px, so
-      // caps top y+112 — 4px under the big-number baseline (y+108) —
-      // and the baseline y+130 stays 7px clear of the button top
-      // (y+137). No clip, no touch — confirmed on the P22 capture.
-      th.text(ctx, 'Burn ' + r.burn + ' chart' + (r.burn === 1 ? '' : 's') + ' · ' + r.oil + ' oil',
-        x + 14, y + 130, th.font(23, 600), th.C.cream, 'left', 'alphabetic');
+      // Numbers unchanged: burn 1/2/3, oil 9/6/4.
+      var oilLead = 'BURN ' + r.burn + ' CHART' + (r.burn === 1 ? '' : 'S') + ' · ';
+      var oilBig = r.oil + ' OIL';
+      var oilLeadW = textWidth(oilLead, th.font(16, 700), 16);
+      th.text(ctx, oilLead, x + 14, y + 134, th.font(16, 700), th.C.cream, 'left', 'alphabetic');
+      th.text(ctx, oilBig, x + 14 + oilLeadW, y + 134, th.font(34, 800), th.C.cream, 'left', 'alphabetic');
     }
     var b = BTN[i % 3];
     // Button is 10px wider and the label 13px: the longest label
@@ -171,15 +174,15 @@
         var btnText = rivalTaker.toUpperCase() + ' TOOK ' + takenSite;
         var btnSize = 12;
         while (btnSize > 10 && textWidth(btnText, th.font(btnSize, 800), btnSize) > w - 20 - 16) btnSize -= 1;
-        th.button(ctx, x + 10, y + h - 40, w - 20, 32, btnText, null,
+        th.button(ctx, x + 10, y + h - 36, w - 20, 32, btnText, null,
           { fill: 'rgba(120, 130, 125, 0.22)', stroke: 'rgba(160, 165, 160, 0.45)', labelSize: btnSize, labelColor: '#9AA5A0' });
       } else {
-        th.button(ctx, x + 10, y + h - 40, w - 20, 32,
+        th.button(ctx, x + 10, y + h - 36, w - 20, 32,
           (r.fogLost || r.takenBy === 'FOG') ? 'SITE LOST' : 'SITE TAKEN', null,
           { fill: 'rgba(120, 130, 125, 0.22)', stroke: 'rgba(160, 165, 160, 0.45)', labelSize: 12, labelColor: '#9AA5A0' });
       }
     } else {
-      th.button(ctx, x + 10, y + h - 40, w - 20, 32,
+      th.button(ctx, x + 10, y + h - 36, w - 20, 32,
         'BURN ' + r.burn + ' & JUMP TO ' + String(r.target).toUpperCase(), null,
         { fill: b.fill, stroke: b.stroke, labelSize: 13, labelColor: b.label });
     }

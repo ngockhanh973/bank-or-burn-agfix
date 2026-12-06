@@ -244,7 +244,16 @@
       } else if (t.label === 'first bank') deltaTxt = '+' + th.fmt(t.delta) + ' FIRST BANK';
       else deltaTxt = '+' + th.fmt(t.delta) + intPart;
       th.text(ctx, deltaTxt, nx, ty + 34, th.font(18, 800), deltaColor, 'center', 'alphabetic');
-      th.text(ctx, 'TOTAL ' + th.fmt(t.total), nx, ty + 58, th.font(20, 700), th.C.tealBright, 'center', 'alphabetic');
+      // P23 (verdict L31, display-only): TOTAL steps 20 -> 22px, weight
+      // 700 -> 800 — both L31 legs read the per-sol cumulative totals as
+      // "đọc mờ" at 384x240. Measured in the real font
+      // (bob-measure-oil-p23.mjs): "TOTAL 1,299" is 132.5px at 22px/800,
+      // 63px spare in the 196px node spacing; caps top y+345, 9px clear
+      // under the delta baseline (y+336), and the FINDS ledger caps top
+      // (y+363) stays 3px under this baseline (y+360). The delta line
+      // stays 18px — "-387 HOLD LOST · INT +15" is already 225.5px wide,
+      // past the node spacing, so it cannot grow. Numbers unchanged.
+      th.text(ctx, 'TOTAL ' + th.fmt(t.total), nx, ty + 58, th.font(22, 800), th.C.tealBright, 'center', 'alphabetic');
     }
 
     // P20 (verdict L28, display-only): the ledger steps 21 -> 24px —
@@ -270,7 +279,7 @@
     // Debug read-back for the capture harness.
     root.BOB._debriefFinds = {
       kinds: kindsTotal, glint: fb.Glint, cache: fb.Cache,
-      relic: fb.Relic, wonder: fb.Wonder, fontPx: 24, totalFontPx: 20,
+      relic: fb.Relic, wonder: fb.Wonder, fontPx: 24, totalFontPx: 22,
       heroNumPx: giantPx, heroWordsPx: wordsPx, headerH: 115
     };
 
@@ -344,9 +353,14 @@
         if (status && !row.isPlayer) s += ' (' + status + ')';
         parts.push(s);
       }
-      // P2: rival strip 13px/12px -> 14px/13px.
+      // P23 (verdict L31, display-only): standings rows step 13 -> 14px —
+      // leg 1 read the strip totals as "đọc mờ". Measured in the real
+      // font (bob-measure-oil-p23.mjs): the full strip is ~746px at 14px,
+      // 394px spare in the 1140px panel; the string carries no
+      // descenders, so baseline y+708 stays 12px clear of the screen
+      // bottom (720). Header stays 14px/800 gold.
       th.text(ctx, 'RIVAL STANDINGS — FINAL', 70, 688, th.font(14, 800), th.C.gold, 'left', 'alphabetic');
-      th.text(ctx, parts.join('  ·  '), 70, 708, th.font(13, 700), th.C.cream, 'left', 'alphabetic');
+      th.text(ctx, parts.join('  ·  '), 70, 708, th.font(14, 700), th.C.cream, 'left', 'alphabetic');
     })();
   }
 

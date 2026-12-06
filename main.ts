@@ -109,6 +109,24 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // JPG md5 unchanged (88c1b0b9, untouched as scoped); thesis hull
 // reads visibly lighter with a bigger gold pool at full size and at
 // 384x240, oil lines clear of button and big number at 23px.
+// P23 (verdict L31, display-only, no number moves): P22 wins 2-0
+// (leg 1 margin 3 net +13, leg 2 margin 3 net +15, 6/6 both legs;
+// Title flips +1/+1 on the two giant numbers) but BOTH legs still
+// name the oil cost unreadable in one glance at 300px, and leg 1
+// reads the timeline totals as "đọc mờ". The oil line SPLITS on one
+// baseline y+134: lead "BURN N CHARTS · " 16px/700 + oil number
+// "N OIL" 34px/800 (measured: lead 144.9px + "6 OIL" 85px = 229.9px
+// in the 263px inner width, 33px spare; the full string would be
+// 280.1px at 30px — past the card — and the big number's glyphs end
+// on baseline y+108, so 34px caps top out at y+111, 3px clear).
+// Button steps y+h-40 -> y+h-36 (ends y+173, 4px clear of the card
+// bottom); warning line steps to the same y+134 baseline. Shot 4:
+// timeline TOTAL 20 -> 22px/800 (measured 132.5px, 63px spare in the
+// 196px node spacing) and standings rows 13 -> 14px (measured ~746px,
+// 394px spare). Timeline stays 225/467/760/775/1.007/1.299 — the old
+// 225/462/746/746/962/1.234 row is NOT the current total. Ship size /
+// position untouched (L31 legs split on whether the thesis ship is
+// already a clear anchor — not chased).
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,
