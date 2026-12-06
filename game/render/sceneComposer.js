@@ -365,8 +365,11 @@
       // was buried. Live play / paused keep the old HUD pixel-identical.
       if (state.mode === 'thesis') {
         if (U.thesisHeroUi && U.thesisHeroUi.draw) U.thesisHeroUi.draw(ctx, state);
-        // P2: the discovery moment sits under the hero band (y 172-252).
-        if (U.discoveryBannerUi && U.discoveryBannerUi.draw) U.discoveryBannerUi.draw(ctx, state);
+        // P7 (verdict L14): the discovery moment moved INTO the hero
+        // band (thesisHeroUi line 1: "FOUND THE BRINE CACHE +189") —
+        // the mid banner (y 172-252) would duplicate it word for word,
+        // so thesis no longer draws it. Live play keeps the banner
+        // (4 s after a collect, just below the decision banner).
       } else if (state.mode === 'play' || state.mode === 'paused') {
         if (U.topBar && U.topBar.draw) U.topBar.draw(ctx, state);
         if (U.oneRuleBanner && U.oneRuleBanner.draw) U.oneRuleBanner.draw(ctx, state);

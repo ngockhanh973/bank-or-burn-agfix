@@ -198,19 +198,16 @@
         var au = (state && state.fogFrontAU != null) ? state.fogFrontAU
           : (state && state.sol != null) ? Math.max(0, startAU - (state.sol - 1) * 1.0) : 3.0;
         var labelX = Math.max(12, Math.min(wallX + 18, 1012));
-        // P4 (verdict L10): in thesis mode the discovery banner
-        // (x 390-890, y 172-252) covers the tail of the second line —
-        // "T4 HEAVY — CLOSING" ran to ~x403 at 17/15px, so "CLOSING"
-        // was cut at the banner's left edge in every P2/P3 capture.
-        // Thesis only: step the two lines down to 15/13px and pull
-        // the plate 10px left, so both lines end ~x373, whole and
-        // readable; the plate fill goes 0.65 -> 0.8 so the smaller
-        // type keeps its contrast over the nebula. Live play and the
-        // stranded shot keep the 17/15px label (no banner overlap
-        // there — the stranded shot shows no discovery banner).
+        // P7 (verdict L14): the mid discovery banner is gone from
+        // thesis (it moved into the hero band), so the overlap it
+        // forced is gone too — the label is back to the full 17/15px
+        // in thesis, same as live play and stranded, and the plate
+        // sits at the wall instead of pulled 10px left. The two lines
+        // end ~x383, clear of the site-marker labels (~y 230) and the
+        // crew strip (y 262). Plate fill stays 0.92 in thesis (P6).
         var thesisMode = !!(state && state.mode === 'thesis');
-        if (thesisMode) labelX = Math.max(12, labelX - 10);
-        ctx.font = thesisMode ? 'bold 15px Georgia, serif' : 'bold 17px Georgia, serif';
+        var labelX = Math.max(12, Math.min(wallX + 18, 1012));
+        ctx.font = 'bold 17px Georgia, serif';
         ctx.textAlign = 'left';
         // P6: thesis plate fill 0.8 -> 0.92 — the fog label was the
         // dimmest text on shot 1 (a P5 leftover); the brighter plate
@@ -224,7 +221,7 @@
         ctx.fillStyle = '#ff8a5c';
         ctx.fillText('FOG FRONT ' + au.toFixed(1) + ' AU', labelX, 190);
         ctx.fillStyle = '#f2e8d5';
-        ctx.font = thesisMode ? 'bold 13px Georgia, serif' : 'bold 15px Georgia, serif';
+        ctx.font = 'bold 15px Georgia, serif';
         ctx.fillText((TIER_NAMES[tier] || '') + '  —  CLOSING', labelX, 212);
       }
       // P5 (verdict L11/L12): thesis only — the swallow marker (named

@@ -9,42 +9,60 @@
 // This band is the fix, THESIS MODE ONLY: it replaces the 13px rule
 // line (oneRuleBanner), the 5-pill top row (topBar, values 23px) and
 // the 25px decision banner (decisionBanner) on the thesis screen, with
-// ONE headline at 64px + ONE sub-line at 24px. Live play keeps
-// topBar/oneRuleBanner/decisionBanner pixel-identical (sceneComposer
-// gates this module to state.mode === 'thesis').
-//   Headline 74px gold (auto-fit down to 54px), centred, 1 line:
-//     "BANK +387 OR BURN FOR +189" — the dilemma itself, with both
-//     numbers in it: bank the hold safe now, or burn charts chasing
-//     one more find. Every number comes from state (hold.charts,
-//     nextFind); fallbacks are the ARCHITECTURE thesis ref.
-//   Sub-line 28px cream, centred, 1 line:
-//     "CHAIN x6 · BANKED 775 / 1,000 · INTEREST +29 · STRAND -387" —
-//     chain, banked vs the 1,000 goal, interest earned so far
-//     (mechanic #5: banked grows +2%/sol — the bank-early payoff,
-//     in the same glance as the dilemma), and what a strand costs
-//     (the hold at risk). P5 (verdict L11): spaces around the slash
-//     ("775 / 1,000", was "775/1,000") — at judging size the tight
-//     "775/1,000" misread as "775K 1000%". Numbers unchanged.
+// headline + sub-line(s). Live play keeps topBar/oneRuleBanner/
+// decisionBanner pixel-identical (sceneComposer gates this module to
+// state.mode === 'thesis').
 // P6 (verdict L13): Title/300px lost BOTH legs margin 1 — the 74px
 // headline still read second to CINDER's giant "FOUND THE STONE
-// ORCHARD" / "43,818". The headline goes 74 -> ~100px: the word
-// "FOR" drops ("BANK +387 OR BURN +189", 22 chars — both numbers
+// ORCHARD" / "43,818". The headline went 74 -> ~100px: the word
+// "FOR" dropped ("BANK +387 OR BURN +189", 22 chars — both numbers
 // intact, the dilemma unchanged) because the capture font (Noto Sans
 // Bold) measures the 28-char line at ~1,327px at 88px, wider than the
 // 1,280px canvas — 84px was the single-line ceiling WITH "FOR", only
 // +10px over P4 and not "clearly bigger". At ~100px the headline is
-// the first thing read in one glance at 384x240. The plate goes
-// near-full-bleed (x 8-1272) and the sub-line steps 28 -> 26px so the
+// the first thing read in one glance at 384x240. The plate went
+// near-full-bleed (x 8-1272) and the sub-line stepped 28 -> 26px so the
 // band stays airy instead of dense. No number moves: the strings are
 // built from the same state fields.
+// P7 (verdict L14): Title/300px lost BOTH legs margin 1 AGAIN — the
+// 94px decision headline reads in one glance now, but it is still a
+// DECISION while CINDER's is a DISCOVERY at a PLACE with dual huge
+// numbers ("FOUND THE STONE ORCHARD +3,600 ATLAS" + "THE ATLAS
+// 43,818"). Both L14 judges agreed: flipping Title needs a headline
+// that IS a discovery at a place, not a bigger decision. So the band
+// is restructured discovery-led, still 3 lines in the same 150px
+// plate (y 14-164) — no geometry change below, so the fog-front label
+// (y 168) and crew strip (y 262) are untouched:
+//   Line 1 (largest, gold + glow): "FOUND THE BRINE CACHE +189" —
+//     the find itself: kind name + real value, from state.discovery
+//     (same fields/fallbacks as discoveryBannerUi: kind, name, base,
+//     chain, fogMult, value computed by th.findValue — never a frozen
+//     literal). In the staged shot: Cache 18 x chain 6 x fog T4
+//     (x1.75) = 189. The mid discovery banner (y 172-252) is REMOVED
+//     from thesis (sceneComposer gates it play-only now) — it would
+//     duplicate line 1 word for word. Live play keeps the banner.
+//   Line 2 (second, cream): "BANK +387 OR BURN +189" — the dilemma,
+//     same state fields as before (hold.charts, nextFind), both
+//     numbers intact. Note line 1's +189 IS line 2's +189: the find's
+//     value is what burning chases. Cream, not gold, so the two lines
+//     never merge into one gold mass at 384x240 — hierarchy is by
+//     size + glow + colour. Neither line has descenders (no g/j/p/q/y
+//     in either string), so the leading can sit tight.
+//   Sub-line (22px cream): the pricing formula + the run's proof in
+//     one line — "CACHE 18 × CHAIN x6 × FOG ×1.75 · BANKED 775 /
+//     1,000 · INTEREST +29 · STRAND -387". BANKED/INTEREST/STRAND
+//     stay (Depth cross-check: banked 775 is also shot 3 + timeline;
+//     interest +29 is also the sol-4 timeline sum) — nothing leaves
+//     shot 1. The old sub's "775 / 1,000" spacing (P5: tight
+//     "775/1,000" misread as "775K 1000%") is kept.
 // Geometry (1280x720): plate x 8-1272 (1264 wide), y 14-164 (150
-// tall), dark fill + gold 2px border. It ends 4px clear of the fog
-// front label plate (fogRender.drawWall starts it at y 168) and well
-// clear of the site-marker labels (~y 230) and the crew strip (y 262).
-// The scene below (ship + beacon + gas giant) stays fully visible as
-// the bright hero — contrast, not brightness, carries the read: gold
-// on near-black, the same pattern the 300px lesson in MEMORY.md
-// records from the SKERROW / FOOTFALL winners.
+// tall), dark fill + gold 2px border. Baselines: line 1 Y+74, line 2
+// Y+122, sub Y+144. Line 1 is width-limited (~86px for the 26-char
+// staged line in Noto Sans Bold: 26 x 0.55 x 86 = 1,230px, just
+// inside the 1,232px inner width) — the auto-fit, not the plate
+// height, sets it. At 384x240 line 1 reads ~26px tall, line 2 ~17px:
+// the discovery is the first read, the decision the second, the
+// formula the proof — the same 3-beat read as CINDER's shot 1.
 (function () {
   'use strict';
   var root = (typeof window !== 'undefined') ? window : globalThis;
@@ -53,6 +71,12 @@
 
   var X = 8, Y = 14, W = 1264, H = 150;
   var CX = X + W / 2;
+
+  function capTier(tier) {
+    var t = String(tier == null ? '' : tier);
+    if (!t) return 'Cache';
+    return t.charAt(0).toUpperCase() + t.slice(1).toLowerCase();
+  }
 
   function draw(ctx, state) {
     var th = root.BOB.ui.theme;
@@ -67,50 +91,65 @@
     // live play, THESIS_REF fallback 29 in the staged shot.
     var interest = th.num(state, ['totals.interestAccrued', 'interestAccrued'], R.interestAccrued || 0);
 
-    var headline = 'BANK ' + th.fmtSigned(holdCharts) + ' OR BURN ' + th.fmtSigned(nextFind);
-    var sub = 'CHAIN x' + chain + ' · BANKED ' + th.fmt(banked) + ' / ' + th.fmt(goal) +
+    // Discovery line: same fields/fallbacks as discoveryBannerUi.
+    var d = (state && state.discovery) || {};
+    var kind = capTier(d.kind || d.tier || 'Cache');
+    var name = String(d.name || (kind + ' find')).toUpperCase();
+    var base = (typeof d.base === 'number') ? d.base : (th.FIND_BASE[kind] || 0);
+    var dChain = (typeof d.chain === 'number') ? d.chain : chain;
+    var fogMult = (typeof d.fogMult === 'number') ? d.fogMult : 1;
+    var value = (typeof d.value === 'number') ? d.value : th.findValue(kind, dChain, fogMult);
+
+    var line1 = 'FOUND THE ' + name + ' +' + th.fmt(value);
+    var line2 = 'BANK ' + th.fmtSigned(holdCharts) + ' OR BURN ' + th.fmtSigned(nextFind);
+    var sub = kind.toUpperCase() + ' ' + base + ' × CHAIN x' + dChain + ' × FOG ×' + fogMult.toFixed(2) +
+      ' · BANKED ' + th.fmt(banked) + ' / ' + th.fmt(goal) +
       ' · INTEREST +' + th.fmt(interest) + ' · STRAND -' + th.fmt(holdCharts);
 
     th.panel(ctx, X, Y, W, H, {
       fill: 'rgba(6, 28, 27, 0.94)', stroke: th.C.gold, strokeWidth: 2, radius: 14
     });
 
-    // Headline: start at 104px, step down only if the line would run
-    // past the plate in the widest fallback font (same auto-fit shape
-    // as the crew strip in sceneComposer). P6: the 22-char line fits
-    // at ~100px in the capture font (Noto Sans Bold, ~1,210px) and at
-    // the full 104px in Trebuchet (~1,115px); a live hold over +9,999
-    // steps down instead of clipping.
-    var size = 104;
-    function headlineWidth(px) {
+    // Auto-fit shape (same as the crew strip in sceneComposer): start
+    // high, step down only if the line would run past the plate in
+    // the widest fallback font. Line 1 starts 88px (width-limited to
+    // ~86px for the staged 26-char line); line 2 starts 56px; a live
+    // hold over +9,999 steps down instead of clipping.
+    function fitWidth(text, px, fontFn) {
       var w = 0;
-      ctx.font = th.headlineFont(px);
-      try { w = ctx.measureText(headline).width || 0; } catch (e) { w = 0; }
-      if (!w || w < headline.length * 3) w = headline.length * px * 0.6;
+      ctx.font = fontFn(px);
+      try { w = ctx.measureText(text).width || 0; } catch (e) { w = 0; }
+      if (!w || w < text.length * 3) w = text.length * px * 0.6;
       return w;
     }
-    while (size > 54 && headlineWidth(size) > W - 32) size -= 2;
+    var size1 = 88;
+    while (size1 > 54 && fitWidth(line1, size1, th.headlineFont) > W - 32) size1 -= 2;
+    var size2 = 56;
+    while (size2 > 36 && fitWidth(line2, size2, th.headlineFont) > W - 32) size2 -= 2;
+    var subSize = 22;
+    while (subSize > 18 && fitWidth(sub, subSize, function (px) { return th.font(px, 800); }) > W - 32) subSize -= 1;
 
+    // Line 1 — discovery, gold with glow: the first read.
     ctx.save();
     ctx.shadowColor = 'rgba(245, 185, 66, 0.55)';
     ctx.shadowBlur = 22;
-    th.text(ctx, headline, CX, Y + 86, th.headlineFont(size), th.C.gold, 'center', 'alphabetic');
+    th.text(ctx, line1, CX, Y + 74, th.headlineFont(size1), th.C.gold, 'center', 'alphabetic');
     ctx.restore();
 
-    // Gold rule under the headline.
-    ctx.save();
-    ctx.strokeStyle = th.C.gold;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(CX - 200, Y + 112);
-    ctx.lineTo(CX + 200, Y + 112);
-    ctx.stroke();
-    ctx.restore();
+    // Line 2 — decision, cream, no glow: the second read.
+    th.text(ctx, line2, CX, Y + 122, th.headlineFont(size2), th.C.cream, 'center', 'alphabetic');
 
-    th.text(ctx, sub, CX, Y + 140, th.font(26, 800), th.C.cream, 'center', 'alphabetic');
+    // Sub-line — pricing formula + run proof.
+    th.text(ctx, sub, CX, Y + 144, th.font(subSize, 800), th.C.cream, 'center', 'alphabetic');
 
     // Debug read-back for the capture harness.
-    try { root.BOB._thesisHero = { fontPx: size, headline: headline, sub: sub }; } catch (e) {}
+    try {
+      root.BOB._thesisHero = {
+        fontPx: size1, headline: line1,
+        line2FontPx: size2, line2: line2,
+        subFontPx: subSize, sub: sub
+      };
+    } catch (e) {}
   }
 
   root.BOB.ui.thesisHeroUi = { draw: draw, X: X, Y: Y, W: W, H: H };

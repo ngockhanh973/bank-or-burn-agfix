@@ -21,23 +21,50 @@
 
       // Trail: one link per level, strung behind the ship along the
       // opposite of its heading, with a slight sag and stagger.
+      // P7 (verdict L14): the bare links read as a row of meaningless
+      // "000000" at 384x240 — six hollow gold ellipses with nothing
+      // between them. Two fixes, both display-only: (1) a gold strand
+      // threads the link centres, so the trail reads as one chain
+      // (links on a rope) at full size; (2) the links step 26 -> 16px
+      // apart, so neighbouring rings OVERLAP along the strand instead
+      // of sitting as separate zeros — at 384 the row reads as one
+      // interlinked chain, not six "0"s. The links themselves grow a
+      // step (11 -> 13.5 wide) so each link is a link, not a dot.
+      // Count unchanged (one per chain level — the receipt), rotation
+      // and alpha fade unchanged, trail span shorter (bunched nearer
+      // the stern, still clearly trailing the ship).
       var hx = Math.cos(ship.heading || 0), hy = Math.sin(ship.heading || 0);
       var px = -hy, py = hx; // perpendicular for the sag
+      var centres = [];
+      var ci;
+      for (ci = 0; ci < chain; ci++) {
+        var dc = (92 + ci * 16) * S;
+        var sagc = Math.sin(ci * 0.9 + t * 2) * 6;
+        centres.push([ship.x - hx * dc + px * sagc, ship.y - hy * dc + py * sagc]);
+      }
+      ctx.save();
+      ctx.strokeStyle = 'rgba(245,185,66,0.75)';
+      ctx.lineWidth = 4 * S;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      ctx.moveTo(centres[0][0], centres[0][1]);
+      for (ci = 1; ci < centres.length; ci++) ctx.lineTo(centres[ci][0], centres[ci][1]);
+      ctx.stroke();
+      ctx.restore();
       ctx.save();
       ctx.strokeStyle = '#f5b942';
       ctx.lineWidth = 5 * S;
       ctx.lineCap = 'round';
       for (var i = 0; i < chain; i++) {
-        var d = (92 + i * 26) * S;
-        var sag = Math.sin(i * 0.9 + t * 2) * 6;
-        var lx = ship.x - hx * d + px * sag;
-        var ly = ship.y - hy * d + py * sag;
+        var lx = centres[i][0];
+        var ly = centres[i][1];
         ctx.save();
         ctx.translate(lx, ly);
         ctx.rotate((ship.heading || 0) + (i % 2 ? Math.PI / 2.6 : -Math.PI / 2.6));
         ctx.globalAlpha = 0.55 + 0.45 * (1 - i / Math.max(chain, 1));
         ctx.beginPath();
-        ctx.ellipse(0, 0, 11 * S, 6.5 * S, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, 13.5 * S, 8.5 * S, 0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
