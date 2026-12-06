@@ -293,6 +293,9 @@
   // lines) and moves onto a small callout plate pinned to the cache
   // site, with a thin gold leader line to the pool — every number
   // stays on shot 1, and the numbers now live AT the place.
+  // P10: cluster + pool scaled to landmark size (CACHE_SX/CACHE_SY
+  // below) and the formula plate enlarged to 30px text — P9's place
+  // read as a feature and its 19px plate as a dark bar at 384.
   // Thesis-only: a cache-site highlight at the discovery glint. The
   // glint is found from state (a Cache glint carrying the discovery's
   // value, nearest the ship — the one just found), never a frozen
@@ -306,6 +309,15 @@
   // crystals + pool, middle layer) and drawCacheFormula (the callout
   // plate, UI layer — the plate must draw AFTER the fog wall, or the
   // wall's billows wash over its left edge and the "B" of BANKED).
+  // P10 landmark scale (shared by both): the P9 cluster (~10% of
+  // frame width) read as a feature, not a place — direct P9-vs-P8
+  // judging split 1-1 on exactly that. Scale X x1.8 / Y x1.3 so the
+  // pool + cluster span ~20% of the frame at 384. Width carries the
+  // landmark read more than height: the tallest tip rises to just
+  // above the ship's hull, and the ship draws in the world layer on
+  // top, so a spike behind it reads as depth, not a collision.
+  var CACHE_SX = 1.8, CACHE_SY = 1.3;
+  var CACHE_POOL_RX = 105, CACHE_POOL_RY = 28;
   function findCacheGlint(state) {
     var d = (state && state.discovery) || {};
     var glints = (state && state.glints) || [];
@@ -333,7 +345,7 @@
     // Slightly dimmer than P8 so the crystals, not the glow, define
     // the shape.
     var glow = null;
-    try { glow = ctx.createRadialGradient(cx, cy, 8, cx, cy, 95); } catch (e) { glow = null; }
+    try { glow = ctx.createRadialGradient(cx, cy, 8, cx, cy, 152); } catch (e) { glow = null; }
     if (glow) {
       try {
         glow.addColorStop(0, 'rgba(245, 185, 66, 0.18)');
@@ -341,15 +353,16 @@
         glow.addColorStop(1, 'rgba(245, 185, 66, 0)');
         ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(cx, cy, 95, 0, Math.PI * 2);
+        ctx.arc(cx, cy, 152, 0, Math.PI * 2);
         ctx.fill();
       } catch (e) { /* gradient unsupported — crystals below still draw */ }
     }
     // Brine pool: wide shallow ellipse, dark teal fill, gold rim —
     // the liquid the cache sits in. The old P8 circle + rings read as
     // a glow blob at 384; a wide pool reads as ground.
+    // P10: pool scaled to landmark size (rx 189, ry 36).
     ctx.beginPath();
-    ctx.ellipse(px, py + 2, 105, 28, 0, 0, Math.PI * 2);
+    ctx.ellipse(px, py + 2, CACHE_POOL_RX * CACHE_SX, CACHE_POOL_RY * CACHE_SY, 0, 0, Math.PI * 2);
     ctx.fillStyle = 'rgba(16, 80, 90, 0.85)';
     ctx.fill();
     ctx.lineWidth = 2;
@@ -357,20 +370,20 @@
     ctx.stroke();
     // Bright teal arc on the pool's upper rim — the liquid's edge.
     ctx.beginPath();
-    ctx.ellipse(px, py + 2, 105, 28, 0, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.ellipse(px, py + 2, CACHE_POOL_RX * CACHE_SX, CACHE_POOL_RY * CACHE_SY, 0, Math.PI * 1.15, Math.PI * 1.85);
     ctx.lineWidth = 1.5;
     ctx.strokeStyle = 'rgba(120, 230, 200, 0.5)';
     ctx.stroke();
     // Three bright specks in the pool — brine glints.
-    var specks = [[-44, 6], [20, 13], [58, 2]];
+    var specks = [[-44 * CACHE_SX, 6 * CACHE_SY], [20 * CACHE_SX, 13 * CACHE_SY], [58 * CACHE_SX, 2 * CACHE_SY]];
     var si;
     ctx.fillStyle = 'rgba(180, 255, 220, 0.8)';
     for (si = 0; si < specks.length; si++) {
       ctx.beginPath();
-      ctx.moveTo(px + specks[si][0], py + specks[si][1] - 3);
-      ctx.lineTo(px + specks[si][0] + 3, py + specks[si][1]);
-      ctx.lineTo(px + specks[si][0], py + specks[si][1] + 3);
-      ctx.lineTo(px + specks[si][0] - 3, py + specks[si][1]);
+      ctx.moveTo(px + specks[si][0], py + specks[si][1] - 4);
+      ctx.lineTo(px + specks[si][0] + 4, py + specks[si][1]);
+      ctx.lineTo(px + specks[si][0], py + specks[si][1] + 4);
+      ctx.lineTo(px + specks[si][0] - 4, py + specks[si][1]);
       ctx.closePath();
       ctx.fill();
     }
@@ -389,6 +402,11 @@
     var qi, qj;
     for (qi = 0; qi < shards.length; qi++) {
       var s = shards[qi];
+      // P10 landmark scale: X x1.8 / Y x1.3 — applied here so the
+      // shard table above stays in P9 units (readable, diffable).
+      var sp = [];
+      for (qj = 0; qj < s.length; qj++) sp.push([s[qj][0] * CACHE_SX, s[qj][1] * CACHE_SY]);
+      s = sp;
       ctx.beginPath();
       ctx.moveTo(px + s[0][0], py + s[0][1]);
       for (qj = 1; qj < s.length; qj++) ctx.lineTo(px + s[qj][0], py + s[qj][1]);
@@ -427,21 +445,18 @@
     try { ROOT._cacheSite = { x: cx, y: cy }; } catch (e) {}
   }
 
-  // P9: the pricing formula, moved out of the hero band (the band
-  // drops to 2 lines so the first impression is scene, not text).
-  // The numbers live on a callout plate pinned to the cache site,
-  // with a thin gold leader to the pool — every number stays on shot
-  // 1. Same fields/formatting as thesisHeroUi's old sub-line.
-  // Drawn in the UI phase (called from the thesis branch of
-  // sceneComposer.draw, after the hero band), NOT in the middle layer
-  // with the crystals: the fog wall draws after the world, so a plate
-  // in the middle layer ends up with the wall's billows washing over
-  // its left edge and the "B" of BANKED. In the UI phase nothing
-  // covers it.
-  // NOTE: ROOT here is window.BOB itself (see the IIFE top), so the
-  // theme lives at ROOT.ui.theme — NOT ROOT.BOB.ui.theme (that is
-  // window.BOB.BOB, undefined; the first P9 capture silently drew
-  // no formula plate because of exactly that).
+  // P10: the plate grows up to do BOTH jobs — the P9 plate (19px)
+  // read as a dark bar at 384, and direct P9-vs-P8 judging split
+  // 1-1 on exactly that: P9 won Title (place reads better) but lost
+  // Depth (the +189 proof no longer reads in one glance). The plate
+  // is now 740x96 with 30px text (~9px at 384 — readable in one
+  // glance), still pinned to the cache site, leader to the pool's
+  // bottom-right rim (the bottom-left rim now sits under the plate).
+  // The hero band stays 2 lines — the sub-line does NOT come back.
+  // Drawn in the UI phase (after the fog wall), NOT the middle layer.
+  // NOTE: ROOT here is window.BOB itself, so the theme lives at
+  // ROOT.ui.theme — NOT ROOT.BOB.ui.theme (window.BOB.BOB,
+  // undefined; the first P9 capture silently drew no plate).
   function drawCacheFormula(ctx, state) {
     var best = findCacheGlint(state);
     if (!best) return;
@@ -463,10 +478,12 @@
     var fFog = (typeof d.fogMult === 'number') ? d.fogMult : 1;
     var lineA = fKind.toUpperCase() + ' ' + fBase + ' × CHAIN x' + fDChain + ' × FOG ×' + fFog.toFixed(2);
     var lineB = 'BANKED ' + th.fmt(fBanked) + ' / ' + th.fmt(fGoal) + ' · INT +' + th.fmt(fInt) + ' · STRAND -' + th.fmt(fHold);
-    // Auto-fit the plate text (same shape as the band): start 19px,
+    // Auto-fit the plate text (same shape as the band): start 30px,
     // step down only if the longer line would run past the plate.
-    var plateX = 200, plateY = 517, plateW = 440, plateH = 58;
-    var fSize = 19;
+    // P10: 30px start (was 19px) — the proof must read in one glance
+    // at 384 (~9px there), not just at full size. Floor 24px.
+    var plateX = 40, plateY = 498, plateW = 740, plateH = 96;
+    var fSize = 30;
     var fW = function (text, px2) {
       var w = 0;
       ctx.font = th.font(px2, 800);
@@ -474,20 +491,21 @@
       if (!w || w < text.length * 3) w = text.length * px2 * 0.6;
       return w;
     };
-    while (fSize > 16 && Math.max(fW(lineA, fSize), fW(lineB, fSize)) > plateW - 20) fSize -= 1;
+    while (fSize > 24 && Math.max(fW(lineA, fSize), fW(lineB, fSize)) > plateW - 20) fSize -= 1;
     ctx.save();
-    // Leader line: plate top-right corner -> pool bottom-left rim.
+    // Leader line: plate top-right corner -> pool bottom-right rim
+    // (px + 121, py + 30 is the ellipse's ~50-degree point).
     ctx.beginPath();
     ctx.moveTo(plateX + plateW - 8, plateY + 4);
-    ctx.lineTo(px - 67, py + 20);
-    ctx.lineWidth = 1.5;
+    ctx.lineTo(px + 121, py + 30);
+    ctx.lineWidth = 2;
     ctx.strokeStyle = 'rgba(245, 185, 66, 0.65)';
     ctx.stroke();
     th.panel(ctx, plateX, plateY, plateW, plateH, {
       fill: 'rgba(6, 28, 27, 0.92)', stroke: th.C.gold, strokeWidth: 1.5, radius: 10
     });
-    th.text(ctx, lineA, plateX + plateW / 2, plateY + 24, th.font(fSize, 800), th.C.cream, 'center', 'alphabetic');
-    th.text(ctx, lineB, plateX + plateW / 2, plateY + 46, th.font(fSize, 800), th.C.cream, 'center', 'alphabetic');
+    th.text(ctx, lineA, plateX + plateW / 2, plateY + 38, th.font(fSize, 800), th.C.cream, 'center', 'alphabetic');
+    th.text(ctx, lineB, plateX + plateW / 2, plateY + 76, th.font(fSize, 800), th.C.cream, 'center', 'alphabetic');
     ctx.restore();
     try { ROOT._cacheSite = { x: cx, y: cy, formula: lineA + ' | ' + lineB, formulaFontPx: fSize }; } catch (e) {}
   }
