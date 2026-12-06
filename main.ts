@@ -141,6 +141,34 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // 24, totalFontPx 22, hero 96/54, header 115; anchor 780,470, formula
 // 30px, crewStrip 25px). Standings strip rightmost ink x1188 — 92px
 // clear of the screen edge at 14px.
+// P24 (verdict L32, display-only, no number moves): P23 wins 2-0
+// (leg 1 margin 3 net +14, leg 2 margin 3 net +14, 6/6 both legs;
+// Title holds +1/+1, oil cost reads in one glance both legs) but
+// BOTH legs still name the thesis ship "small, a secondary accent
+// after the headline" and the mid-timeline cumulative totals "đọc
+// mờ". The ship steps 1.6x -> 1.84x thesis-only (hull 240 -> 276px,
+// ~83px at judging size; position (612, 398) untouched, so the
+// anchor glint (780, 470) still wins the nearest-Cache pick). The
+// bow reaches x750, so the pool centre steps CACHE_PX_OFF 75 -> 100
+// (left shard tip 732.6 -> 757.6, 7.6px clear of the bow; right
+// shards clear the beacon tower by 20.3px instead of overlapping it
+// by 4.7px; pool right rim 1147.8, 132px inside the frame). Halo
+// r235 -> r250 (0.6 stop 150px, 12px past the 138px half-hull);
+// name baseline -60 -> -68 (mast dot top -64.4, 3.6px clear);
+// chain number -90 -> -98 in chainRender (ink bottom -82.5, 3.0px
+// clear of the name's cap top -79.5; ink top -113.5, ~3px below
+// the scan-ping ring). Chain trail + plume scale 1.84x with the
+// ship; stranded keeps 1.4x, live play keeps 1x. Shot 4: timeline
+// TOTAL 22 -> 24px/800 (measured 144.5px for "TOTAL 1,299", 51.5px
+// spare in the 196px node spacing; caps top y+343, 7px under the
+// delta baseline y+336; FINDS caps top y+363 still 3px under the
+// TOTAL baseline y+360). Timeline stays 225/467/760/775/1.007/
+// 1.299 — the old 225/462/746/746/962/1.234 row is NOT the current
+// total. Oil cost "N OIL" 34px, FINDS 24px, "1,299" 96px, formula
+// plate 30px, headline +189 122px all untouched.
+// Measured on the P24 capture (code TBD): [edit 2 fills this in
+// after capture — ship focal read at 384x240, dead band, md5s,
+// read-back incl. totalFontPx 24, anchor + formula + crewStrip].
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,

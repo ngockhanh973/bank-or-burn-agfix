@@ -13,13 +13,13 @@
       var ship = (state && state.ship) || { x: 520, y: 420, heading: -0.35 };
       var t = (state && state.time) || 0;
       var pulse = 1 + 0.06 * Math.sin(t * 4);
-      // P4: the staged ship draws 1.4x (shipRender), so the chain
-      // trail scales with it — same factor, same modes — or the first
-      // links would sit under the longer hull. Live play keeps S = 1.
-      // P13: thesis ship is 1.6x (shipRender), so the trail scales
-      // 1.6x there too; stranded stays 1.4x with its ship.
+      // P24 (verdict L32, THESIS ONLY): the thesis ship steps to
+      // 1.84x (shipRender), so the trail scales 1.84x there too — the
+      // first link would otherwise sit under the longer hull. The
+      // P13 1.6x factor is replaced, not added to; stranded stays
+      // 1.4x with its ship, live play stays 1x.
       var staged = !!(state && (state.mode === 'thesis' || state.mode === 'stranded'));
-      var S = (state && state.mode === 'thesis') ? 1.6 : (staged ? 1.4 : 1);
+      var S = (state && state.mode === 'thesis') ? 1.84 : (staged ? 1.4 : 1);
 
       // Trail: one link per level, strung behind the ship along the
       // opposite of its heading, with a slight sag and stagger.
@@ -85,14 +85,14 @@
         numX = ship.x + (ship.x >= state.dockedAt.x ? 120 : -120);
       }
       ctx.save();
-      // P13: thesis only, the number moves up to ship.y - 90 (was
-      // -84). The ship name moves to -60 for the taller 1.6x mast,
-      // so at -84 the number's ink bottom (-68.5) would overlap the
-      // name's cap top (-71.5) by 3px. At -90 the ink bottom is
-      // -74.5, 3px clear of the name, and the ink top (-105.5)
-      // stays 2.5px below the crew strip (its bottom edge is -108
-      // from the ship at y 398). Stranded keeps -84 exactly.
-      var numY = (state && state.mode === 'thesis') ? ship.y - 90 : ship.y - 84;
+      // P24 (verdict L32, THESIS ONLY): the number steps up to
+      // ship.y - 98 (was -90). The ship name steps to -68 for the
+      // taller 1.84x mast, so at -90 the number's ink bottom (-74.5)
+      // would overlap the name's cap top (-79.5) by 5px. At -98 the
+      // ink bottom is -82.5, 3px clear of the name, and the ink top
+      // (-113.5) stays ~3px below the scan-ping ring's top arc at the
+      // number's half-width. Stranded keeps -84 exactly.
+      var numY = (state && state.mode === 'thesis') ? ship.y - 98 : ship.y - 84;
       ctx.translate(numX, numY);
       ctx.scale(pulse, pulse);
       ctx.font = 'bold 44px Georgia, serif';

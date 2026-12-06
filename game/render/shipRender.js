@@ -57,8 +57,25 @@
       // deterministic but thin: do NOT move the thesis ship further
       // left/down without re-checking the anchor). Stranded keeps
       // 1.4x — its ship already reads as the shot's focus.
+      // P24 (verdict L32, display-only, THESIS ONLY): both legs still
+      // call the thesis ship "small, a secondary accent after the
+      // headline", so the hull steps 1.6x -> 1.84x (~+15%: 240px ->
+      // 276px long, ~83px at judging size). The P13 clearance bound
+      // moves with the cluster, not the ship: at 1.84x the bow reaches
+      // x750, 17.4px past the left shard tip (732.6) at the old pool
+      // offset, so the pool centre steps CACHE_PX_OFF 75 -> 100 in
+      // sceneComposer (tip moves to 757.6, 7.6px clear; the right
+      // shards clear the beacon tower by 20.3px instead of overlapping
+      // it by 4.7px). Ship position (612, 398) is untouched, so the
+      // anchor glint (780, 470) still wins the nearest-Cache pick.
+      // Halo r235 -> r250 so the 0.6 stop (150px) still covers the
+      // longer hull (half-length 138px); alpha stays 0.46. The mast
+      // dot top rises to -64.4, so the name baseline steps -60 -> -68
+      // (3.6px clear) and the chain number steps -90 -> -98 in
+      // chainRender (ink bottom -82.5, 3.0px clear of the name's cap
+      // top -79.5). Stranded keeps 1.4x and live play keeps 1x.
       var staged = !!(state && (state.mode === 'thesis' || state.mode === 'stranded'));
-      var S = (state && state.mode === 'thesis') ? 1.6 : (staged ? 1.4 : 1);
+      var S = (state && state.mode === 'thesis') ? 1.84 : (staged ? 1.4 : 1);
 
       // Soft gold halo behind the hull (staged only): the dark hull
       // on the dark nebula was the other half of the invisibility —
@@ -95,8 +112,13 @@
       // gold wash (~0.08 alpha at the glint's distance) never covers
       // it. Stranded keeps the P16 values exactly (its wreck hero
       // already carries that shot); live play keeps no halo at all.
+      // P24 (verdict L32, THESIS ONLY): halo r235 -> r250 — the 1.84x
+      // hull is 138px half-length, so the 0.6 stop must sit past it:
+      // 150px at r250 (12px spare; at r235 it was 141px, only 3px
+      // past the new bow). Alpha stays 0.46; stranded keeps r235 /
+      // 0.50.
       if (staged) {
-        var haloR = (state && state.mode === 'thesis') ? 235 : (state && state.mode === 'stranded') ? 235 : 190;
+        var haloR = (state && state.mode === 'thesis') ? 250 : (state && state.mode === 'stranded') ? 235 : 190;
         var haloA = (state && state.mode === 'thesis') ? 0.46 : (state && state.mode === 'stranded') ? 0.50 : 0.34;
         var halo = ctx.createRadialGradient(ship.x, ship.y, 0, ship.x, ship.y, haloR);
         halo.addColorStop(0, 'rgba(245, 185, 66, ' + haloA + ')');
@@ -249,14 +271,12 @@
         // stays ship.y - 52: the 1.4x mast tip reaches ship.y - 45,
         // 7px clear below the name, and the 44px chain number above
         // ends ~ship.y - 68, 4px clear above it.
-        // P13: thesis only, baseline moves to ship.y - 60 — the 1.6x
-        // mast tip reaches ship.y - 51.2 (dot top -54.2), so at -52
-        // the blinking tip would sit on the name's letters; at -60
-        // the name's bottom (-57) clears the dot top by ~2.8px, and
-        // the name's cap top (-71.5) clears the raised x6 (chainRender
-        // moves it to -90, ink bottom -74.5) by 3px. Stranded keeps
-        // -52 exactly (its mast is still 1.4x).
-        var nameY = (state && state.mode === 'thesis') ? ship.y - 60 : ship.y - 52;
+        // P24 (verdict L32, THESIS ONLY): the 1.84x mast dot top rises
+        // to ship.y - 64.4, so the name baseline steps -60 -> -68
+        // (3.6px clear of the dot; the cap top -79.5 stays 3.0px clear
+        // of the chain number, which steps to -98 in chainRender).
+        // Stranded keeps -52 exactly (its mast is still 1.4x).
+        var nameY = (state && state.mode === 'thesis') ? ship.y - 68 : ship.y - 52;
         ctx.font = staged ? 'bold 16px Georgia, serif' : 'bold 13px Georgia, serif';
         ctx.textAlign = 'center';
         ctx.lineWidth = 3;

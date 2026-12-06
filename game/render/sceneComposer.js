@@ -390,8 +390,18 @@
   // landmark is still anchored at the discovery glint (findCacheGlint
   // finds it, never a frozen coordinate) — only its centre offset
   // changes, so the live-play path (never runs this) is untouched.
+  // P24 (verdict L32, display-only, THESIS ONLY): the pool centre
+  // steps right of the glint by 100px (was 75) because the ship grows
+  // to 1.84x — at the old offset the 1.84x bow (x750) would hide the
+  // left shard's tip (x732.6) behind it; at +100 the tip sits at
+  // 757.6, 7.6px clear of the bow, and the right shards clear the
+  // beacon tower by 20.3px instead of overlapping its edge by 4.7px.
+  // The pool's right rim moves to 1147.8, still 132px inside the
+  // frame; the formula plate itself is pinned at a fixed rect, only
+  // its leader line follows the pool. Ship position and the anchor
+  // glint (780, 470) are untouched.
   var CACHE_SX = 2.55, CACHE_SY = 1.3;
-  var CACHE_PX_OFF = 75;
+  var CACHE_PX_OFF = 100;
   var CACHE_POOL_RX = 105, CACHE_POOL_RY = 28;
   function findCacheGlint(state) {
     var d = (state && state.discovery) || {};

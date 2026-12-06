@@ -17,14 +17,13 @@
         return;
       }
       var hx = Math.cos(ship.heading || 0), hy = Math.sin(ship.heading || 0);
-      // P4: the staged ship draws 1.4x (shipRender), so the stern sits
-      // 1.4x further back — a plume starting at the old 78px would
-      // begin inside the longer hull and read as a shorter flame.
-      // Same factor, same modes; live play keeps 78/95 exactly.
-      // P13: thesis ship is 1.6x, so the plume scales 1.6x there;
-      // stranded keeps 1.4x.
+      // P24 (verdict L32, THESIS ONLY): the thesis ship steps to
+      // 1.84x (shipRender), so the plume scales 1.84x there too — the
+      // stern sits 143.5px back now, and a plume starting at the old
+      // 1.6x stern would begin inside the longer hull. Stranded keeps
+      // 1.4x; live play keeps 78/95 exactly.
       var staged = !!(state && (state.mode === 'thesis' || state.mode === 'stranded'));
-      var S = (state && state.mode === 'thesis') ? 1.6 : (staged ? 1.4 : 1);
+      var S = (state && state.mode === 'thesis') ? 1.84 : (staged ? 1.4 : 1);
       var sx = ship.x - hx * 78 * S, sy = ship.y - hy * 78 * S; // stern
       var flick = 0.85 + 0.3 * Math.sin(t * 31) * Math.sin(t * 17);
 
