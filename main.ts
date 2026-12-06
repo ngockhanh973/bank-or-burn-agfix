@@ -612,6 +612,56 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // dominates in one glance, the sub-line reads clearly second; TOTAL
 // middle + standings still read (shot 4 unchanged); no overlap or
 // new touch anywhere. Cream NOT dimmed (single-variable change).
+// P31 — HEADLINE TO EXACTLY ONE LINE / ONE NUMBER (verdict L39,
+// proxy — NOT real GLM): P30 BEATS CINDER ATLAS 2-0 (leg 1 margin 2
+// net +9, leg 2 margin 3 net +11) but Title STILL loses BOTH legs
+// margin 1 (narrowed from 2 in L38 — the P30 sub-line shrink worked,
+// but did not flip it). Leg 2 names the fix, specific: headline B
+// "still has 2 lines and the sub-line repeats +189", so "to flip it
+// the headline must be exactly 1 line / 1 number on shot 1 (drop the
+// sub-line from the headline entirely, move BANK +387 to the rule
+// strip or another panel)". +189 itself does NOT grow (P29 measured
+// it at the vertical ceiling: 130px overflows the plate inner top
+// by 1px) — the only lever left is removing words, not growing type.
+// Scope (a) HERO BAND TO 1 LINE (shot 1 only, display-only): the
+// 30px cream sub-line "BANK +387 HOLD OR BURN +189" stops drawing
+// in the band; line 1 ("FOUND BRINE CACHE" 68px + "+189" 122px)
+// recentres in the same 132-tall plate, baseline Y+92 -> Y+110, so
+// the band becomes a tight single-line masthead (cap top y20 -> y38;
+// top gap 24px, bottom gap 22px — near-symmetric). Plate x8-1272 /
+// y14-146 unchanged, so the fog label (y168) and everything below
+// never move. (b) BANK +387 RELOCATES to the formula plate's line A
+// (drawCacheFormula, sceneComposer): "CACHE 18 × CHAIN x6 × FOG
+// ×1.75" becomes "CACHE 18 × CHAIN x6 × FOG ×1.75 · BANK +387" —
+// same state field (holdCharts), same numbers, no new literal. The
+// plate stays 740x96 and the text stays 30px; line B ("BANKED 775 /
+// 1,000 · INT +29 · STRAND -387") is untouched, so the plate now
+// pairs BANK +387 (line A) against STRAND -387 (line B) — bank it
+// or lose it. The "HOLD OR BURN +189" wording leaves shot 1's
+// headline (the +189 still leads line 1; the decision itself still
+// reads on shot 2, "BANK +387 OR PUSH FOR +384").
+// Baseline measured on the fresh P30 code
+// (bob-measure-headline-p31.mjs, real font, 0 console errors):
+// formula plate lineA 502.7px / lineB 641px at 30px, inner limit
+// 720px. Candidate A (lineA + " · BANK +387"): 691.9px -> auto-fit
+// stays 30px. Candidate B (lineB + same fragment): 830.3px ->
+// auto-fit would drop to 26px, so line B is REFUSED as the host.
+// +387 box inside candidate lineA: x688-756, baseline y536 (30px
+// -> 9px tall at 384x240, same as the rest of the plate, which
+// already reads at judging size). Ink at 0.3x (384x240): bandAll
+// 21.24%, line-1 band 24.48%, line-2 band 14.43%, +189 box 40.78%,
+// plate lineA 36.22%, plate lineB 15.77%. KEEP only if the
+// after-capture reads as exactly 1 line / 1 number at 384x240 AND
+// +387 reads clearly at its new home AND no Depth loss. Revert
+// otherwise (L40 is the check gate).
+// Untouched in P31: every number/mechanic; +189 122px; glint anchor
+// (780,470); formula plate 740x96/30px (line B untouched, text stays
+// 30px); ship 1.84x; oil values (6/4) and oil 36px; TOTAL timeline
+// 30px/teal #A9EAD9 (current 225/467/760/775/1.007/1.299 — NEVER the
+// old row 225/462/746/746/962/1.234); FINDS/TOTAL hero; "1,299"/
+// "CHARTS BANKED"; crew strip; wreck; standings strip; banner
+// STRANDED; route block + forecast divider (P29); shot 2/3/4
+// geometry; GOAL plate.
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,

@@ -213,7 +213,7 @@
     var claimStartX = CX - claimWidth() / 2;
     var claimNumX = claimStartX +
       fitWidth(claimWords, wordSize, th.headlineFont) + 24;
-    var claimBase = Y + 92;
+    var claimBase = Y + 110;
     ctx.save();
     ctx.shadowColor = 'rgba(245, 185, 66, 0.55)';
     ctx.shadowBlur = 22;
@@ -223,27 +223,27 @@
       th.headlineFont(numSize), th.C.gold, 'left', 'alphabetic');
     ctx.restore();
 
-    // Line 2 — the decision, now a 30px cream sub-line (P30: was 40px):
-    // "BANK +387 HOLD OR BURN +189" stays word for word, but it
-    // reads second, under the claim, instead of rivalling it.
-    // P30 (verdict L38): Title still loses BOTH legs (-2/-2) on the
-    // same point — headline B "2 lines, 2 numbers competing"
-    // ("FOUND BRINE CACHE +189 / BANK +387 HOLD OR BURN +189"), so
-    // pull back to ONE lead number in one glance: the sub-line steps
-    // 40 -> 30px (cream kept, baseline Y+126 unchanged), so +189 at
-    // 122px is the only giant number and the sub-line's cap top drops
-    // y112 -> y120 (clearance over +189's baseline 106: 6 -> 14px).
-    // +189 itself does NOT grow (P29 measured it at the vertical
-    // ceiling: 130px already overflows the plate inner top by 1px).
-    // +387 stays readable: 30px at 0.3x is 9px tall, and the line
-    // keeps every word/number (Depth's bank decision still on shot 1).
-    // Revert if the after-capture does not make +189 lead more
-    // clearly at 384x240, or if +387 reads dimmer at judging size.
-    var size2 = 30;
-    while (size2 > 28 && fitWidth(line2, size2, th.headlineFont) > W - 32) size2 -= 2;
+    // P31 (verdict L39): Title still loses BOTH legs, margin 1
+    // (narrowed from 2 in L38 — the P30 shrink worked, but did not
+    // flip it). Leg 2 names the fix, specific: headline B "still has
+    // 2 lines and the sub-line repeats +189", so "to flip it the
+    // headline must be exactly 1 line / 1 number on shot 1 (drop the
+    // sub-line from the headline entirely, move BANK +387 to the
+    // rule strip or another panel)". So line 2 STOPS drawing here —
+    // the band is 1 line now, and line 1 recentres (claimBase Y+92
+    // -> Y+110: cap top y20 -> y38, top gap 24px, bottom gap 22px).
+    // BANK +387 relocates to the formula plate's line A
+    // (sceneComposer.drawCacheFormula): "CACHE 18 × CHAIN x6 × FOG
+    // ×1.75 · BANK +387" — same state field (holdCharts), same
+    // numbers. The "HOLD OR BURN +189" wording leaves shot 1's
+    // headline (+189 still leads line 1; the decision still reads on
+    // shot 2, "BANK +387 OR PUSH FOR +384"). The line2 string stays
+    // computed above for the read-back (traceability only) — it is
+    // NOT drawn here any more. Revert if the after-capture does not
+    // read as exactly 1 line / 1 number at 384x240, or if +387
+    // reads dimmer at its new home, or if Depth drops (L40 checks).
     var subSize = 22;
     while (subSize > 18 && fitWidth(sub, subSize, function (px) { return th.font(px, 800); }) > W - 32) subSize -= 1;
-    th.text(ctx, line2, CX, Y + 126, th.headlineFont(size2), th.C.cream, 'center', 'alphabetic');
 
     // P9: the sub-line (pricing formula + run proof) no longer draws
     // here — it moved onto the cache-site callout plate in
@@ -312,12 +312,14 @@
 
     // Debug read-back for the capture harness. fontPx is the giant
     // claim number now (P18: the one number that must read first);
-    // wordPx is the claim's word size, line2FontPx the decision
-    // sub-line.
+    // wordPx is the claim's word size. P31: line2FontPx is 0 — the
+    // decision sub-line no longer draws in the band (it relocated to
+    // the formula plate's line A); line2 keeps the string for
+    // traceability only.
     try {
       root.BOB._thesisHero = {
         fontPx: numSize, wordPx: wordSize, headline: line1,
-        line2FontPx: size2, line2: line2,
+        line2FontPx: 0, line2: line2,
         subFontPx: subSize, sub: sub,
         goalFontPx: goalSize, goal: goalVal, goalTarget: goal
       };

@@ -575,7 +575,18 @@
     var fBase = (typeof d.base === 'number') ? d.base : (th.FIND_BASE[fKind] || 0);
     var fDChain = (typeof d.chain === 'number') ? d.chain : fChain;
     var fFog = (typeof d.fogMult === 'number') ? d.fogMult : 1;
-    var lineA = fKind.toUpperCase() + ' ' + fBase + ' × CHAIN x' + fDChain + ' × FOG ×' + fFog.toFixed(2);
+    // P31 (verdict L39): the hero band drops to 1 line, so BANK +387
+    // relocates here, onto line A — "CACHE 18 × CHAIN x6 × FOG ×1.75
+    // · BANK +387". Same state field (fHold / holdCharts), same
+    // numbers, no new literal. Measured first
+    // (bob-measure-headline-p31.mjs, real font): lineA 502.7px /
+    // lineB 641px at 30px, plate inner limit 720px; candidate lineA
+    // 691.9px -> auto-fit stays 30px. Candidate lineB (830.3px)
+    // would have dropped the fit to 26px, so line B is refused as
+    // the host and stays untouched. The plate now pairs BANK +387
+    // (line A) against STRAND -387 (line B) — bank it or lose it.
+    var lineA = fKind.toUpperCase() + ' ' + fBase + ' × CHAIN x' + fDChain + ' × FOG ×' + fFog.toFixed(2) +
+      ' · BANK +' + th.fmt(fHold);
     var lineB = 'BANKED ' + th.fmt(fBanked) + ' / ' + th.fmt(fGoal) + ' · INT +' + th.fmt(fInt) + ' · STRAND -' + th.fmt(fHold);
     // Auto-fit the plate text (same shape as the band): start 30px,
     // step down only if the longer line would run past the plate.
