@@ -4,10 +4,19 @@
 // y 595-700 (105 tall), dark teal fill, thin gold-teal border.
 //   Header row baseline y ~614: "DISCOVERY LOG" 13px bold gold (left),
 //   story callout italic 11px cream (right, one line, may truncate).
-//   Log lines 13px cream, baselines y ~638 / 660 / 682, gold "•" bullet.
-// Shows the 3 most recent lines from state.log (strings). The default
+//   Log lines 16px cream, baselines y ~645 / 673, gold "•" bullet.
+// Shows the 2 most recent lines from state.log (strings). The default
 // lines are the exact shot-1 lines from ARCHITECTURE, used only when
 // state.log is empty. state.storyCallout overrides the quote.
+// P11 (verdict L19 leg 2): 3 lines at 15px/22px spacing read as a dense
+// small-type strip at judging size (384x240) — the bottom band of shot 1
+// (log + crew strip + controls grid) was the one readability complaint.
+// Now 2 lines at 16px/28px spacing: the panel keeps its 105px height
+// and the same content (state.log unchanged, only the 2 most recent
+// shown), the air around each line does the work. The longest visible
+// line ("S4 Hollow Star Sextant Crate +180 at chain x5", ~399px at 16px)
+// still fits the 422px inner width. Live play keeps the same 2-line
+// panel — the fog-swallow test only needs the newest line visible.
 (function () {
   'use strict';
   var root = (typeof window !== 'undefined') ? window : globalThis;
@@ -41,7 +50,7 @@
     if (!th) return;
     var lines = th.arr(state, ['log', 'discoveryLog', 'find.log'], []);
     if (!lines.length) lines = DEFAULT_LINES;
-    var recent = lines.slice(-3);
+    var recent = lines.slice(-2);
     var quote = th.str(state, ['storyCallout', 'callout'], DEFAULT_QUOTE);
 
     th.panel(ctx, X, Y, W, H, {
@@ -71,8 +80,8 @@
 
     var i, y;
     for (i = 0; i < recent.length; i++) {
-      y = Y + 43 + i * 22;
-      th.text(ctx, '•', X + 12, y, th.font(15, 800), th.C.gold, 'left', 'alphabetic');
+      y = Y + 50 + i * 28;
+      th.text(ctx, '•', X + 12, y, th.font(16, 800), th.C.gold, 'left', 'alphabetic');
       // Fix 3-4: discoveryLog.add stores {sol, text} objects, not
       // strings — String(entry) used to draw "[object Object]" for
       // every find / feat / fog-swallow line in live play. Render the
@@ -80,7 +89,7 @@
       // unshifts) draw unchanged.
       var entry = recent[i];
       var line = (entry && typeof entry === 'object') ? (entry.text || '') : entry;
-      th.text(ctx, String(line), X + 26, y, th.font(15, 600), th.C.cream, 'left', 'alphabetic');
+      th.text(ctx, String(line), X + 26, y, th.font(16, 700), th.C.cream, 'left', 'alphabetic');
     }
   }
 

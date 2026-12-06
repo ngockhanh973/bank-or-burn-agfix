@@ -161,18 +161,25 @@
       // at its rollover (mechanic #5), and the strand loss when one
       // happened. The loss is read from t.lost, never from a net delta:
       // sol 4 banked 0 finds but earned +15 interest while losing 387
-      // unbanked, so "-387 LOST · INT +15" is the truth and a net "-372"
+      // unbanked, so "-387 HOLD LOST · INT +15" is the truth and a net "-372"
       // would be a lie about the loss. P4: the "LOST" word is added
       // (was "-387 · INT +15") — a bare "-387" read as a net delta,
       // and the loss was of the UNBANKED hold; the SOL label already
       // says STRANDED and the postmortem says LOST 387, so the word
-      // only makes the delta line itself unambiguous. Still 18px
-      // bold (~178px in the wide fallback font, inside the 196px
-      // node spacing). The strand delta draws coral, the rest cream.
+      // only makes the delta line itself unambiguous. P11 (verdict L19):
+      // "HOLD" added — "-387 LOST" still reads at a glance as
+      // 760 - 387 + 15 = 388, contradicting TOTAL 775, because the 387
+      // was never in the banked total: it was the unbanked HOLD, lost
+      // whole when stranded. "HOLD LOST" says the 387 came out of the
+      // hold, so TOTAL 775 = 760 + interest 15, no subtraction. Still
+      // 18px bold (~233px in the wide fallback font, inside the 196px
+      // node spacing only because the neighbours' deltas are short —
+      // verified by eye on the capture, no overlap with SOL 3/5).
+      // The strand delta draws coral, the rest cream.
       var intPart = (t.interest || 0) > 0 ? ' · INT +' + th.fmt(t.interest) : '';
       var deltaTxt, deltaColor = th.C.cream;
       if (isStrand) {
-        deltaTxt = '-' + th.fmt(t.lost) + ' LOST' + intPart;
+        deltaTxt = '-' + th.fmt(t.lost) + ' HOLD LOST' + intPart;
         deltaColor = th.C.coral;
       } else if (t.label === 'first bank') deltaTxt = '+' + th.fmt(t.delta) + ' FIRST BANK';
       else deltaTxt = '+' + th.fmt(t.delta) + intPart;
