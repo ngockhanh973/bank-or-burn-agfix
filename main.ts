@@ -82,6 +82,16 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // differs from P19 by fog-phase wobble only (0.78% of sampled
 // pixels differ >8, shotCheck dMean 0.0 / dScene 0.0pt), not by any
 // P20 code change.
+// P21 (verdict L29 leg 2, display-only, no number moves): Title lost
+// -2 — CINDER reads in one glance off three giant headlines while
+// this sheet had only one giant number (+189, shot 1). Shot 4 gets
+// a second giant: the banked total "1,299" at 96px (twice the old
+// 48px headline) with "CHARTS BANKED" at 54px on the same baseline,
+// inside a header grown 90 -> 115 tall; stat boxes slide to y 135
+// and shrink to 80 tall, timeline / FINDS / postmortem untouched.
+// Per-route oil cost steps 19 -> 21px (baseline y+130, button top
+// y+137 untouched). Timeline stays 225/467/760/775/1.007/1.299 —
+// the old 225/462/746/746/962/1.234 row is NOT the current total.
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,

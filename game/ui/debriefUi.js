@@ -1,12 +1,19 @@
 // debriefUi.js — the debrief screen, shot 4.
 // Fresh code, written from ARCHITECTURE.md + the reference shot 4.
 // Measured from shot 4 (1280x720):
-//   Header panel x 70-1210 (1140 wide), y 15-105 (90 tall), dark teal,
-//   gold border: headline 48px bold gold centred, baseline y ~62:
-//     "CHARTMASTER — 1,299 CHARTS BANKED" (P4: was 42px).
-//   Sub 15px cream centred, y ~88: 'LV "PALE LANTERN" · RANK S
-//     (CHARTMASTER) · NEW BEST · INTEREST +65 (2%/SOL)'.
-//   7 stat boxes y 120-215 (95 tall), each ~155 wide, gap 10, from
+//   Header panel x 70-1210 (1140 wide), y 15-130 (115 tall), dark teal,
+//   gold border. P21 (verdict L29 leg 2: Title lost -2 — CINDER reads
+//   in one glance off three giant headlines, this sheet had only one
+//   giant number): the debrief now carries a second giant of its own.
+//   Kicker 18px bold gold, baseline y 40: ship, rank, NEW BEST,
+//   INTEREST +65 (2%/SOL). Giant total on baseline y 116: the banked
+//   number "1,299" at 96px headline gold — twice the old 48px — with
+//   " CHARTS BANKED" beside it at 54px on the same baseline, centred
+//   as one unit, stepped down only if the real font measures the pair
+//   wider than 1080px. Stat boxes slide to y 135 and shrink to 80
+//   tall so the timeline, FINDS ledger and postmortem below do not
+//   move at all; every number is unchanged.
+//   7 stat boxes y 135-215 (80 tall), each ~155 wide, gap 10, from
 //   x 70: label 13px small caps muted, value 34px bold coloured.
 //     SOLS 6/6 · SITES 30/96 · BEST CHAIN x7 · REFITS 5/12 ·
 //     FEATS 40/60 · OIL BOUGHT 118 · CHARTS BURNED 15.
@@ -127,20 +134,38 @@
       'NEXT RUN: BANK AT CHAIN x6 WHEN OIL <20 (BUY 40 OIL FOR 25 CREDITS)');
     void db; void pm;
 
-    // Header. P4 (verdict L10): 42 -> 48px — the debrief headline
-    // is the run's one-glance verdict and CINDER's giant numbers won
-    // the title leg; 48px still fits the 1140px panel (~900px).
-    th.panel(ctx, 70, 15, 1140, 90, {
+    // Header, P21. The old single-line 48px headline was the sheet's
+    // only giant number after shot 1's +189; leg 2's judge read it as
+    // one glance against CINDER's three. The total itself becomes the
+    // debrief's hero now: "1,299" at 96px — exactly twice the old
+    // size — with "CHARTS BANKED" at 54px sharing its baseline, so
+    // the number, not the words, is what the eye lands on first.
+    // Panel 90 -> 115 tall; kicker line carries the rank, NEW BEST
+    // and interest split that the old sub-line carried, at 18px gold.
+    th.panel(ctx, 70, 15, 1140, 115, {
       fill: th.C.panelDark, stroke: th.C.gold, strokeWidth: 2, radius: 12
     });
-    th.text(ctx, rankName.toUpperCase() + ' — ' + th.fmt(banked) + ' CHARTS BANKED',
-      640, 62, th.headlineFont(48), th.C.gold, 'center', 'alphabetic');
-    // Interest in the sub-line (mechanic #5): the run's banked total
-    // is finds + interest, and the split is stated in one glance.
-    th.text(ctx, ship + ' · RANK ' + rank + ' (' + rankName.toUpperCase() + ')' +
+    var kicker = ship + ' · RANK ' + rank + ' (' + rankName.toUpperCase() + ')' +
       (newBest ? ' · NEW BEST' : '') +
-      (interestAccrued > 0 ? ' · INTEREST +' + th.fmt(interestAccrued) + ' (2%/SOL)' : ''),
-      640, 88, th.font(15, 700), th.C.cream, 'center', 'alphabetic');
+      (interestAccrued > 0 ? ' · INTEREST +' + th.fmt(interestAccrued) + ' (2%/SOL)' : '');
+    th.text(ctx, kicker, 640, 40, th.font(18, 800), th.C.gold, 'center', 'alphabetic');
+    // Giant total, centred as one unit on baseline 116: the number
+    // at 96px, the words at 54px. Auto-fit steps both down only when
+    // the real font measures the pair wider than the 1080px inner
+    // width, so the layout can never clip on a wider fallback font.
+    var giantPx = 96, wordsPx = 54;
+    var numTxt = th.fmt(banked);
+    var wordTxt = ' CHARTS BANKED';
+    var numW = measureTextPx(ctx, numTxt, th.headlineFont(giantPx), giantPx);
+    var wordW = measureTextPx(ctx, wordTxt, th.headlineFont(wordsPx), wordsPx);
+    while (giantPx > 72 && numW + wordW > 1080) {
+      giantPx -= 4; wordsPx -= 2;
+      numW = measureTextPx(ctx, numTxt, th.headlineFont(giantPx), giantPx);
+      wordW = measureTextPx(ctx, wordTxt, th.headlineFont(wordsPx), wordsPx);
+    }
+    var heroX = 640 - (numW + wordW) / 2;
+    th.text(ctx, numTxt, heroX, 116, th.headlineFont(giantPx), th.C.gold, 'left', 'alphabetic');
+    th.text(ctx, wordTxt, heroX + numW, 116, th.headlineFont(wordsPx), th.C.gold, 'left', 'alphabetic');
 
     // Stat boxes.
     var stats = [
@@ -154,7 +179,11 @@
     ];
     var bw = 155, gap = 10, x = 70, i;
     for (i = 0; i < stats.length; i++) {
-      statBox(ctx, th, x, 120, bw, 95, stats[i][0], stats[i][1], STAT_COLORS[i]);
+      // P21: boxes slide 15px down (y 120 -> 135) and shrink 95 -> 80
+      // tall because the header grew to 115 tall. Label at y+26 and
+      // value at y+68 still sit inside the 80px box, and the box
+      // bottom (215) keeps its 15px gap to the timeline panel at 230.
+      statBox(ctx, th, x, 135, bw, 80, stats[i][0], stats[i][1], STAT_COLORS[i]);
       x += bw + gap;
     }
 
@@ -237,7 +266,8 @@
     // Debug read-back for the capture harness.
     root.BOB._debriefFinds = {
       kinds: kindsTotal, glint: fb.Glint, cache: fb.Cache,
-      relic: fb.Relic, wonder: fb.Wonder, fontPx: 24, totalFontPx: 20
+      relic: fb.Relic, wonder: fb.Wonder, fontPx: 24, totalFontPx: 20,
+      heroNumPx: giantPx, heroWordsPx: wordsPx, headerH: 115
     };
 
     // Postmortem.

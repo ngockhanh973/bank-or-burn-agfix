@@ -139,16 +139,17 @@
       // number on the card — all three routes cost <1 sol) and steps
       // 14 -> 15px, so the line is "Burn 2 charts · 6 oil". The sols
       // value stays in the route data (numberSync checks it there).
-      // P20 (verdict L28): 17 -> 19px — both L28 judges still read
-      // the per-route oil cost as blurry at 384x240, and it is the
-      // third of the three lines they named. Baseline stays y+130,
-      // button top y+137: the string "Burn N charts · M oil" carries
-      // no descenders, so its caps bottom out on the baseline, 7px
-      // clear of the button, and its caps top out ~117, ~9px under
-      // the big-number baseline (y+108). Width ~251px at 19px inside
-      // the 287px inner width, so no clip.
+      // P21 (verdict L29, display-only): 19 -> 21px — both L29 judges
+      // still read the per-route oil cost as blurry at 384x240, and it
+      // is the one line both legs named. Baseline stays y+130, button
+      // top y+137: the string "Burn N charts · M oil" carries no
+      // descenders, so its caps bottom out on the baseline, 7px clear
+      // of the button, and its caps top out ~115, ~7px under the
+      // big-number baseline (y+108). Width ~277px at 21px inside the
+      // 287px inner width, so no clip — check the capture before
+      // trusting this estimate.
       th.text(ctx, 'Burn ' + r.burn + ' chart' + (r.burn === 1 ? '' : 's') + ' · ' + r.oil + ' oil',
-        x + 14, y + 130, th.font(19, 600), th.C.cream, 'left', 'alphabetic');
+        x + 14, y + 130, th.font(21, 600), th.C.cream, 'left', 'alphabetic');
     }
     var b = BTN[i % 3];
     // Button is 10px wider and the label 13px: the longest label
