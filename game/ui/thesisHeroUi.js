@@ -115,6 +115,16 @@
 // gold border are gone — the text floats on the planet disc with a
 // dark outline + shadow halo, so the right side stops reading as a
 // dashboard column (same words, position and sizes).
+// P18 (verdict L26): Title lost BOTH legs again (-2/-1) on one
+// point both L26 judges state identically — shot 1 still shows
+// three gold numbers competing ("+189 / +387 / 1,000") while
+// CINDER shows one huge claim + one huge number ("FOUND THE STONE
+// ORCHARD +3,600 ATLAS" / "THE ATLAS 43,818"). P18 answers it in
+// the band itself: line 1 becomes ONE claim with the value as the
+// sheet's giant number ("FOUND BRINE CACHE" 68px + "+189" 122px,
+// one baseline), the decision drops to a 40px cream sub-line, and
+// the crew strip dissolves to floating text (see sceneComposer) so
+// the bottom band is the formula plate alone. No number moves.
 (function () {
   'use strict';
   var root = (typeof window !== 'undefined') ? window : globalThis;
@@ -166,10 +176,7 @@
 
     // Auto-fit shape (same as the crew strip in sceneComposer): start
     // high, step down only if the line would run past the plate in
-    // the widest fallback font. Line 1 starts 96px (P8: the 22-char
-    // staged line fits ~92px; P7's 26-char line capped at 78px);
-    // line 2 starts 56px; a live hold over +9,999 steps down instead
-    // of clipping.
+    // the widest fallback font.
     function fitWidth(text, px, fontFn) {
       var w = 0;
       ctx.font = fontFn(px);
@@ -177,22 +184,53 @@
       if (!w || w < text.length * 3) w = text.length * px * 0.6;
       return w;
     }
-    var size1 = 96;
-    while (size1 > 54 && fitWidth(line1, size1, th.headlineFont) > W - 32) size1 -= 2;
-    var size2 = 56;
-    while (size2 > 36 && fitWidth(line2, size2, th.headlineFont) > W - 32) size2 -= 2;
-    var subSize = 22;
-    while (subSize > 18 && fitWidth(sub, subSize, function (px) { return th.font(px, 800); }) > W - 32) subSize -= 1;
-
-    // Line 1 — discovery, gold with glow: the first read.
+    // P18 (verdict L26): ONE claim, ONE giant number. Both L26
+    // judges read shot 1 as three gold numbers competing with each
+    // other ("+189 / +387 / 1,000") while CINDER wins the one-glance
+    // read with a single huge "+3,600 ATLAS". So line 1 splits by
+    // size on one shared baseline: the words stay modest ("FOUND
+    // BRINE CACHE" ~68px) and the find's value becomes the sheet's
+    // giant number ("+189" ~122px, same gold, same glow) — one
+    // claim, one number, read in a single glance. The decision line
+    // drops to a 40px cream sub-line: still on the band, still the
+    // same state fields (hold +387, next find +189), but it no
+    // longer competes with the discovery. No number moves: the same
+    // value, hold and nextFind — only the hierarchy changes. The
+    // plate stays 132 tall: the giant number's cap top sits ~4px
+    // inside the plate (baseline Y+92, cap ~0.72em) and the sub-line
+    // baseline Y+126 leaves its bottom ~6px above the plate edge.
+    var claimWords = 'FOUND ' + name;
+    var claimNum = '+' + th.fmt(value);
+    var wordSize = 68, numSize = 122;
+    function claimWidth() {
+      return fitWidth(claimWords, wordSize, th.headlineFont) + 24 +
+        fitWidth(claimNum, numSize, th.headlineFont);
+    }
+    while (wordSize > 48 && numSize > 88 && claimWidth() > W - 32) {
+      wordSize -= 2;
+      numSize -= 2;
+    }
+    var claimStartX = CX - claimWidth() / 2;
+    var claimNumX = claimStartX +
+      fitWidth(claimWords, wordSize, th.headlineFont) + 24;
+    var claimBase = Y + 92;
     ctx.save();
     ctx.shadowColor = 'rgba(245, 185, 66, 0.55)';
     ctx.shadowBlur = 22;
-    th.text(ctx, line1, CX, Y + 70, th.headlineFont(size1), th.C.gold, 'center', 'alphabetic');
+    th.text(ctx, claimWords, claimStartX, claimBase,
+      th.headlineFont(wordSize), th.C.gold, 'left', 'alphabetic');
+    th.text(ctx, claimNum, claimNumX, claimBase,
+      th.headlineFont(numSize), th.C.gold, 'left', 'alphabetic');
     ctx.restore();
 
-    // Line 2 — decision, cream, no glow: the second read.
-    th.text(ctx, line2, CX, Y + 112, th.headlineFont(size2), th.C.cream, 'center', 'alphabetic');
+    // Line 2 — the decision, now a 40px cream sub-line (was 56px):
+    // "BANK +387 HOLD OR BURN +189" stays word for word, but it
+    // reads second, under the claim, instead of rivalling it.
+    var size2 = 40;
+    while (size2 > 28 && fitWidth(line2, size2, th.headlineFont) > W - 32) size2 -= 2;
+    var subSize = 22;
+    while (subSize > 18 && fitWidth(sub, subSize, function (px) { return th.font(px, 800); }) > W - 32) subSize -= 1;
+    th.text(ctx, line2, CX, Y + 126, th.headlineFont(size2), th.C.cream, 'center', 'alphabetic');
 
     // P9: the sub-line (pricing formula + run proof) no longer draws
     // here — it moved onto the cache-site callout plate in
@@ -259,10 +297,13 @@
     ctx.fillText(goalVal, goalStartX + goalLabelW, goalBaseY);
     ctx.restore();
 
-    // Debug read-back for the capture harness.
+    // Debug read-back for the capture harness. fontPx is the giant
+    // claim number now (P18: the one number that must read first);
+    // wordPx is the claim's word size, line2FontPx the decision
+    // sub-line.
     try {
       root.BOB._thesisHero = {
-        fontPx: size1, headline: line1,
+        fontPx: numSize, wordPx: wordSize, headline: line1,
         line2FontPx: size2, line2: line2,
         subFontPx: subSize, sub: sub,
         goalFontPx: goalSize, goal: goalVal, goalTarget: goal

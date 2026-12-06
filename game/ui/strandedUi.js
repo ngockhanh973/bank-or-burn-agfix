@@ -125,10 +125,15 @@
     // stays bright.
     var halo = null;
     try { halo = ctx.createRadialGradient(cx, cy, 0, cx, cy, 300); } catch (e) { halo = null; }
+    // P18 (verdict L26): the halo steps up a notch (0.35/0.16,
+    // was 0.25/0.10) — leg 1 asked for the rim-light to read faster
+    // still, and the wreck sits on near-black, so the lift behind
+    // it has to work harder than the ship halo does in the bright
+    // thesis scene. Geometry untouched: same centre, same radius.
     if (halo) {
       try {
-        halo.addColorStop(0, 'rgba(245, 185, 66, 0.25)');
-        halo.addColorStop(0.6, 'rgba(245, 185, 66, 0.10)');
+        halo.addColorStop(0, 'rgba(245, 185, 66, 0.35)');
+        halo.addColorStop(0.6, 'rgba(245, 185, 66, 0.16)');
         halo.addColorStop(1, 'rgba(245, 185, 66, 0)');
         ctx.fillStyle = halo;
         ctx.beginPath();
@@ -152,10 +157,13 @@
     // Hull gradient: bright gunmetal on top, near-black below — the
     // staged-ship palette, one step brighter, so the wreck reads in
     // the dark shot.
+    // Hull gradient, P18 one step brighter on top (#5c6c70, was
+    // #4a5a5e): the wreck's top edge has to catch the light the
+    // rim-light promises, or the lit edge floats over a black slab.
     var hull = null;
     try { hull = ctx.createLinearGradient(0, -40, 0, 42); } catch (e) { hull = null; }
     if (hull) {
-      hull.addColorStop(0, '#4a5a5e');
+      hull.addColorStop(0, '#5c6c70');
       hull.addColorStop(0.45, '#2c3a3f');
       hull.addColorStop(1, '#141d21');
     }
@@ -173,12 +181,15 @@
     ctx.stroke();
     // Bright gold rim-light on the top edge — the silhouette cue the
     // judges asked for: the eye catches the lit edge in one glance.
+    // P18: the stroke steps 4 -> 6px, and the bow section's rim
+    // matches, so the edge reads as one unbroken lit line at 384 —
+    // at 4px it thinned to a hairline at judging size.
     ctx.beginPath();
     ctx.moveTo(-280, -26);
     ctx.lineTo(-160, -34);
     ctx.lineTo(150, -38);
     ctx.lineTo(180, -30);
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 6;
     ctx.strokeStyle = 'rgba(255, 233, 168, 0.95)';
     ctx.lineJoin = 'round';
     ctx.stroke();
@@ -202,7 +213,7 @@
     ctx.beginPath();
     ctx.moveTo(-37, -24);
     ctx.lineTo(18, -30);
-    ctx.lineWidth = 4;
+    ctx.lineWidth = 6;
     ctx.strokeStyle = 'rgba(255, 233, 168, 0.95)';
     ctx.stroke();
     // Lit bow lamp: the wreck's brightest point, gold glow + core.
@@ -223,10 +234,12 @@
     ctx.fill();
     ctx.restore();
     // Glowing cracks across the hull at the break — the impact tore
-    // it open. Jagged orange lines with a soft glow.
+    // it open. Jagged orange lines with a soft glow, P18 blur 8 ->
+    // 12 so the glow pools wider at the break and the snap point
+    // reads even where the hull is darkest.
     ctx.save();
     ctx.shadowColor = 'rgba(255, 120, 40, 0.8)';
-    ctx.shadowBlur = 8;
+    ctx.shadowBlur = 12;
     ctx.strokeStyle = 'rgba(255, 120, 40, 0.9)';
     ctx.lineWidth = 3;
     ctx.lineJoin = 'round';

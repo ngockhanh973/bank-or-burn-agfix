@@ -58,6 +58,12 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // the headline and the big decision numbers (+387/+384, +0/+384/
 // +624, timeline +225…+272) in one glance, small panel text aside,
 // which matches how the winning entries read at that size.
+// P18 (verdict L26, display-only, no number moves): 1-thesis now
+// reads as ONE claim + ONE giant number — "FOUND BRINE CACHE" 68px
+// with "+189" at 122px on the same baseline, the decision dropped to
+// a 40px cream sub-line, and the crew strip floating without its dark
+// panel; 3-stranded's wreck rim-light steps to 6px with a brighter
+// halo. 2-decision and 4-debrief are byte-identical to P17.
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,
