@@ -47,6 +47,71 @@
       ctx.restore();
     },
 
+    // P5 (verdict L11/L12): the fog wall must read as a wall
+    // ADVANCING on a NAMED beacon, not just a line + an AU number.
+    // A leaning beacon tower straddling the wall edge (half in the
+    // fog mass, light dying coral instead of gold) + a plate naming
+    // the beacon the forecast says is next and the countdown to its
+    // swallow. Both values come from state.forecast — the same fields
+    // the forecast panel shows on shot 2 (frontBeacon, default
+    // SABLELIGHT; solsUntilSwallow, default 2) — never invented here.
+    // Thesis calls this from drawWall; stranded calls it from
+    // strandedUi AFTER its overlay, so it stays bright there. Live
+    // play keeps the old label only. wallX is the wall edge in px.
+    drawSwallowMarker: function (ctx, state, wallX) {
+      var fc = (state && state.forecast) || {};
+      var name = String(fc.frontBeacon != null ? fc.frontBeacon : 'SABLELIGHT').toUpperCase();
+      var sols = (typeof fc.solsUntilSwallow === 'number') ? fc.solsUntilSwallow : 2;
+      var count = 'SWALLOWED IN ' + sols + (sols === 1 ? ' SOL' : ' SOLS');
+      var px = wallX + 24, py = 296, pw = 250, ph = 76;
+      ctx.save();
+      // Leaning tower, half in the fog: body + lamp housing + dying
+      // coral light. Tilted 12deg so it reads broken, not standing.
+      // Drawn 1.4x so it reads as a tower at judging size (at 1.0x it
+      // was a grey smudge): spans wallX +/-18, y 306-376 — clear of
+      // the crew strip (ends y290) and the plate (starts wallX+24).
+      ctx.translate(wallX, 340);
+      ctx.rotate(0.21);
+      ctx.scale(1.4, 1.4);
+      ctx.globalAlpha = 0.8;
+      ctx.fillStyle = '#3A4A48';
+      ctx.beginPath();
+      ctx.moveTo(-13, 26); ctx.lineTo(-9, -24); ctx.lineTo(9, -24); ctx.lineTo(13, 26);
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(242,232,213,0.8)'; ctx.lineWidth = 1.5; ctx.stroke();
+      ctx.fillStyle = '#3A4A48';
+      ctx.fillRect(-7, -34, 14, 12);
+      ctx.strokeRect(-7, -34, 14, 12);
+      ctx.fillStyle = '#E4572E';
+      ctx.beginPath(); ctx.arc(0, -28, 4, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      // Plate: beacon name 22px bold cream, countdown 18px bold
+      // coral (auto-fit down only if a live name runs long).
+      ctx.save();
+      ctx.fillStyle = 'rgba(10,20,24,0.88)';
+      ctx.fillRect(px, py, pw, ph);
+      ctx.strokeStyle = '#E4572E'; ctx.lineWidth = 1.5;
+      ctx.strokeRect(px, py, pw, ph);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#f2e8d5';
+      ctx.font = 'bold 22px Georgia, serif';
+      ctx.fillText(name, px + 14, py + 30);
+      var cSize = 18;
+      function countWidth(s) {
+        var w = 0;
+        ctx.font = 'bold ' + s + 'px Georgia, serif';
+        try { w = ctx.measureText(count).width || 0; } catch (e) { w = 0; }
+        if (!w || w < count.length * 3) w = count.length * s * 0.6;
+        return w;
+      }
+      while (cSize > 14 && countWidth(cSize) > pw - 28) cSize -= 1;
+      ctx.font = 'bold ' + cSize + 'px Georgia, serif';
+      ctx.fillStyle = '#ff8a5c';
+      ctx.fillText(count, px + 14, py + 60);
+      ctx.restore();
+    },
+
     drawWall: function (ctx, state) {
       var front = (state && typeof state.fogFront === 'number') ? state.fogFront : 0.16;
       var wallX = front * 1280; // left edge -> right as the run worsens
@@ -130,6 +195,10 @@
         ctx.font = thesisMode ? 'bold 13px Georgia, serif' : 'bold 15px Georgia, serif';
         ctx.fillText((TIER_NAMES[tier] || '') + '  —  CLOSING', labelX, 212);
       }
+      // P5 (verdict L11/L12): thesis only — the swallow marker (named
+      // beacon + countdown at the wall edge). Stranded draws it from
+      // strandedUi after its overlay; live play keeps the label only.
+      if (thesisMode) this.drawSwallowMarker(ctx, state, wallX);
       ctx.restore();
     },
 

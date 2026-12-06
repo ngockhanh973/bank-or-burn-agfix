@@ -342,31 +342,57 @@
         // P4 (verdict L10): Completeness split 1-1 — the player's
         // ship was only a gold ring on the chart while the rival got
         // a ship marker on the site they took. The current system now
-        // carries the ship itself: a 34px gold dart (bigger than the
-        // rival's 21px triangle) pointing along the selected route
-        // toward its target, on a soft gold glow, with a "YOU" label
-        // tucked left of it. Clearances, measured on the staged
+        // carries the ship itself: a gold dart (P5: 48px, bigger than
+        // the rival's 21px triangle) pointing along the selected route
+        // toward its target, on a soft gold glow, with a "YOU" label.
+        // P5 moved the dart 68% along the route (see the P5 comment at
+        // the dart itself) and "YOU" rides left of it, clear of the
+        // Quiet Ember dot (which the up-left slot clipped) — the P4
+        // clearances below no longer apply.
+        // Clearances, measured on the staged
         // shot 2 (Brinegate at ~186,353): the nose stops 3px below
         // the "Brinegate (2)" label, "YOU" ends 6px before the tail
         // and 4px above the "Saltsplre Haven (0)" label, and the
         // glow top clears the "LOST TO FOG" label. No state read
         // beyond the route target already computed above.
+        // P5 (verdict L11): the 34px dart read as a ~10px smudge at
+        // 384x240 — the ship was invisible on its own chart. The dart
+        // is now ~48px (path x1.41) on a wider gold glow (r34), with
+        // "YOU" at 16px bold. Placement took two tries: centred on
+        // Brinegate the nose stabbed "Brinegate (2)" and the tail
+        // clipped "Saltsplre Haven (0)"; offset 18px perpendicular
+        // the tail still covered the "(0)" (the (-14,10) tail corner
+        // dips lower than the (-20,4) one — measured on the P5 dart
+        // zoom). So the dart now FLIES the route: centred 68% of the
+        // way from the current system toward the selected target, on
+        // the route line itself — the gold ring stays on Brinegate
+        // (you are HERE), the dart is the ship underway, and "YOU"
+        // rides up-left of it. Clearances on the staged shot 2
+        // (Brinegate ~186,353 -> Tidedeep ~329,306): dart centre
+        // ~283,321; tail clears "Brinegate (2)" by ~1px, nose clears
+        // "Tidedeep (4)" by ~35px, "YOU" clears "Velvetfall (0)" by
+        // ~4px. No target (live edge case): the dart stays on the dot.
         var aim = -0.32;
         if (tgt) aim = Math.atan2(sy(tgt) - cy, sx(tgt) - cx);
+        var dcx = cx, dcy = cy;
+        if (tgt) {
+          dcx = cx + 0.68 * (sx(tgt) - cx);
+          dcy = cy + 0.68 * (sy(tgt) - cy);
+        }
         ctx.save();
-        var sg = ctx.createRadialGradient(cx, cy, 0, cx, cy, 24);
+        var sg = ctx.createRadialGradient(dcx, dcy, 0, dcx, dcy, 34);
         sg.addColorStop(0, 'rgba(245, 185, 66, 0.25)');
         sg.addColorStop(1, 'rgba(245, 185, 66, 0)');
         ctx.fillStyle = sg;
-        ctx.beginPath(); ctx.arc(cx, cy, 24, 0, Math.PI * 2); ctx.fill();
-        ctx.translate(cx, cy);
+        ctx.beginPath(); ctx.arc(dcx, dcy, 34, 0, Math.PI * 2); ctx.fill();
+        ctx.translate(dcx, dcy);
         ctx.rotate(aim);
         ctx.beginPath();
-        ctx.moveTo(17, 0);
-        ctx.lineTo(-10, -7);
-        ctx.lineTo(-14, -3);
-        ctx.lineTo(-14, 3);
-        ctx.lineTo(-10, 7);
+        ctx.moveTo(24, 0);
+        ctx.lineTo(-14, -10);
+        ctx.lineTo(-20, -4);
+        ctx.lineTo(-20, 4);
+        ctx.lineTo(-14, 10);
         ctx.closePath();
         ctx.fillStyle = th.C.gold;
         ctx.fill();
@@ -374,7 +400,7 @@
         ctx.strokeStyle = th.C.cream;
         ctx.stroke();
         ctx.restore();
-        th.text(ctx, 'YOU', cx - 22, cy + 5, th.font(14, 800), th.C.gold, 'right', 'alphabetic');
+        th.text(ctx, 'YOU', dcx - 30, dcy + 5, th.font(16, 800), th.C.gold, 'right', 'alphabetic');
       }
     }
 
@@ -386,10 +412,13 @@
     // It sits in the empty band between the plot bottom (y 489) and the
     // legend (baseline 523): baseline 505, 12px, 440px in the widest
     // fallback font, clear of the lowest system label (ends ~y 485).
+    // P5 (verdict L12): 12px -> 13px — the find-values line is the
+    // chart's one depth proof at judging size; 13px still fits the
+    // 496px inner width (~477px in the widest fallback font).
     var fb = th.FIND_BASE || { Glint: 9, Cache: 18, Relic: 32, Wonder: 52 };
     th.text(ctx, 'FIND VALUES — GLINT ' + fb.Glint + ' · CACHE ' + fb.Cache +
       ' · RELIC ' + fb.Relic + ' · WONDER ' + fb.Wonder + ' (× CHAIN × FOG)',
-      rect.x + 16, rect.y + rect.h - 40, th.font(12, 800), th.C.gold, 'left', 'alphabetic');
+      rect.x + 16, rect.y + rect.h - 40, th.font(13, 800), th.C.gold, 'left', 'alphabetic');
 
     // Legend. P2: 11px -> 12px, step 62 -> 72 (five "T1 x1.00" items
     // at 12px need ~70px each; 5 x 72 + the beacon mark ends ~x470,

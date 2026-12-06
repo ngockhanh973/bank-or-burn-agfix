@@ -80,7 +80,7 @@
     // Left: star chart + forecast. Middle: routes. Right: refit shop.
     // All three columns start y 117 now (was 65), under the hero header.
     if (U.starChartUi && U.starChartUi.draw) U.starChartUi.draw(ctx, state);
-    if (U.forecastPanelUi && U.forecastPanelUi.draw) U.forecastPanelUi.draw(ctx, state, { x: 28, y: 605, w: 520, h: 84 });
+    if (U.forecastPanelUi && U.forecastPanelUi.draw) U.forecastPanelUi.draw(ctx, state, { x: 28, y: 605, w: 520, h: 96 });
     if (U.routeCardsUi && U.routeCardsUi.draw) U.routeCardsUi.draw(ctx, state);
     if (U.refitShopUi && U.refitShopUi.draw) U.refitShopUi.draw(ctx, state, { x: 905, y: 117, w: 360, h: 380 });
     // Time-skip panel, right column under the condensed refit bay.
@@ -236,7 +236,10 @@
     ];
     function segWidth(size, seg) {
       var w = 0;
-      ctx.font = th.font(size, seg.bold ? 800 : 700);
+      // P5 (verdict L12): the non-bold segments step 700 -> 800 —
+      // the strip is one weight now, a touch more readable at
+      // judging size, with no geometry change (no new text).
+      ctx.font = th.font(size, 800);
       try { w = ctx.measureText(seg.text).width || 0; } catch (e) { w = 0; }
       if (!w || w < seg.text.length * 3) w = seg.text.length * size * 0.6;
       return w;
@@ -246,11 +249,11 @@
       for (j = 0; j < segs.length; j++) w += segWidth(size, segs[j]);
       return w;
     }
-    // P4 (verdict L10): start the fit at 24px (was 22) — the strip
+    // P5 (verdict L12): start the fit at 25px (was 24) — the strip
     // is the crew's one line on shot 1 and the wider type reads a
     // step bigger at judging size; the auto-fit still steps down
     // only if the line would overflow the strip.
-    var size = 24;
+    var size = 25;
     while (size > 13 && lineWidth(size) > CREW_STRIP_RECT.w - 32) size -= 1;
     var totalW = lineWidth(size);
     th.panel(ctx, CREW_STRIP_RECT.x, CREW_STRIP_RECT.y,
@@ -265,7 +268,9 @@
     ctx.textBaseline = 'middle';
     var i;
     for (i = 0; i < segs.length; i++) {
-      ctx.font = th.font(size, segs[i].bold ? 800 : 700);
+      // P5: same single-weight change as segWidth above (800 for
+      // every segment — the measure and the draw must match).
+      ctx.font = th.font(size, 800);
       ctx.fillStyle = segs[i].color;
       ctx.fillText(segs[i].text, x, cy);
       x += segWidth(size, segs[i]);

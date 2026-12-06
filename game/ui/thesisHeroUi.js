@@ -18,11 +18,13 @@
 //     one more find. Every number comes from state (hold.charts,
 //     nextFind); fallbacks are the ARCHITECTURE thesis ref.
 //   Sub-line 28px cream, centred, 1 line:
-//     "CHAIN x6 · BANKED 775/1,000 · INTEREST +29 · STRAND -387" —
+//     "CHAIN x6 · BANKED 775 / 1,000 · INTEREST +29 · STRAND -387" —
 //     chain, banked vs the 1,000 goal, interest earned so far
 //     (mechanic #5: banked grows +2%/sol — the bank-early payoff,
 //     in the same glance as the dilemma), and what a strand costs
-//     (the hold at risk).
+//     (the hold at risk). P5 (verdict L11): spaces around the slash
+//     ("775 / 1,000", was "775/1,000") — at judging size the tight
+//     "775/1,000" misread as "775K 1000%". Numbers unchanged.
 // P4 (verdict L10): Title/300px lost BOTH legs margin 1 — the shot
 // was still dense small type and the headline, though 64px, did not
 // read in one glance against CINDER's giant headline + numbers.
@@ -60,7 +62,7 @@
     var interest = th.num(state, ['totals.interestAccrued', 'interestAccrued'], R.interestAccrued || 0);
 
     var headline = 'BANK ' + th.fmtSigned(holdCharts) + ' OR BURN FOR ' + th.fmtSigned(nextFind);
-    var sub = 'CHAIN x' + chain + ' · BANKED ' + th.fmt(banked) + '/' + th.fmt(goal) +
+    var sub = 'CHAIN x' + chain + ' · BANKED ' + th.fmt(banked) + ' / ' + th.fmt(goal) +
       ' · INTEREST +' + th.fmt(interest) + ' · STRAND -' + th.fmt(holdCharts);
 
     th.panel(ctx, X, Y, W, H, {

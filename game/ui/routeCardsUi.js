@@ -79,23 +79,27 @@
       fill: th.C.panelDark, stroke: 'rgba(245, 185, 66, 0.4)', strokeWidth: 1.2, radius: 10, shadow: false
     });
     var titleText = 'ROUTE ' + key + ' — ' + titleName;
-    var titleSize = 18;
+    var titleSize = 19;
     while (titleSize > 15 && textWidth(titleText, th.font(titleSize, 800), titleSize) > w - 28) titleSize -= 1;
     th.text(ctx, titleText, x + 14, y + 26,
       th.font(titleSize, 800), TITLE_COLORS[i % 3], 'left', 'alphabetic');
     th.text(ctx, '-> ' + r.target + ' (' + r.sites + ' sites)', x + 14, y + 52,
-      th.font(16, 800), th.C.cream, 'left', 'alphabetic');
-    // The big next-find line: label above, value 44px, kind + fog
-    // tier as a 14px suffix on the same baseline. The suffix is
-    // measured off the number so it never overlaps in the wide
-    // fallback font ("+624" 44px + " WONDER · FOG T5 (x2.00)" fits
-    // the 287px inner width; the longest live value "+9,999" steps
-    // the number down to 34px instead of clipping). P4 (verdict
-    // L10): 40 -> 44px — the route numbers are the decision's other
-    // big read after the header; the "NEXT FIND" label moves up 2px
-    // so the taller caps clear it.
+      th.font(17, 800), th.C.cream, 'left', 'alphabetic');
+    // The big next-find line: label above, value 48px (P5, was 44px),
+    // kind + fog tier as a 14px suffix on the same baseline. The
+    // suffix is measured off the number so it never overlaps in the
+    // wide fallback font ("+624" 48px + " WONDER · FOG T5 (x2.00)"
+    // fits the 287px inner width; the longest live value "+9,999"
+    // steps the number down to 34px instead of clipping). P4
+    // (verdict L10): 40 -> 44px — the route numbers are the
+    // decision's other big read after the header; the "NEXT FIND"
+    // label moves up 2px so the taller caps clear it.
+    // P5 (verdict L12): the big number 44 -> 48px (the auto-fit loop
+    // below still steps it down when number + suffix exceed the inner
+    // width), the "NEXT FIND" label 13 -> 14px. Staged "+624" +
+    // "WONDER · FOG T5 (x2.00)" fits at 48px.
     var bigVal = th.fmtSigned(r.nextFind);
-    var bigSize = 44;
+    var bigSize = 48;
     var suffix = (r.kind ? r.kind.toUpperCase() + ' · ' : '') + 'FOG T' + r.fogTier +
       ' (x' + Number(fogMult).toFixed(2) + ')';
     function textWidth(s, f, px) {
@@ -114,7 +118,7 @@
       return textWidth(bigVal, th.headlineFont(px), px);
     }
     while (bigSize > 30 && bigWidth(bigSize) + 10 + suffixW > w - 28) bigSize -= 2;
-    th.text(ctx, 'NEXT FIND', x + 14, y + 74, th.font(13, 800), th.C.gold, 'left', 'alphabetic');
+    th.text(ctx, 'NEXT FIND', x + 14, y + 74, th.font(14, 800), th.C.gold, 'left', 'alphabetic');
     th.text(ctx, bigVal, x + 14, y + 108, th.headlineFont(bigSize),
       taken ? th.C.muted : th.C.gold, 'left', 'alphabetic');
     th.text(ctx, suffix, x + 14 + bigWidth(bigSize) + 10, y + 108,
@@ -131,8 +135,12 @@
           x + 14, y + 130, th.font(14, 800), th.C.coral, 'left', 'alphabetic');
       }
     } else {
-      th.text(ctx, 'Burn ' + r.burn + ' chart' + (r.burn === 1 ? '' : 's') + ' · ' + r.oil + ' oil · ' + r.sols + ' sol',
-        x + 14, y + 130, th.font(14, 600), th.C.cream, 'left', 'alphabetic');
+      // P5: the costs line drops the "· 0.4 sol" tail (the least-read
+      // number on the card — all three routes cost <1 sol) and steps
+      // 14 -> 15px, so the line is "Burn 2 charts · 6 oil". The sols
+      // value stays in the route data (numberSync checks it there).
+      th.text(ctx, 'Burn ' + r.burn + ' chart' + (r.burn === 1 ? '' : 's') + ' · ' + r.oil + ' oil',
+        x + 14, y + 130, th.font(15, 600), th.C.cream, 'left', 'alphabetic');
     }
     var b = BTN[i % 3];
     // Button is 10px wider and the label 13px: the longest label

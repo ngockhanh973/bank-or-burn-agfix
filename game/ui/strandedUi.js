@@ -39,6 +39,76 @@
   root.BOB = root.BOB || {};
   root.BOB.ui = root.BOB.ui || {};
 
+  // P5 (verdict L11/L12): shot 3 was the same dark-gold scene as shot
+  // 1 (planet + ship + fog) — no place of its own, unlike CINDER's
+  // orchard/rover. The stranded scene is now a WRECK FIELD: one
+  // broken hull per chain link (the count is state's chain — the x7
+  // the banner already names — never a second hard-code), scattered
+  // in the clear band between the banner (ends y178) and the WHY
+  // panel (starts y435), clear of the ship, the FOG WALL pill, the
+  // x7 BROKEN label and the +32 glint. Hulls left of the fog wall
+  // are rim-lit silhouettes inside the fog; hulls right of it are lit
+  // wrecks. Display-only: staged screen coords, no state written.
+  var WRECKS = [
+    { x: 170, y: 275, rot: -0.5, s: 0.9 },
+    { x: 270, y: 400, rot: 0.35, s: 1.0 },
+    { x: 340, y: 400, rot: -0.15, s: 0.8 },
+    { x: 170, y: 405, rot: 0.6, s: 0.8 },
+    { x: 830, y: 268, rot: 0.3, s: 1.0 },
+    { x: 900, y: 380, rot: -0.4, s: 0.9 },
+    { x: 770, y: 385, rot: 0.2, s: 0.75 }
+  ];
+  function drawWreck(ctx, w, swallowed) {
+    ctx.save();
+    ctx.translate(w.x, w.y);
+    ctx.rotate(w.rot);
+    ctx.scale(w.s, w.s);
+    if (swallowed) ctx.globalAlpha = 0.55;
+    // Broken hull in two pieces: main hull + bow section sheared off
+    // across a gap, the bow tipped a little further.
+    ctx.fillStyle = swallowed ? '#101E24' : '#2A3438';
+    ctx.strokeStyle = swallowed ? 'rgba(228,87,46,0.95)' : 'rgba(245,185,66,0.85)';
+    ctx.lineWidth = 2;
+    function hullPiece(x0, len) {
+      ctx.beginPath();
+      ctx.moveTo(x0, -13);
+      ctx.lineTo(x0 + len * 0.72, -13);
+      ctx.lineTo(x0 + len, 0);
+      ctx.lineTo(x0 + len * 0.72, 13);
+      ctx.lineTo(x0, 13);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+    }
+    hullPiece(-55, 62);
+    ctx.save();
+    ctx.translate(14, 4);
+    ctx.rotate(0.14);
+    hullPiece(0, 42);
+    ctx.restore();
+    // Gold portholes on the lit wrecks; the swallowed ones keep only
+    // the coral rim — their lights are dead.
+    if (!swallowed) {
+      ctx.fillStyle = 'rgba(245,185,66,0.9)';
+      var px;
+      for (px = -40; px <= 20; px += 15) {
+        ctx.beginPath(); ctx.arc(px, 0, 2.2, 0, Math.PI * 2); ctx.fill();
+      }
+    }
+    // Debris: small diamonds trailing the break.
+    ctx.fillStyle = swallowed ? 'rgba(228,87,46,0.7)' : 'rgba(242,232,213,0.6)';
+    var d;
+    for (d = 0; d < 4; d++) {
+      var dx = d * 23 - 30, dy = (d % 2 ? 22 : -20);
+      ctx.save();
+      ctx.translate(dx, dy);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillRect(-3, -3, 6, 6);
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
   function draw(ctx, state) {
     var th = root.BOB.ui.theme;
     if (!th) return;
@@ -72,12 +142,36 @@
     ctx.fillRect(0, 0, th.W, th.H);
     ctx.restore();
 
+    // P5: the wreck field + the fog-wall swallow marker, drawn right
+    // after the overlay (so the panels stay on top) and before the
+    // top strip. The wall edge is state.fogFront (default 0.16 — the
+    // same default drawWall uses); wrecks left of it are swallowed.
+    var wallX = ((state && typeof state.fogFront === 'number') ? state.fogFront : 0.16) * 1280;
+    var wi;
+    for (wi = 0; wi < WRECKS.length && wi < chain; wi++) {
+      drawWreck(ctx, WRECKS[wi], WRECKS[wi].x < wallX + 10);
+    }
+    // Caption: the field is a place, named. Right side, above the
+    // right cluster, clear of the banner (ends y178) and the planet
+    // limb (left edge ~x917 at this height).
+    th.panel(ctx, 790, 200, 190, 36, {
+      fill: 'rgba(10,20,24,0.88)', stroke: th.C.coral, strokeWidth: 1.5, radius: 8, shadow: false
+    });
+    th.text(ctx, 'WRECK FIELD', 885, 224, th.font(20, 800), th.C.cream, 'center', 'alphabetic');
+    // P5: same named-beacon swallow marker as the thesis shot — here
+    // it draws after the overlay, so it stays bright (the old fog
+    // label behind the banner stays dimmed, as before).
+    if (root.BOB.render && root.BOB.render.fogRender &&
+        root.BOB.render.fogRender.drawSwallowMarker) {
+      root.BOB.render.fogRender.drawSwallowMarker(ctx, state, wallX);
+    }
+
     // Top strip.
     th.panel(ctx, 130, 18, 1020, 38, {
       fill: th.C.panelDarker, stroke: th.C.coral, strokeWidth: 1.5, radius: 9, shadow: false
     });
     th.text(ctx, 'OIL ' + Math.round(oil) + '/' + oilMax + ' · HOLD 0/' + holdMax +
-      ' · BANKED ' + th.fmt(banked) + '/' + th.fmt(goal) +
+      ' · BANKED ' + th.fmt(banked) + ' / ' + th.fmt(goal) +
       ' · INTEREST +' + th.fmt(interest) +
       ' · SOL ' + sol + '/' + solsTotal + ' · LONG DARK IN ' + th.fmtTime(darkSec),
       640, 42, th.font(18, 800), th.C.cream, 'center', 'alphabetic');

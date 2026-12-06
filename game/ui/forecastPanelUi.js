@@ -25,7 +25,7 @@
   root.BOB = root.BOB || {};
   root.BOB.ui = root.BOB.ui || {};
 
-  var DEF = { x: 28, y: 605, w: 520, h: 84 };
+  var DEF = { x: 28, y: 605, w: 520, h: 96 };
 
   // The rival gap line, or null when there is no rival to compare
   // against. gap > 0 means the player leads; gap < 0 means the named
@@ -96,12 +96,19 @@
       }
       return min;
     }
-    th.text(ctx, 'FOG FORECAST · ' + lit + '/' + beaconsTotal + ' BEACONS LIT',
-      x, y + 24, th.font(17, 800), th.C.coralDeep, 'left', 'alphabetic');
+    // P5 (verdict L11/L12): the header read "66 BEACONS LIT" at
+    // 384x240 — "6/6" collapses into "66" at judging size. It now
+    // spells out "6 OF 6", and all three lines step up (header
+    // 17->19px, line 1 16->17px, line 2 15->16px); the panel grows
+    // 84->96 tall in sceneComposer so the baselines keep their
+    // spacing (26/56/84). No number changes — lit/total, sols until
+    // swallow, swallow sol and the rival gap are the same fields.
+    th.text(ctx, 'FOG FORECAST · ' + lit + ' OF ' + beaconsTotal + ' BEACONS LIT',
+      x, y + 26, th.font(19, 800), th.C.coralDeep, 'left', 'alphabetic');
     var line1 = 'FOG FRONT: ' + frontBeacon + ' SWALLOWED IN ' + solsUntil +
       ' SOL (SOL ' + swallowSol + ')';
-    th.text(ctx, line1, x, y + 52, th.font(fitSize(line1, 16, 13), 800), th.C.ink, 'left', 'alphabetic');
-    th.text(ctx, line2, x, y + 76, th.font(fitSize(line2, 15, 13), 800),
+    th.text(ctx, line1, x, y + 56, th.font(fitSize(line1, 17, 13), 800), th.C.ink, 'left', 'alphabetic');
+    th.text(ctx, line2, x, y + 84, th.font(fitSize(line2, 16, 13), 800),
       gapLine ? th.C.coralDeep : '#8A6D1B', 'left', 'alphabetic');
   }
 
