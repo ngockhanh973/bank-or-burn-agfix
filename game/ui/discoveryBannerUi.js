@@ -96,10 +96,13 @@
     ctx.shadowBlur = 18;
     th.text(ctx, headline, CX, Y + 42, th.headlineFont(size), th.C.gold, 'center', 'alphabetic');
     ctx.restore();
-    // Sub-line: 20px, auto-fit down to 16px — a live Wonder at chain
+    // Sub-line: 22px, auto-fit down to 16px — a live Wonder at chain
     // x8 (+928) makes the line 468px in the fallback font, 16px past
-    // the 452px inner width at 20px.
-    var subSize = 20;
+    // the 452px inner width at 20px. P4 (verdict L10): the staged
+    // "+189 · CACHE 18 × CHAIN x6 × FOG x1.75" fits at 22px, so the
+    // formula under the discovery headline reads a step bigger at
+    // judging size; a long live line still steps down, never clips.
+    var subSize = 22;
     function subWidth(px) {
       var w = 0;
       ctx.font = th.font(px, 800);

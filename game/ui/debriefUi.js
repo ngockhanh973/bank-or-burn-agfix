@@ -2,8 +2,8 @@
 // Fresh code, written from ARCHITECTURE.md + the reference shot 4.
 // Measured from shot 4 (1280x720):
 //   Header panel x 70-1210 (1140 wide), y 15-105 (90 tall), dark teal,
-//   gold border: headline 42px bold gold centred, baseline y ~62:
-//     "CHARTMASTER — 1,299 CHARTS BANKED"
+//   gold border: headline 48px bold gold centred, baseline y ~62:
+//     "CHARTMASTER — 1,299 CHARTS BANKED" (P4: was 42px).
 //   Sub 15px cream centred, y ~88: 'LV "PALE LANTERN" · RANK S
 //     (CHARTMASTER) · NEW BEST · INTEREST +65 (2%/SOL)'.
 //   7 stat boxes y 120-215 (95 tall), each ~155 wide, gap 10, from
@@ -48,7 +48,7 @@
       fill: th.C.panelDark, stroke: 'rgba(245, 185, 66, 0.45)', strokeWidth: 1.2, radius: 10, shadow: false
     });
     th.smallCaps(ctx, label, x + w / 2, y + 26, 13, th.C.muted, 'center');
-    th.text(ctx, value, x + w / 2, y + 68, th.headlineFont(34), color, 'center', 'alphabetic');
+    th.text(ctx, value, x + w / 2, y + 68, th.headlineFont(38), color, 'center', 'alphabetic');
   }
 
   function draw(ctx, state) {
@@ -100,12 +100,14 @@
       'NEXT RUN: BANK AT CHAIN x6 WHEN OIL <20 (BUY 40 OIL FOR 25 CREDITS)');
     void db; void pm;
 
-    // Header.
+    // Header. P4 (verdict L10): 42 -> 48px — the debrief headline
+    // is the run's one-glance verdict and CINDER's giant numbers won
+    // the title leg; 48px still fits the 1140px panel (~900px).
     th.panel(ctx, 70, 15, 1140, 90, {
       fill: th.C.panelDark, stroke: th.C.gold, strokeWidth: 2, radius: 12
     });
     th.text(ctx, rankName.toUpperCase() + ' — ' + th.fmt(banked) + ' CHARTS BANKED',
-      640, 62, th.headlineFont(42), th.C.gold, 'center', 'alphabetic');
+      640, 62, th.headlineFont(48), th.C.gold, 'center', 'alphabetic');
     // Interest in the sub-line (mechanic #5): the run's banked total
     // is finds + interest, and the split is stated in one glance.
     th.text(ctx, ship + ' · RANK ' + rank + ' (' + rankName.toUpperCase() + ')' +
@@ -149,7 +151,7 @@
       // "SOL 5 — WIN", "SOL 4 — STRANDED" — so the delta line below
       // can be numbers only and fit at 18px in the 196px node spacing.
       var solLabel = 'SOL ' + t.sol + (isWin ? ' — WIN' : (isStrand ? ' — STRANDED' : ''));
-      th.text(ctx, solLabel, nx, ty - 24, th.font(16, 800), th.C.gold, 'center', 'alphabetic');
+      th.text(ctx, solLabel, nx, ty - 24, th.font(18, 800), th.C.gold, 'center', 'alphabetic');
       ctx.save();
       ctx.beginPath(); ctx.arc(nx, ty, 9, 0, Math.PI * 2);
       ctx.fillStyle = isWin ? th.C.coral : th.C.gold; ctx.fill();
@@ -159,22 +161,23 @@
       // at its rollover (mechanic #5), and the strand loss when one
       // happened. The loss is read from t.lost, never from a net delta:
       // sol 4 banked 0 finds but earned +15 interest while losing 387
-      // unbanked, so "-387 · INT +15" is the truth and a net "-372"
-      // would be a lie about the loss. P2: 18px bold, shortened —
-      // the "banked +" prefix is dropped (the panel header already
-      // says these are banked amounts) and "(WIN)" moved to the SOL
-      // label, so the longest line ("+225 FIRST BANK", 162px in the
-      // wide fallback font) fits the 196px node spacing. The strand
-      // delta draws coral, the rest cream.
+      // unbanked, so "-387 LOST · INT +15" is the truth and a net "-372"
+      // would be a lie about the loss. P4: the "LOST" word is added
+      // (was "-387 · INT +15") — a bare "-387" read as a net delta,
+      // and the loss was of the UNBANKED hold; the SOL label already
+      // says STRANDED and the postmortem says LOST 387, so the word
+      // only makes the delta line itself unambiguous. Still 18px
+      // bold (~178px in the wide fallback font, inside the 196px
+      // node spacing). The strand delta draws coral, the rest cream.
       var intPart = (t.interest || 0) > 0 ? ' · INT +' + th.fmt(t.interest) : '';
       var deltaTxt, deltaColor = th.C.cream;
       if (isStrand) {
-        deltaTxt = '-' + th.fmt(t.lost) + intPart;
+        deltaTxt = '-' + th.fmt(t.lost) + ' LOST' + intPart;
         deltaColor = th.C.coral;
       } else if (t.label === 'first bank') deltaTxt = '+' + th.fmt(t.delta) + ' FIRST BANK';
       else deltaTxt = '+' + th.fmt(t.delta) + intPart;
       th.text(ctx, deltaTxt, nx, ty + 34, th.font(18, 800), deltaColor, 'center', 'alphabetic');
-      th.text(ctx, 'TOTAL ' + th.fmt(t.total), nx, ty + 58, th.font(15, 700), th.C.tealBright, 'center', 'alphabetic');
+      th.text(ctx, 'TOTAL ' + th.fmt(t.total), nx, ty + 58, th.font(16, 700), th.C.tealBright, 'center', 'alphabetic');
     }
 
     // Postmortem.
@@ -216,7 +219,7 @@
       gx += 258;
     }
     th.button(ctx, 900, 550, 310, 115, 'NEW VOYAGE [R]', 'PLAY AGAIN · BEAT ' + th.fmt(banked) + ' CHARTS',
-      { fill: th.C.gold, stroke: th.C.gold, labelSize: 24, labelColor: th.C.ink, subSize: 12, subColor: th.C.inkSoft, radius: 12 });
+      { fill: th.C.gold, stroke: th.C.gold, labelSize: 24, labelColor: th.C.ink, subSize: 13, subColor: th.C.inkSoft, radius: 12 });
 
     // Rival standings strip (fix 5): the rival sim's final standings +
     // last-sol status, in the free strip under the bottom row (y 672-712).

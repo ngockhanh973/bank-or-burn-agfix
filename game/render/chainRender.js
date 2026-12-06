@@ -13,6 +13,11 @@
       var ship = (state && state.ship) || { x: 520, y: 420, heading: -0.35 };
       var t = (state && state.time) || 0;
       var pulse = 1 + 0.06 * Math.sin(t * 4);
+      // P4: the staged ship draws 1.4x (shipRender), so the chain
+      // trail scales with it — same factor, same modes — or the first
+      // links would sit under the longer hull. Live play keeps S = 1.
+      var staged = !!(state && (state.mode === 'thesis' || state.mode === 'stranded'));
+      var S = staged ? 1.4 : 1;
 
       // Trail: one link per level, strung behind the ship along the
       // opposite of its heading, with a slight sag and stagger.
@@ -20,10 +25,10 @@
       var px = -hy, py = hx; // perpendicular for the sag
       ctx.save();
       ctx.strokeStyle = '#f5b942';
-      ctx.lineWidth = 5;
+      ctx.lineWidth = 5 * S;
       ctx.lineCap = 'round';
       for (var i = 0; i < chain; i++) {
-        var d = 92 + i * 26;
+        var d = (92 + i * 26) * S;
         var sag = Math.sin(i * 0.9 + t * 2) * 6;
         var lx = ship.x - hx * d + px * sag;
         var ly = ship.y - hy * d + py * sag;
@@ -32,7 +37,7 @@
         ctx.rotate((ship.heading || 0) + (i % 2 ? Math.PI / 2.6 : -Math.PI / 2.6));
         ctx.globalAlpha = 0.55 + 0.45 * (1 - i / Math.max(chain, 1));
         ctx.beginPath();
-        ctx.ellipse(0, 0, 11, 6.5, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, 11 * S, 6.5 * S, 0, 0, Math.PI * 2);
         ctx.stroke();
         ctx.restore();
       }
@@ -73,15 +78,22 @@
       // name by 63px (cosmeticCheck before/after diff).
       // Dark outline (05/12): the pale caption washes out where the
       // bright ringed planet / orbit ring passes behind it.
-      ctx.save();
-      ctx.font = 'bold 12px Georgia, serif';
-      ctx.textAlign = 'center';
-      ctx.lineWidth = 3;
-      ctx.strokeStyle = 'rgba(8,20,24,0.9)';
-      ctx.strokeText('C H A I N', ship.x, ship.y - 36);
-      ctx.fillStyle = 'rgba(242,232,213,0.9)';
-      ctx.fillText('C H A I N', ship.x, ship.y - 36);
-      ctx.restore();
+      // P4: skipped in the staged shots — the 1.4x mast reaches -45,
+      // straight through the caption's band, and at 12px the caption
+      // is ~3.6px at judging size (unreadable anyway). The 44px "x6"
+      // above the ship already carries the chain at that size. Live
+      // play keeps the caption.
+      if (!staged) {
+        ctx.save();
+        ctx.font = 'bold 12px Georgia, serif';
+        ctx.textAlign = 'center';
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = 'rgba(8,20,24,0.9)';
+        ctx.strokeText('C H A I N', ship.x, ship.y - 36);
+        ctx.fillStyle = 'rgba(242,232,213,0.9)';
+        ctx.fillText('C H A I N', ship.x, ship.y - 36);
+        ctx.restore();
+      }
     }
   };
 

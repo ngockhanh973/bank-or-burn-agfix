@@ -3,8 +3,8 @@
 // Measured from shot 1 (1280x720): panel x 745-1265 (520 wide),
 // y 590-700 (110 tall), dark teal fill. 4 columns x 2 rows, cell
 // ~122 wide x 48 tall, gap 8, first cell at x 753, y 598.
-//   Key 15px bold gold, centred in the top half of the cell;
-//   label 11px cream, centred in the bottom half.
+//   Key 16px bold gold, centred in the top half of the cell;
+//   label 12px cream, centred in the bottom half. (P4: was 15/11px.)
 //   Row 1: W Thrust · A/D Turn · S Brake · SPACE Scan Ping
 //   Row 2: F Dock / Bank · M Star Chart · 1-3 Buy Refit · P/R Pause / New
 // The key list is the fixed control scheme (DESIGN v2 §5c); the only
@@ -47,8 +47,11 @@
         stroke: isDown ? th.C.gold : 'rgba(245, 185, 66, 0.35)',
         strokeWidth: isDown ? 2 : 1, radius: 7, shadow: false
       });
-      th.text(ctx, k.key, cx + cellW / 2, cy + 21, th.font(15, 800), th.C.gold, 'center', 'alphabetic');
-      th.text(ctx, k.label, cx + cellW / 2, cy + 39, th.font(11, 600), th.C.cream, 'center', 'alphabetic');
+      // P4 (verdict L10): the grid was the last 11px type on shot 1.
+      // Keys 15 -> 16px, labels 11 -> 12px — the widest label
+      // ("Pause / New", ~62px at 12px) still fits the 122px cell.
+      th.text(ctx, k.key, cx + cellW / 2, cy + 21, th.font(16, 800), th.C.gold, 'center', 'alphabetic');
+      th.text(ctx, k.label, cx + cellW / 2, cy + 39, th.font(12, 600), th.C.cream, 'center', 'alphabetic');
     }
   }
 

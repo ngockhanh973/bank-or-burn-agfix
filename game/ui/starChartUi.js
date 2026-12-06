@@ -339,6 +339,42 @@
         ctx.beginPath(); ctx.arc(cx, cy, 18, 0, Math.PI * 2);
         ctx.strokeStyle = 'rgba(245, 185, 66, 0.4)'; ctx.lineWidth = 1.5; ctx.stroke();
         ctx.restore();
+        // P4 (verdict L10): Completeness split 1-1 — the player's
+        // ship was only a gold ring on the chart while the rival got
+        // a ship marker on the site they took. The current system now
+        // carries the ship itself: a 34px gold dart (bigger than the
+        // rival's 21px triangle) pointing along the selected route
+        // toward its target, on a soft gold glow, with a "YOU" label
+        // tucked left of it. Clearances, measured on the staged
+        // shot 2 (Brinegate at ~186,353): the nose stops 3px below
+        // the "Brinegate (2)" label, "YOU" ends 6px before the tail
+        // and 4px above the "Saltsplre Haven (0)" label, and the
+        // glow top clears the "LOST TO FOG" label. No state read
+        // beyond the route target already computed above.
+        var aim = -0.32;
+        if (tgt) aim = Math.atan2(sy(tgt) - cy, sx(tgt) - cx);
+        ctx.save();
+        var sg = ctx.createRadialGradient(cx, cy, 0, cx, cy, 24);
+        sg.addColorStop(0, 'rgba(245, 185, 66, 0.25)');
+        sg.addColorStop(1, 'rgba(245, 185, 66, 0)');
+        ctx.fillStyle = sg;
+        ctx.beginPath(); ctx.arc(cx, cy, 24, 0, Math.PI * 2); ctx.fill();
+        ctx.translate(cx, cy);
+        ctx.rotate(aim);
+        ctx.beginPath();
+        ctx.moveTo(17, 0);
+        ctx.lineTo(-10, -7);
+        ctx.lineTo(-14, -3);
+        ctx.lineTo(-14, 3);
+        ctx.lineTo(-10, 7);
+        ctx.closePath();
+        ctx.fillStyle = th.C.gold;
+        ctx.fill();
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = th.C.cream;
+        ctx.stroke();
+        ctx.restore();
+        th.text(ctx, 'YOU', cx - 22, cy + 5, th.font(14, 800), th.C.gold, 'right', 'alphabetic');
       }
     }
 

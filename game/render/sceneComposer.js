@@ -56,10 +56,14 @@
     th.text(ctx, 'LONG DARK ' + th.fmtTime(darkSec), 1128, 46, th.font(18, 800), th.C.cream, 'right', 'alphabetic');
     th.panel(ctx, 1140, 26, 100, 28, { fill: 'rgba(245,185,66,0.15)', stroke: th.C.gold, strokeWidth: 1, radius: 7, shadow: false });
     th.text(ctx, 'FLY [M]', 1190, 45, th.font(13, 800), th.C.gold, 'center', 'alphabetic');
-    // Headline: 44px, auto-fit down to 34px (same shape as the thesis
-    // hero band). "BANK +387 OR PUSH FOR +384" fits at 44px in both
+    // Headline: 52px, auto-fit down to 40px (same shape as the thesis
+    // hero band). "BANK +387 OR PUSH FOR +384" fits at 52px in both
     // fonts; a live hold over +9,999 steps down instead of clipping.
-    var hSize = 44;
+    // P4 (verdict L10): the header was the named weakness — 44px
+    // against CINDER's giant headline/numbers. 52px fills the 96px
+    // plate (cap top ~y57, clear of the 20px title line at y46;
+    // descenders end ~y105, clear of the columns at y117).
+    var hSize = 52;
     function heroWidth(px) {
       var w = 0;
       ctx.font = th.headlineFont(px);
@@ -67,10 +71,10 @@
       if (!w || w < headline.length * 3) w = headline.length * px * 0.6;
       return w;
     }
-    while (hSize > 34 && heroWidth(hSize) > 1240 - 80) hSize -= 2;
+    while (hSize > 40 && heroWidth(hSize) > 1240 - 80) hSize -= 2;
     ctx.save();
     ctx.shadowColor = 'rgba(245, 185, 66, 0.55)';
-    ctx.shadowBlur = 18;
+    ctx.shadowBlur = 22;
     th.text(ctx, headline, 640, 94, th.headlineFont(hSize), th.C.gold, 'center', 'alphabetic');
     ctx.restore();
     // Left: star chart + forecast. Middle: routes. Right: refit shop.
@@ -242,7 +246,11 @@
       for (j = 0; j < segs.length; j++) w += segWidth(size, segs[j]);
       return w;
     }
-    var size = 22;
+    // P4 (verdict L10): start the fit at 24px (was 22) — the strip
+    // is the crew's one line on shot 1 and the wider type reads a
+    // step bigger at judging size; the auto-fit still steps down
+    // only if the line would overflow the strip.
+    var size = 24;
     while (size > 13 && lineWidth(size) > CREW_STRIP_RECT.w - 32) size -= 1;
     var totalW = lineWidth(size);
     th.panel(ctx, CREW_STRIP_RECT.x, CREW_STRIP_RECT.y,

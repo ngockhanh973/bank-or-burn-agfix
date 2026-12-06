@@ -3,7 +3,7 @@
 // P2 (verdict L8): the cards were the densest small text on shot 2 —
 // six rows per card at 11-16px, unreadable at 384x240. Each card now
 // has FOUR rows: title 18px, target 16px, ONE big next-find line
-// ("NEXT FIND" 13px over "+384" 40px gold + kind/fog suffix 14px),
+// ("NEXT FIND" 13px over "+384" 44px gold + kind/fog suffix 14px),
 // costs 14px, button. The "RISK · ◆ BEACON" line and the 10px
 // "Spends..." note are gone — the fog tier lives in the big line's
 // suffix and the beacon is on the star chart, so nothing the player
@@ -45,8 +45,8 @@
     // Live state routes use {id, label, fogTier} (no key/name/fogMult);
     // staged defaults use {key, name, fogMult}. Normalise both shapes.
     // LAYOUT P2 (verdict L8): four rows, not six. Title 18px (y+26),
-    // target 16px (y+52), "NEXT FIND" 13px label (y+76) over the big
-    // number 40px gold (baseline y+108) with the kind + fog suffix
+    // target 16px (y+52), "NEXT FIND" 13px label (y+74) over the big
+    // number 44px gold (baseline y+108) with the kind + fog suffix
     // 14px on the same baseline, costs 14px (y+130), button 32 tall
     // (y+h-40, ends 8px clear of the card bottom). The big number is
     // the whole card: at 384x240 it reads as ~12px, the only route
@@ -85,14 +85,17 @@
       th.font(titleSize, 800), TITLE_COLORS[i % 3], 'left', 'alphabetic');
     th.text(ctx, '-> ' + r.target + ' (' + r.sites + ' sites)', x + 14, y + 52,
       th.font(16, 800), th.C.cream, 'left', 'alphabetic');
-    // The big next-find line: label above, value 40px, kind + fog
+    // The big next-find line: label above, value 44px, kind + fog
     // tier as a 14px suffix on the same baseline. The suffix is
     // measured off the number so it never overlaps in the wide
-    // fallback font ("+624" 40px + " WONDER · FOG T5 (x2.00)" fits
+    // fallback font ("+624" 44px + " WONDER · FOG T5 (x2.00)" fits
     // the 287px inner width; the longest live value "+9,999" steps
-    // the number down to 34px instead of clipping).
+    // the number down to 34px instead of clipping). P4 (verdict
+    // L10): 40 -> 44px — the route numbers are the decision's other
+    // big read after the header; the "NEXT FIND" label moves up 2px
+    // so the taller caps clear it.
     var bigVal = th.fmtSigned(r.nextFind);
-    var bigSize = 40;
+    var bigSize = 44;
     var suffix = (r.kind ? r.kind.toUpperCase() + ' · ' : '') + 'FOG T' + r.fogTier +
       ' (x' + Number(fogMult).toFixed(2) + ')';
     function textWidth(s, f, px) {
@@ -105,13 +108,13 @@
     // Both parts measured in the real font (the VM has no Trebuchet,
     // so the fallback width is the real width): the number steps down
     // only when number + gap + suffix truly exceed the 263px inner
-    // width. Staged "+384" + "RELIC · FOG T5 (x2.00)" fits at 40px.
+    // width. Staged "+384" + "RELIC · FOG T5 (x2.00)" fits at 44px.
     var suffixW = textWidth(suffix, th.font(14, 700), 14);
     function bigWidth(px) {
       return textWidth(bigVal, th.headlineFont(px), px);
     }
     while (bigSize > 30 && bigWidth(bigSize) + 10 + suffixW > w - 28) bigSize -= 2;
-    th.text(ctx, 'NEXT FIND', x + 14, y + 76, th.font(13, 800), th.C.gold, 'left', 'alphabetic');
+    th.text(ctx, 'NEXT FIND', x + 14, y + 74, th.font(13, 800), th.C.gold, 'left', 'alphabetic');
     th.text(ctx, bigVal, x + 14, y + 108, th.headlineFont(bigSize),
       taken ? th.C.muted : th.C.gold, 'left', 'alphabetic');
     th.text(ctx, suffix, x + 14 + bigWidth(bigSize) + 10, y + 108,

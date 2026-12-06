@@ -12,17 +12,23 @@
 // ONE headline at 64px + ONE sub-line at 24px. Live play keeps
 // topBar/oneRuleBanner/decisionBanner pixel-identical (sceneComposer
 // gates this module to state.mode === 'thesis').
-//   Headline 64px gold (auto-fit down to 44px), centred, 1 line:
+//   Headline 74px gold (auto-fit down to 54px), centred, 1 line:
 //     "BANK +387 OR BURN FOR +189" — the dilemma itself, with both
 //     numbers in it: bank the hold safe now, or burn charts chasing
 //     one more find. Every number comes from state (hold.charts,
 //     nextFind); fallbacks are the ARCHITECTURE thesis ref.
-//   Sub-line 24px cream, centred, 1 line:
+//   Sub-line 28px cream, centred, 1 line:
 //     "CHAIN x6 · BANKED 775/1,000 · INTEREST +29 · STRAND -387" —
 //     chain, banked vs the 1,000 goal, interest earned so far
 //     (mechanic #5: banked grows +2%/sol — the bank-early payoff,
 //     in the same glance as the dilemma), and what a strand costs
 //     (the hold at risk).
+// P4 (verdict L10): Title/300px lost BOTH legs margin 1 — the shot
+// was still dense small type and the headline, though 64px, did not
+// read in one glance against CINDER's giant headline + numbers.
+// Headline 64 -> 74px (auto-fit floor 54), sub 24 -> 28px; the rule
+// drops 4px so the taller headline's descenders clear it. No number
+// moves: the strings are built from the same state fields.
 // Geometry (1280x720): plate x 24-1256 (1232 wide), y 14-164 (150
 // tall), dark fill + gold 2px border. It ends 4px clear of the fog
 // front label plate (fogRender.drawWall starts it at y 168) and well
@@ -61,11 +67,11 @@
       fill: 'rgba(6, 28, 27, 0.94)', stroke: th.C.gold, strokeWidth: 2, radius: 14
     });
 
-    // Headline: start at 64px, step down only if the line would run
+    // Headline: start at 74px, step down only if the line would run
     // past the plate in the widest fallback font (same auto-fit shape
     // as the crew strip in sceneComposer). The shot-1 line fits at
-    // 64px in Trebuchet (~900px) and in the fallback (~1,040px).
-    var size = 64;
+    // 72px in Trebuchet (~1,010px) and in the fallback (~1,150px).
+    var size = 74;
     function headlineWidth(px) {
       var w = 0;
       ctx.font = th.headlineFont(px);
@@ -73,7 +79,7 @@
       if (!w || w < headline.length * 3) w = headline.length * px * 0.6;
       return w;
     }
-    while (size > 44 && headlineWidth(size) > W - 80) size -= 2;
+    while (size > 54 && headlineWidth(size) > W - 80) size -= 2;
 
     ctx.save();
     ctx.shadowColor = 'rgba(245, 185, 66, 0.55)';
@@ -86,12 +92,12 @@
     ctx.strokeStyle = th.C.gold;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(CX - 200, Y + 94);
-    ctx.lineTo(CX + 200, Y + 94);
+    ctx.moveTo(CX - 200, Y + 98);
+    ctx.lineTo(CX + 200, Y + 98);
     ctx.stroke();
     ctx.restore();
 
-    th.text(ctx, sub, CX, Y + 126, th.font(24, 800), th.C.cream, 'center', 'alphabetic');
+    th.text(ctx, sub, CX, Y + 128, th.font(28, 800), th.C.cream, 'center', 'alphabetic');
 
     // Debug read-back for the capture harness.
     try { root.BOB._thesisHero = { fontPx: size, headline: headline, sub: sub }; } catch (e) {}

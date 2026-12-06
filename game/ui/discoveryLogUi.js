@@ -14,7 +14,16 @@
   root.BOB = root.BOB || {};
   root.BOB.ui = root.BOB.ui || {};
 
-  var X = 16, Y = 595, W = 384, H = 105;
+  var X = 16, Y = 595, W = 460, H = 105;
+// P4 (verdict L10): the log was the densest small type left on shot 1
+// (13px lines, 11px quote — ~4px at judging size). Panel widens
+// 384 -> 460 into empty nebula (the nearest art, the +189 glint at
+// x~560, stays clear), lines go 13 -> 15px, header 13 -> 14px, quote
+// 11 -> 12px. The longest staged line ("S4 Hollow Star Sextant
+// Crate +180 at chain x5", ~374px at 15px) fits the 422px inner
+// width; the quote ("The fog took the last runner at chain x7.",
+// ~284px at 12px italic) fits the 320px between header and edge.
+// No line is cut: the text comes from state.log unchanged.
   var DEFAULT_LINES = [
     'S4 Feat: ATLAS BURNER (29/60)',
     'S4 Burned 1 chart -> Brinegate (T4)',
@@ -39,14 +48,14 @@
       fill: th.C.panelDark, stroke: 'rgba(245, 185, 66, 0.4)',
       strokeWidth: 1.2, radius: 10, shadow: false
     });
-    th.smallCaps(ctx, 'DISCOVERY LOG', X + 12, Y + 19, 13, th.C.gold, 'left');
+    th.smallCaps(ctx, 'DISCOVERY LOG', X + 12, Y + 19, 14, th.C.gold, 'left');
     // Story callout on the header row. Right-aligned when it fits;
     // a longer override is truncated from the RIGHT with an ellipsis
     // so its beginning stays visible (right-align + clip used to cut
     // the beginning off at the left). The clip rect stays as a
     // backstop only; the explicit truncation is what keeps the text
     // inside the panel.
-    var quoteFont = 'italic 11px "Trebuchet MS", Verdana, sans-serif';
+    var quoteFont = 'italic 12px "Trebuchet MS", Verdana, sans-serif';
     var quoteX0 = X + 128, quoteX1 = X + W - 12;
     ctx.save();
     ctx.beginPath(); ctx.rect(quoteX0, Y + 4, W - 140, 20); ctx.clip();
@@ -63,7 +72,7 @@
     var i, y;
     for (i = 0; i < recent.length; i++) {
       y = Y + 43 + i * 22;
-      th.text(ctx, '•', X + 12, y, th.font(13, 800), th.C.gold, 'left', 'alphabetic');
+      th.text(ctx, '•', X + 12, y, th.font(15, 800), th.C.gold, 'left', 'alphabetic');
       // Fix 3-4: discoveryLog.add stores {sol, text} objects, not
       // strings — String(entry) used to draw "[object Object]" for
       // every find / feat / fog-swallow line in live play. Render the
@@ -71,7 +80,7 @@
       // unshifts) draw unchanged.
       var entry = recent[i];
       var line = (entry && typeof entry === 'object') ? (entry.text || '') : entry;
-      th.text(ctx, String(line), X + 26, y, th.font(13, 600), th.C.cream, 'left', 'alphabetic');
+      th.text(ctx, String(line), X + 26, y, th.font(15, 600), th.C.cream, 'left', 'alphabetic');
     }
   }
 
