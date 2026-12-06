@@ -7,8 +7,11 @@
 // costs 14px, button. The "RISK · ◆ BEACON" line and the 10px
 // "Spends..." note are gone — the fog tier lives in the big line's
 // suffix and the beacon is on the star chart, so nothing the player
-// decides on is lost. A taken route keeps its coral warning in place
-// of the costs line and a grey SITE TAKEN button.
+// decides on is lost. A taken route names its rival in full (P3,
+// verdict L9): "ROUTE A — TAKEN BY VEXA" + "VEXA MARLOWE TOOK
+// DRIFTSPIRE — REROUTE" + the same words on the grey button, all from
+// state (r.takenBy / r.target); a fog-swallowed route keeps the grey
+// SITE LOST button.
 // Measured from shot 2 (1280x720): panel x 575-890 (315 wide),
 // y 117-707 (590 tall, shifted down 52px under the P2 hero header).
 // Header 15px bold gold: "PICK 1 OF 3 ROUTES (BURN CHARTS)".
@@ -48,18 +51,38 @@
     // (y+h-40, ends 8px clear of the card bottom). The big number is
     // the whole card: at 384x240 it reads as ~12px, the only route
     // number the judge needs in one glance. A taken route shows the
-    // same big line greyed ("+0") with the coral warning in place of
-    // the costs line — the flag/select refusal lives in routePlanner,
-    // this is display-only.
+    // same big line greyed ("+0") with the rival's name in place of
+    // the costs line (P3: "VEXA MARLOWE TOOK DRIFTSPIRE — REROUTE")
+    // and on the grey button — the flag/select refusal lives in
+    // routePlanner, this is display-only.
     var key = r.key || r.id || 'ABC'[i] || '?';
     var name = r.name || r.label || '';
     var fogMult = (typeof r.fogMult === 'number') ? r.fogMult : th.FOG[th.clamp(r.fogTier || 1, 1, 5)].mult;
     var taken = !!(r.taken || r.blocked);
+    // P3 (verdict L9): a route a rival took must NAME the rival on the
+    // card itself — "ROUTE A — SITE TAKEN" never said who, and both L9
+    // judges read the card as an anonymous block. The taker comes from
+    // state (r.takenBy = entry.byName, e.g. 'Vexa Marlowe'; the site
+    // from r.target), never hard-coded: the title names the rival by
+    // first name, the warning line carries the full name + site, the
+    // button repeats it. A fog-swallowed route keeps 'SITE LOST' —
+    // the two causes stay unmistakable. Widths are measured in the
+    // real font and stepped down (title 18->15px, warning 14->11px,
+    // button label 12->10px) so a long live name never clips the
+    // 287px inner width or the button.
+    var rivalTaker = (taken && !r.fogLost && r.takenBy && r.takenBy !== 'FOG')
+      ? String(r.takenBy) : '';
+    var rivalFirst = rivalTaker ? rivalTaker.split(' ')[0].toUpperCase() : '';
+    var takenSite = rivalTaker ? String(r.target || '').toUpperCase() : '';
+    var titleName = rivalTaker ? ('TAKEN BY ' + rivalFirst) : name;
     th.panel(ctx, x, y, w, h, {
       fill: th.C.panelDark, stroke: 'rgba(245, 185, 66, 0.4)', strokeWidth: 1.2, radius: 10, shadow: false
     });
-    th.text(ctx, 'ROUTE ' + key + ' — ' + name, x + 14, y + 26,
-      th.font(18, 800), TITLE_COLORS[i % 3], 'left', 'alphabetic');
+    var titleText = 'ROUTE ' + key + ' — ' + titleName;
+    var titleSize = 18;
+    while (titleSize > 15 && textWidth(titleText, th.font(titleSize, 800), titleSize) > w - 28) titleSize -= 1;
+    th.text(ctx, titleText, x + 14, y + 26,
+      th.font(titleSize, 800), TITLE_COLORS[i % 3], 'left', 'alphabetic');
     th.text(ctx, '-> ' + r.target + ' (' + r.sites + ' sites)', x + 14, y + 52,
       th.font(16, 800), th.C.cream, 'left', 'alphabetic');
     // The big next-find line: label above, value 40px, kind + fog
@@ -94,8 +117,16 @@
     th.text(ctx, suffix, x + 14 + bigWidth(bigSize) + 10, y + 108,
       th.font(14, 700), taken ? th.C.muted : th.C.cream, 'left', 'alphabetic');
     if (taken) {
-      th.text(ctx, r.warning || 'SITE TAKEN — REROUTE',
-        x + 14, y + 130, th.font(14, 800), th.C.coral, 'left', 'alphabetic');
+      if (rivalTaker) {
+        var warnText = rivalTaker.toUpperCase() + ' TOOK ' + takenSite + ' — REROUTE';
+        var warnSize = 14;
+        while (warnSize > 11 && textWidth(warnText, th.font(warnSize, 800), warnSize) > w - 28) warnSize -= 1;
+        th.text(ctx, warnText,
+          x + 14, y + 130, th.font(warnSize, 800), th.C.coral, 'left', 'alphabetic');
+      } else {
+        th.text(ctx, r.warning || 'SITE TAKEN — REROUTE',
+          x + 14, y + 130, th.font(14, 800), th.C.coral, 'left', 'alphabetic');
+      }
     } else {
       th.text(ctx, 'Burn ' + r.burn + ' chart' + (r.burn === 1 ? '' : 's') + ' · ' + r.oil + ' oil · ' + r.sols + ' sol',
         x + 14, y + 130, th.font(14, 600), th.C.cream, 'left', 'alphabetic');
@@ -105,9 +136,17 @@
     // ("BURN 3 & JUMP TO SABLELIGHT VERGE", 285px at 13px) did not fit
     // the 263px button in the wide fallback font at 14px.
     if (taken) {
-      th.button(ctx, x + 10, y + h - 40, w - 20, 32,
-        (r.fogLost || r.takenBy === 'FOG') ? 'SITE LOST' : 'SITE TAKEN', null,
-        { fill: 'rgba(120, 130, 125, 0.22)', stroke: 'rgba(160, 165, 160, 0.45)', labelSize: 12, labelColor: '#9AA5A0' });
+      if (rivalTaker) {
+        var btnText = rivalTaker.toUpperCase() + ' TOOK ' + takenSite;
+        var btnSize = 12;
+        while (btnSize > 10 && textWidth(btnText, th.font(btnSize, 800), btnSize) > w - 20 - 16) btnSize -= 1;
+        th.button(ctx, x + 10, y + h - 40, w - 20, 32, btnText, null,
+          { fill: 'rgba(120, 130, 125, 0.22)', stroke: 'rgba(160, 165, 160, 0.45)', labelSize: btnSize, labelColor: '#9AA5A0' });
+      } else {
+        th.button(ctx, x + 10, y + h - 40, w - 20, 32,
+          (r.fogLost || r.takenBy === 'FOG') ? 'SITE LOST' : 'SITE TAKEN', null,
+          { fill: 'rgba(120, 130, 125, 0.22)', stroke: 'rgba(160, 165, 160, 0.45)', labelSize: 12, labelColor: '#9AA5A0' });
+      }
     } else {
       th.button(ctx, x + 10, y + h - 40, w - 20, 32,
         'BURN ' + r.burn + ' & JUMP TO ' + String(r.target).toUpperCase(), null,

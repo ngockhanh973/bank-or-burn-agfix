@@ -300,6 +300,37 @@
         }
         th.text(ctx, tLabel, tPick.x, tPick.y, th.font(15, 800), tColor, tPick.align, 'alphabetic');
         placedLabels.push(tPick.box);
+        // P3 (verdict L9): the rival is not just a label — a ship
+        // marker in the rival's own colour sits on the chart at the
+        // site they took. Small triangle pointing at the site, tucked
+        // 13px left of the TAKEN BY label: neighbouring labels keep a
+        // 24px clearance (labelFree), so the 21px marker never touches
+        // one. Colour from rivalNames by the taken entry's id
+        // ('vexa' -> #E4572E); a fog swallow gets no ship, only words.
+        if (!tk.fog) {
+          var rivalRec = null;
+          try {
+            if (root.BOB.rivalNames && root.BOB.rivalNames.byId) {
+              rivalRec = root.BOB.rivalNames.byId(tk.by);
+            }
+          } catch (e) { rivalRec = null; }
+          var shipCol = (rivalRec && rivalRec.color) || th.C.coral;
+          var labLeft = tPick.align === 'center' ? (cx - tw / 2)
+            : (tPick.align === 'left' ? (cx + 12) : (cx - 12 - tw));
+          var tx = labLeft - 13, ty = tPick.y - 5;
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(tx - 6, ty + 6);
+          ctx.lineTo(tx - 6, ty - 6);
+          ctx.lineTo(tx + 8, ty);
+          ctx.closePath();
+          ctx.fillStyle = shipCol;
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = th.C.cream;
+          ctx.stroke();
+          ctx.restore();
+        }
       }
       if (s.current) {
         ctx.save();

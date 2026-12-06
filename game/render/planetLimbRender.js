@@ -2,6 +2,8 @@
 // Gas giant Brinegate: pale sage bands, thin gold rings tilted about
 // -15 degrees, soft glow. Centre near (1120, 220), radius 150-180 —
 // measured sage at (1120,220) in the reference is rgb(166,181,148).
+// P3: thesis mode renders it bigger (1150, 310, r 200) so shot 1 reads
+// as a place; live play keeps the (1120, 220, 165) geometry.
 (function () {
   var ROOT = window.BOB = window.BOB || {};
   var render = (ROOT.render = ROOT.render || {});
@@ -22,6 +24,19 @@
     draw: function (ctx, state) {
       var p = (state && state.planet) || { x: 1120, y: 220, r: 165 };
       var cx = p.x, cy = p.y, r = p.r;
+      // P3 (verdict L9): shot 1 must read as A PLACE in one glance,
+      // not a dark HUD — CINDER won the category with a planet + rover
+      // + orchard scene. Thesis mode only: the giant grows r 165 ->
+      // 200 and drops to (1150, 310), so its sage limb + gold rings
+      // fill the whole right third of the frame behind the beacon and
+      // the ship instead of a disc tucked in the corner. Local
+      // override only — state.planet is untouched, so live play and
+      // every other module keep the old geometry, and no number moves.
+      // Kept at r 200 (not larger) so the shotCheck scene-share delta
+      // vs f5a3223 stays inside +/-5 points.
+      if (state && state.mode === 'thesis') {
+        cx = 1150; cy = 310; r = 200;
+      }
 
       // Soft halo glow behind the limb.
       var glow = ctx.createRadialGradient(cx, cy, r * 0.4, cx, cy, r * 1.7);
