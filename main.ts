@@ -451,6 +451,72 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // (oil caps ~y+110, 2px under the big-number baseline; baseline 5px
 // clear of the button), visible in the P27-vs-P28 side-by-side, no
 // crowding; route A title still steps down to 18px as before.
+// P29 (verdict L37, display-only, no number moves): P28 WINS 2-0 vs
+// CINDER ATLAS (leg 1 margin 2 net +6, leg 2 margin 3 net +10) but
+// Title still loses BOTH legs (-2/-1; leg 2 says narrowed from -2,
+// leg 1 says not yet). Both judges point the same way: (i) separate
+// refit/forecast from the route cards on shot 2; (ii) a bigger/cleaner
+// shot-1 headline. Depth splits 1-1 (leg 1 -1: CINDER has more modes
+// — orbit + rover; leg 2 +1) — NO second play mode (too big, outside
+// display-only). DIVERGENCE (not reopened): standings #3 (848) — leg 1
+// L37 reads it partly clipped at the bottom edge, leg 2 reads it;
+// 2/3 recent judges read it; strip was shortened in P26. DO NOT touch
+// standings in P29.
+// Scope (a) SEPARATE THE ROUTE BLOCK (shot 2 only). Baseline measured
+// on the fresh P28 capture (bob-shots-p29-base, PNG->JPG q91, 0.3x =
+// 384x240; region ink reproduces P28 exactly: route panel 17.94%,
+// whole shot 2 14.09%, decision JPG 234,094 B): the gutters between
+// columns are EMPTY (0.00% bright ink left + right) — nothing bridges
+// them — but the route panel's frame does NOT read: its fill
+// rgba(6,28,27,0.55) blends to ~(8,29,31), indistinguishable from the
+// screen bg #0B1E24 (11,30,36), and its 1.5px / 0.5-alpha gold stroke
+// blends to ~(96,86,42) — at 0.3x a 1.5px line is 0.45px, so the three
+// cards float in one dark mass with the cream forecast + gold BANK NOW
+// button instead of reading as ONE decision block. Warm-edge share
+// (R>90, R-B>40, full-res PNG): route left/right edges 64.92% (the
+// 1.5px stroke inside a 3px strip), top edge 32.70% (stroke sits on
+// rows y116-117, not y117-119), bottom edge ~R85 (just under the R90
+// threshold — present but dim). Step 1 (this build): route panel
+// stroke rgba(245,185,66,0.5) -> 0.95 alpha, strokeWidth 1.5 -> 2px
+// (blends to ~(234,176,63) — a visible gold frame at 0.3x), fill
+// UNCHANGED; plus a 2px gold rule rgba(245,185,66,0.65) at y601,
+// x28-548, in the 8px gap between the star chart bottom (y597) and
+// the forecast top (y605) — the forecast's own band boundary (the gap
+// measures 0.00% bright ink today). Step 2 ONLY if the 384x240
+// eye-check says the block still does not read: lighten the route
+// panel fill to a real tray (e.g. rgba(20,62,58,0.92), clearly above
+// both the bg and the cards' panelDark (8,38,36,0.92)). Forecast keeps
+// its cream + header + 2 lines (merging the 2 lines would need ~13px
+// to fit 492px — worse); refit panel untouched (its weaker frame is
+// the point — the decision block is THE framed block). Revert step 1
+// if the after-capture does not read clearly faster at 384x240.
+// Scope (b) HEADLINE +189 — EVALUATED, REFUSED WITH MEASUREMENTS
+// (bob-measure-headline-p29.mjs, real font, 0 console errors). P26
+// already refused shrinking small text around the headline (formula
+// plate + crew strip are decision-referred); P29 tests the one
+// remaining direction, +189 122px up one step: rendered 122/68,
+// claimWidth 1031.7px in the 1232px limit (200.3px headroom — width
+// is NOT binding). The binding constraints are vertical: plate
+// y14-146 (inner top y16), claim baseline Y+92 = 106, sub-line
+// "BANK +387 HOLD OR BURN +189" 40px baseline Y+126 = 140, caps top
+// y112 (ascent 28px). At 122px the number's cap top is y20 — exactly
+// 4px inside the plate (P18's margin) and 6px clear of the sub-line
+// caps. 124px -> cap top y19, plateClear 3px (breaks the 4px rule);
+// 126px -> 1px; 128px -> 0px; 130px -> -1px (past the inner top).
+// Baseline-down variant (130px, baseline 106 -> 114): plateClear 7px
+// but subClear -2px — the number's bottom (114) overlaps the
+// sub-line caps (112) across the 88px x-overlap with the sub-line's
+// own "+189" tail. Shrinking the sub-line to buy room is out of
+// scope (it trades one read for another: 38px still gives -0.6px,
+// 36px gives 1px). Ship (~y292, ~146px below the band) and crew
+// strip (thesis y598, ~452px) are non-binding. NO CODE for (b).
+// Untouched in P29: every number/mechanic; glint anchor (780,470);
+// formula plate 740x96/30px; ship 1.84x; TOTAL timeline 30px/teal
+// #A9EAD9 (current 225/467/760/775/1.007/1.299 — NEVER the old row
+// 225/462/746/746/962/1.234); FINDS/TOTAL hero; "1,299"/"CHARTS
+// BANKED"; crew strip; wreck; standings strip; banner STRANDED; oil
+// values (6/4) and oil 36px from P28; refit panel; route card
+// geometry (x575-890, cards 177 tall, gap 8).
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,

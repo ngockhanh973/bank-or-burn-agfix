@@ -211,8 +211,15 @@
     if (!th) return;
     rect = rect || { x: X, y: Y, w: W, h: H };
     var routes = th.arr(state, ['routes'], null) || DEFAULT_ROUTES;
+    // P29 (verdict L37): the route panel frame is the decision
+    // block's boundary — stroke 1.5px/0.5-alpha -> 2px/0.95-alpha
+    // (blends to ~(234,176,63), a visible gold frame at 384x240;
+    // the old 0.5 stroke blended to ~(96,86,42), 0.45px at 0.3x)
+    // and the fill stays dark (its 0.55 fill already blends to the
+    // screen bg — the frame, not the fill, does the grouping; a
+    // lighter tray fill is step 2, only if the eye-check needs it).
     th.panel(ctx, rect.x, rect.y, rect.w, rect.h, {
-      fill: 'rgba(6, 28, 27, 0.55)', stroke: 'rgba(245, 185, 66, 0.5)', strokeWidth: 1.5, radius: 12
+      fill: 'rgba(6, 28, 27, 0.55)', stroke: 'rgba(245, 185, 66, 0.95)', strokeWidth: 2, radius: 12
     });
     // Header stays 14px: 311px in the wide fallback font at 15px,
     // 10px past the panel edge — the VM has no Trebuchet MS, so the

@@ -80,6 +80,16 @@
     // Left: star chart + forecast. Middle: routes. Right: refit shop.
     // All three columns start y 117 now (was 65), under the hero header.
     if (U.starChartUi && U.starChartUi.draw) U.starChartUi.draw(ctx, state);
+    // P29 (verdict L37): a 2px gold rule in the 8px gap between the
+    // star chart bottom (y597) and the forecast top (y605) — the
+    // forecast's own band boundary, so the cream panel reads as its
+    // own band below the chart instead of crowding the route column.
+    // Same gold as the cache leader line, rgba(245,185,66,0.65);
+    // the gap measures 0.00% bright ink at 0.3x today.
+    ctx.save();
+    ctx.fillStyle = 'rgba(245, 185, 66, 0.65)';
+    ctx.fillRect(28, 601, 520, 2);
+    ctx.restore();
     if (U.forecastPanelUi && U.forecastPanelUi.draw) U.forecastPanelUi.draw(ctx, state, { x: 28, y: 605, w: 520, h: 96 });
     if (U.routeCardsUi && U.routeCardsUi.draw) U.routeCardsUi.draw(ctx, state);
     if (U.refitShopUi && U.refitShopUi.draw) U.refitShopUi.draw(ctx, state, { x: 905, y: 117, w: 360, h: 380 });
