@@ -34,25 +34,33 @@
       // every other module keep the old geometry, and no number moves.
       // Kept at r 200 (not larger) so the shotCheck scene-share delta
       // vs f5a3223 stays inside +/-5 points.
-      // P15 (verdict L23): BOTH legs lose Title again (-3/-2, worse
-      // than L22) on the same point — shot 1 is a map surrounded by
-      // panels, not a place. The planet grows again, thesis only:
-      // r 200 -> 250, centre (1150, 310) -> (1190, 270), so the disc
-      // bleeds off the top-right corner and its limb + rings fill the
-      // whole right side behind the beacon, the ship and the cache.
-      // Geometry checked before landing: the disc's lower-left limb
-      // stays clear of the beacon tower (edge x ~976 at y 400 vs
-      // tower x 874-926) and of the ship (bow x ~732); the ring's
-      // left tip (~768, 383) stays right of the bow; the ring's lower
-      // arc sweeps y ~410-420, clear of the pool top (y ~448) and of
-      // the SABLELIGHT label; the GOAL plate and Coral Reach label
-      // draw on top of the disc (UI/marker layers), so nothing is
-      // covered. The pool's top-right rim dips ~20-35px into the
-      // disc's lower limb — the pool draws after the planet, so it
-      // reads as foreground ground against the planet, eye-checked
-      // on the capture. Live play keeps (1120, 220, 165).
+      // P17 (verdict L25): Title lost BOTH legs again (-2/-1) on the
+      // same point — shot 1 is still a star chart with panels on 4
+      // sides, and BOTH judges give the same concrete fix: the scene
+      // must fill the frame (nebula/planet), the side panels must go
+      // to one thin bottom band or a faint overlay, and the destination
+      // planet / Brine Cache must be one big shape (~30-40% of the
+      // shot). The planet grows again, thesis only: r 250 -> 290,
+      // centre (1190, 270) -> (1200, 265), so the visible disc grows
+      // to ~19% of the frame and, with the rings sweeping the frame
+      // and the side panels dissolved (fogRender + thesisHeroUi, same
+      // round), the planet + pool + fog wall read as one scene filling
+      // the frame instead of a map in a dashboard. Geometry checked
+      // before landing: the disc's lower-left limb stays clear of the
+      // beacon tower (edge x ~944 at y 400 vs tower x 874-926, ~18px
+      // clear) and of the ship (bow x ~732); the main ring's left tip
+      // (~710, 396) now sits just left of the bow — the ring passes
+      // BEHIND the ship (far layer, ship draws on top), which reads
+      // as depth, not a collision; the ring's lower arc sweeps
+      // y ~441 at x 875, clear of the pool top (y ~448); the GOAL
+      // text (now panel-less) and Coral Reach label draw on top of
+      // the disc, so nothing is covered. The pool's top-right rim
+      // dips further into the disc's lower limb — the pool draws
+      // after the planet, so it still reads as foreground ground
+      // against the planet, eye-checked on the capture. Live play
+      // keeps (1120, 220, 165).
       if (state && state.mode === 'thesis') {
-        cx = 1190; cy = 270; r = 250;
+        cx = 1200; cy = 265; r = 290;
       }
       // P6 brightening is thesis-only (see below); live play keeps
       // every old value pixel-identical.

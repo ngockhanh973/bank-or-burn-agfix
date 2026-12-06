@@ -110,8 +110,11 @@
 // crew strip moved to y 150-178, so the plate drops 16px to keep an
 // 8px gap below it; Coral Reach's label plate ends ~x973, still
 // horizontally clear), one line "GOAL 1,000"
-// (label 20px + number auto-fit from 52px), dark fill + gold 2px
-// border — the win-target anchor, top-right of the scene.
+// (label 20px + number auto-fit from 52px), the win-target anchor,
+// top-right of the scene. P17 (verdict L25): the plate's dark fill +
+// gold border are gone — the text floats on the planet disc with a
+// dark outline + shadow halo, so the right side stops reading as a
+// dashboard column (same words, position and sizes).
 (function () {
   'use strict';
   var root = (typeof window !== 'undefined') ? window : globalThis;
@@ -202,10 +205,12 @@
     // the win target — banked 775 / 1,000, win at 1,000 (crossed at
     // sol 5, banked 1,007). One line, "GOAL" 20px + the target in
     // auto-fit headline type from 52px, same baseline, centered as a
-    // group; dark plate + gold border, top-right of the scene
-    // (mirrors the fog label top-left). Both numbers come from the
-    // same state fields as the sub-line (goal / banked) — never
-    // literals, never the shot-4 final total 1,299.
+    // group; top-right of the scene (mirrors the fog label top-left).
+    // P17: no dark plate + gold border any more — the text floats on
+    // the planet disc with a dark outline (see the draw below), so
+    // the right side stops reading as a dashboard column. Both
+    // numbers come from the same state fields as the sub-line (goal /
+    // banked) — never literals, never the shot-4 final total 1,299.
     var goalSize = 52;
     var goalLabel = 'GOAL ';
     var goalVal = th.fmt(goal);
@@ -224,12 +229,28 @@
     var goalX = 1006, goalY = 186, goalWdt = 258, goalH = 60;
     var goalStartX = goalX + (goalWdt - goalTotalW) / 2;
     var goalBaseY = goalY + 44;
-    th.panel(ctx, goalX, goalY, goalWdt, goalH, {
-      fill: 'rgba(6, 28, 27, 0.94)', stroke: th.C.gold, strokeWidth: 2, radius: 12
-    });
+    // P17 (verdict L25): the right "route panel" the judges read is
+    // this plate — with the FOG FRONT + SABLELIGHT plates dissolved
+    // on the left, a dark panel on the right would still read as a
+    // dashboard column. The plate loses its dark fill + gold border
+    // and becomes gold text floating on the planet disc — same words,
+    // same position, same sizes — with a dark outline + soft shadow
+    // halo so "GOAL 1,000" stays readable over the light sage bands
+    // behind it (gold on sage alone would wash out). The outline is
+    // drawn first (strokeText), then the fill, same baseline.
     ctx.save();
     ctx.textAlign = 'left';
     ctx.textBaseline = 'alphabetic';
+    ctx.shadowColor = 'rgba(6, 20, 24, 0.9)';
+    ctx.shadowBlur = 8;
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(8, 20, 24, 0.9)';
+    ctx.lineJoin = 'round';
+    ctx.font = th.font(20, 800);
+    ctx.strokeText(goalLabel, goalStartX, goalBaseY);
+    ctx.font = th.headlineFont(goalSize);
+    ctx.strokeText(goalVal, goalStartX + goalLabelW, goalBaseY);
+    ctx.shadowBlur = 0;
     ctx.font = th.font(20, 800);
     ctx.fillStyle = th.C.gold;
     ctx.fillText(goalLabel, goalStartX, goalBaseY);
