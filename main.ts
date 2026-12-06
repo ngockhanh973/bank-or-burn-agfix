@@ -87,9 +87,12 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // this sheet had only one giant number (+189, shot 1). Shot 4 gets
 // a second giant: the banked total "1,299" at 96px (twice the old
 // 48px headline) with "CHARTS BANKED" at 54px on the same baseline
-// 114 (comma tail measured to y126 in the capture, panel bottom
-// y130 — the 2px step up from 116 buys the clearance), inside a
-// and shrink to 80 tall, timeline / FINDS / postmortem untouched.
+// 114 (measured: comma tail reaches y128, panel bottom border
+// y129-130 — 1px clear, no crossing; the 2px step up from 116 moved
+// the caps top 49 -> 47 but the rasterised comma tip stayed on y128,
+// so no further shift was chased), inside a header grown 90 -> 115
+// tall; stat boxes slide to y 135 and shrink to 80 tall, timeline
+// / FINDS / postmortem untouched.
 // Per-route oil cost steps 19 -> 21px (baseline y+130, button top
 // y+137 untouched). Timeline stays 225/467/760/775/1.007/1.299 —
 // the old 225/462/746/746/962/1.234 row is NOT the current total.
