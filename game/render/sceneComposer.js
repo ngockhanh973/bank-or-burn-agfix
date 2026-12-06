@@ -280,20 +280,33 @@
     try { ROOT._crewStrip = { fontPx: size, widthPx: Math.round(totalW) }; } catch (e) {}
   }
 
-  // P8 (verdict L15): the Brine Cache — the discovery the hero band
-  // names — was only two small green diamonds on the map, so shot 1
-  // read as text over a map, not as a place (CINDER's orchard is a
-  // drawn place, and leg 2 called "BRINE CACHE" less evocative than
-  // "STONE ORCHARD"). Thesis-only: a cache-site highlight at the
-  // discovery glint — soft gold glow + brine pool + two gold rings —
-  // so the cache reads as a place in one glance at 384. The glint is
-  // found from state (a Cache glint carrying the discovery's value,
-  // nearest the ship — the one just found), never a frozen
+  // P9 (verdict L16): Title split 1-1 — both legs agree on the same
+  // two gaps: (a) the hero band is still 3 lines of text, so the first
+  // impression is TEXT, not scene; (b) the P8 place art (gold glow +
+  // brine pool + two gold rings) reads at 384 as a glow blob, not a
+  // distinct PLACE like CINDER's orchard tree. So the cache becomes a
+  // real place by shape: a wide brine pool (ellipse, teal fill, gold
+  // rim) with a crystal cluster rising from it — 3 faceted shards +
+  // 1 sliver, dark teal bodies, gold right-edge rims and bright tips
+  // — a jagged silhouette that reads as an object at 384. And the
+  // pricing formula leaves the hero band (thesisHeroUi drops to 2
+  // lines) and moves onto a small callout plate pinned to the cache
+  // site, with a thin gold leader line to the pool — every number
+  // stays on shot 1, and the numbers now live AT the place.
+  // Thesis-only: a cache-site highlight at the discovery glint. The
+  // glint is found from state (a Cache glint carrying the discovery's
+  // value, nearest the ship — the one just found), never a frozen
   // coordinate. Drawn in the middle layer, before the world: beacons,
   // glints, ship, labels and the fog wall all draw on top, so nothing
   // is ever covered. Live play never runs it (the coordinates are
   // staged screen space; mode-gated to thesis).
-  function drawCacheSite(ctx, state) {
+  // The discovery glint the cache site is built on: a Cache glint
+  // carrying the discovery's value, nearest the ship — the one just
+  // found. Never a frozen coordinate. Shared by drawCacheSite (the
+  // crystals + pool, middle layer) and drawCacheFormula (the callout
+  // plate, UI layer — the plate must draw AFTER the fog wall, or the
+  // wall's billows wash over its left edge and the "B" of BANKED).
+  function findCacheGlint(state) {
     var d = (state && state.discovery) || {};
     var glints = (state && state.glints) || [];
     var ship = (state && state.ship) || { x: 640, y: 400 };
@@ -305,44 +318,178 @@
       dd = (g.x - ship.x) * (g.x - ship.x) + (g.y - ship.y) * (g.y - ship.y);
       if (dd < bestD) { bestD = dd; best = g; }
     }
+    return best;
+  }
+
+  function drawCacheSite(ctx, state) {
+    var best = findCacheGlint(state);
     if (!best) return;
     var cx = best.x, cy = best.y;
+    // Pool surface centre, slightly left of the glint so the right
+    // shard clears the "+189" label the world layer draws on top.
+    var px = cx - 20, py = cy + 14;
     ctx.save();
     // Soft gold glow, fading out — the cache lights its patch of map.
+    // Slightly dimmer than P8 so the crystals, not the glow, define
+    // the shape.
     var glow = null;
     try { glow = ctx.createRadialGradient(cx, cy, 8, cx, cy, 95); } catch (e) { glow = null; }
     if (glow) {
       try {
-        glow.addColorStop(0, 'rgba(245, 185, 66, 0.22)');
-        glow.addColorStop(0.55, 'rgba(245, 185, 66, 0.08)');
+        glow.addColorStop(0, 'rgba(245, 185, 66, 0.18)');
+        glow.addColorStop(0.55, 'rgba(245, 185, 66, 0.07)');
         glow.addColorStop(1, 'rgba(245, 185, 66, 0)');
         ctx.fillStyle = glow;
         ctx.beginPath();
         ctx.arc(cx, cy, 95, 0, Math.PI * 2);
         ctx.fill();
-      } catch (e) { /* gradient unsupported — rings below still draw */ }
+      } catch (e) { /* gradient unsupported — crystals below still draw */ }
     }
-    // Brine pool: cache-green fill, gold rim — the cache itself.
+    // Brine pool: wide shallow ellipse, dark teal fill, gold rim —
+    // the liquid the cache sits in. The old P8 circle + rings read as
+    // a glow blob at 384; a wide pool reads as ground.
     ctx.beginPath();
-    ctx.arc(cx, cy, 34, 0, Math.PI * 2);
-    ctx.fillStyle = 'rgba(74, 222, 128, 0.30)';
+    ctx.ellipse(px, py + 2, 105, 28, 0, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(16, 80, 90, 0.85)';
     ctx.fill();
-    ctx.lineWidth = 2.5;
+    ctx.lineWidth = 2;
     ctx.strokeStyle = 'rgba(245, 185, 66, 0.9)';
     ctx.stroke();
-    // Two concentric gold rings — the site reads as charted ground.
+    // Bright teal arc on the pool's upper rim — the liquid's edge.
     ctx.beginPath();
-    ctx.arc(cx, cy, 48, 0, Math.PI * 2);
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = 'rgba(245, 185, 66, 0.8)';
+    ctx.ellipse(px, py + 2, 105, 28, 0, Math.PI * 1.15, Math.PI * 1.85);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(120, 230, 200, 0.5)';
     ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(cx, cy, 62, 0, Math.PI * 2);
-    ctx.lineWidth = 1.2;
-    ctx.strokeStyle = 'rgba(245, 185, 66, 0.45)';
-    ctx.stroke();
+    // Three bright specks in the pool — brine glints.
+    var specks = [[-44, 6], [20, 13], [58, 2]];
+    var si;
+    ctx.fillStyle = 'rgba(180, 255, 220, 0.8)';
+    for (si = 0; si < specks.length; si++) {
+      ctx.beginPath();
+      ctx.moveTo(px + specks[si][0], py + specks[si][1] - 3);
+      ctx.lineTo(px + specks[si][0] + 3, py + specks[si][1]);
+      ctx.lineTo(px + specks[si][0], py + specks[si][1] + 3);
+      ctx.lineTo(px + specks[si][0] - 3, py + specks[si][1]);
+      ctx.closePath();
+      ctx.fill();
+    }
+    // Crystal cluster: faceted shards rising from the pool. Lighter
+    // teal bodies (they must lift off the dark map) with a full gold
+    // outline plus a brighter right edge — a jagged silhouette that
+    // reads as an object at 384, where P8's rings read as glow.
+    // Each shard is [baseLeft, kinkLeft, tip, kinkRight, baseRight]
+    // in pool-relative coords (base y = py, tips rise above it).
+    var shards = [
+      [[-19, 0], [-12, -62], [2, -103], [12, -60], [14, 0]],
+      [[-58, 0], [-53, -36], [-48, -62], [-38, -34], [-31, 0]],
+      [[26, 0], [31, -41], [41, -70], [48, -36], [50, 0]],
+      [[58, 0], [60, -22], [62, -36], [67, -19], [70, 0]]
+    ];
+    var qi, qj;
+    for (qi = 0; qi < shards.length; qi++) {
+      var s = shards[qi];
+      ctx.beginPath();
+      ctx.moveTo(px + s[0][0], py + s[0][1]);
+      for (qj = 1; qj < s.length; qj++) ctx.lineTo(px + s[qj][0], py + s[qj][1]);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(28, 90, 100, 0.97)';
+      ctx.fill();
+      // Full gold outline — the silhouette must read at 384.
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(245, 185, 66, 0.7)';
+      ctx.stroke();
+      // Brighter gold rim on the right edge (tip -> base-right):
+      // the sun side.
+      ctx.beginPath();
+      ctx.moveTo(px + s[2][0], py + s[2][1]);
+      ctx.lineTo(px + s[4][0], py + s[4][1]);
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = 'rgba(245, 185, 66, 0.95)';
+      ctx.stroke();
+      // Bright tip.
+      ctx.beginPath();
+      ctx.moveTo(px + s[2][0], py + s[2][1] - 4);
+      ctx.lineTo(px + s[2][0] + 4, py + s[2][1] + 3);
+      ctx.lineTo(px + s[2][0] - 4, py + s[2][1] + 3);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(245, 185, 66, 0.95)';
+      ctx.fill();
+      // Faint facet line, tip -> base-left kink.
+      ctx.beginPath();
+      ctx.moveTo(px + s[2][0], py + s[2][1]);
+      ctx.lineTo(px + s[1][0], py + s[1][1]);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(245, 185, 66, 0.30)';
+      ctx.stroke();
+    }
     ctx.restore();
     try { ROOT._cacheSite = { x: cx, y: cy }; } catch (e) {}
+  }
+
+  // P9: the pricing formula, moved out of the hero band (the band
+  // drops to 2 lines so the first impression is scene, not text).
+  // The numbers live on a callout plate pinned to the cache site,
+  // with a thin gold leader to the pool — every number stays on shot
+  // 1. Same fields/formatting as thesisHeroUi's old sub-line.
+  // Drawn in the UI phase (called from the thesis branch of
+  // sceneComposer.draw, after the hero band), NOT in the middle layer
+  // with the crystals: the fog wall draws after the world, so a plate
+  // in the middle layer ends up with the wall's billows washing over
+  // its left edge and the "B" of BANKED. In the UI phase nothing
+  // covers it.
+  // NOTE: ROOT here is window.BOB itself (see the IIFE top), so the
+  // theme lives at ROOT.ui.theme — NOT ROOT.BOB.ui.theme (that is
+  // window.BOB.BOB, undefined; the first P9 capture silently drew
+  // no formula plate because of exactly that).
+  function drawCacheFormula(ctx, state) {
+    var best = findCacheGlint(state);
+    if (!best) return;
+    var th = (ROOT.ui && ROOT.ui.theme) || null;
+    if (!th) return;
+    var d = (state && state.discovery) || {};
+    var cx = best.x, cy = best.y;
+    var px = cx - 20, py = cy + 14;
+    var fR = th.THESIS_REF;
+    var fChain = th.num(state, ['chain', 'chainLevel', 'chain.level'], fR.chain);
+    var fHold = th.num(state, ['hold.charts', 'holdCharts', 'hold.value'], fR.holdCharts);
+    var fBanked = th.num(state, ['banked'], fR.banked);
+    var fGoal = th.num(state, ['bankedGoal', 'goal'], fR.bankedGoal);
+    var fInt = th.num(state, ['totals.interestAccrued', 'interestAccrued'], fR.interestAccrued || 0);
+    var fKindRaw = String(d.kind || d.tier || 'Cache');
+    var fKind = fKindRaw.charAt(0).toUpperCase() + fKindRaw.slice(1).toLowerCase();
+    var fBase = (typeof d.base === 'number') ? d.base : (th.FIND_BASE[fKind] || 0);
+    var fDChain = (typeof d.chain === 'number') ? d.chain : fChain;
+    var fFog = (typeof d.fogMult === 'number') ? d.fogMult : 1;
+    var lineA = fKind.toUpperCase() + ' ' + fBase + ' × CHAIN x' + fDChain + ' × FOG ×' + fFog.toFixed(2);
+    var lineB = 'BANKED ' + th.fmt(fBanked) + ' / ' + th.fmt(fGoal) + ' · INT +' + th.fmt(fInt) + ' · STRAND -' + th.fmt(fHold);
+    // Auto-fit the plate text (same shape as the band): start 19px,
+    // step down only if the longer line would run past the plate.
+    var plateX = 200, plateY = 517, plateW = 440, plateH = 58;
+    var fSize = 19;
+    var fW = function (text, px2) {
+      var w = 0;
+      ctx.font = th.font(px2, 800);
+      try { w = ctx.measureText(text).width || 0; } catch (e) { w = 0; }
+      if (!w || w < text.length * 3) w = text.length * px2 * 0.6;
+      return w;
+    };
+    while (fSize > 16 && Math.max(fW(lineA, fSize), fW(lineB, fSize)) > plateW - 20) fSize -= 1;
+    ctx.save();
+    // Leader line: plate top-right corner -> pool bottom-left rim.
+    ctx.beginPath();
+    ctx.moveTo(plateX + plateW - 8, plateY + 4);
+    ctx.lineTo(px - 67, py + 20);
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = 'rgba(245, 185, 66, 0.65)';
+    ctx.stroke();
+    th.panel(ctx, plateX, plateY, plateW, plateH, {
+      fill: 'rgba(6, 28, 27, 0.92)', stroke: th.C.gold, strokeWidth: 1.5, radius: 10
+    });
+    th.text(ctx, lineA, plateX + plateW / 2, plateY + 24, th.font(fSize, 800), th.C.cream, 'center', 'alphabetic');
+    th.text(ctx, lineB, plateX + plateW / 2, plateY + 46, th.font(fSize, 800), th.C.cream, 'center', 'alphabetic');
+    ctx.restore();
+    try { ROOT._cacheSite = { x: cx, y: cy, formula: lineA + ' | ' + lineB, formulaFontPx: fSize }; } catch (e) {}
   }
 
   var sceneComposer = {
@@ -435,6 +582,10 @@
       // was buried. Live play / paused keep the old HUD pixel-identical.
       if (state.mode === 'thesis') {
         if (U.thesisHeroUi && U.thesisHeroUi.draw) U.thesisHeroUi.draw(ctx, state);
+        // P9: the pricing formula plate, pinned to the cache site —
+        // drawn here (UI phase, after the fog wall) so the wall's
+        // billows never wash over its left edge or the "B" of BANKED.
+        drawCacheFormula(ctx, state);
         // P7 (verdict L14): the discovery moment moved INTO the hero
         // band (thesisHeroUi line 1: "FOUND THE BRINE CACHE +189") —
         // the mid banner (y 172-252) would duplicate it word for word,

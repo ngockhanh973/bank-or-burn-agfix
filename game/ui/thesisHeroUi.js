@@ -57,6 +57,10 @@
 //     interest +29 is also the sol-4 timeline sum) — nothing leaves
 //     shot 1. The old sub's "775 / 1,000" spacing (P5: tight
 //     "775/1,000" misread as "775K 1000%") is kept.
+//     P9: the sub no longer draws in the band — it moved onto the
+//     cache-site callout plate in sceneComposer.drawCacheSite (same
+//     numbers, same fields, "INTEREST" shortened to "INT" to fit two
+//     19px lines, matching the timeline's own "INT +5" wording).
 // P8 (verdict L15): Title split 1-1 — leg 1 flipped it (+1, first
 // clean sweep 6/6) but leg 2 still lost it (-1). Two gaps remain:
 // (a) the headline number +189 is far smaller than CINDER's +3,600,
@@ -75,14 +79,24 @@
 // brine pool + gold rings at the discovery glint), so shot 1 reads
 // as a place, not just a band over a map. No number moves: the
 // strings are built from the same state fields.
-// Geometry (1280x720): plate x 8-1272 (1264 wide), y 14-164 (150
-// tall), dark fill + gold 2px border. Baselines: line 1 Y+74, line 2
-// Y+122, sub Y+144. Line 1 is width-limited (~92px for the 22-char
-// staged line in Noto Sans Bold: 22 x 0.55 x 92 = 1,113px, inside the
-// 1,232px inner width) — the auto-fit, not the plate height, sets it.
+// P9 (verdict L16): Title split 1-1 — both legs agree on the same two
+// gaps: (a) the band is still 3 lines of text, so the first
+// impression is TEXT, not scene; (b) the P8 place art (glow + pool +
+// rings) reads at 384 as a glow blob, not a distinct PLACE like
+// CINDER's orchard tree. So the band drops to 2 lines (the sub-line
+// moves onto the cache-site callout plate in sceneComposer, same
+// numbers, same fields) and the cache gets a crystal cluster + wide
+// brine pool with a jagged silhouette that reads as a place by shape.
+// Geometry (1280x720): plate x 8-1272 (1264 wide), y 14-146 (132
+// tall), dark fill + gold 2px border. Baselines: line 1 Y+70, line 2
+// Y+112. Line 1 is width-limited (~92px for the 22-char staged line
+// in Noto Sans Bold: 22 x 0.55 x 92 = 1,113px, inside the 1,232px
+// inner width) — the auto-fit, not the plate height, sets it.
 // At 384x240 line 1 reads ~28px tall, line 2 ~17px:
-// the discovery is the first read, the decision the second, the
-// formula the proof — the same 3-beat read as CINDER's shot 1.
+// the discovery is the first read, the decision the second —
+// the formula (the proof) now lives on the cache-site plate in the
+// scene, the same 3-beat read as CINDER's shot 1, with less text on
+// top.
 // GOAL plate (P8): x 1006-1264, y 170-230, one line "GOAL 1,000"
 // (label 20px + number auto-fit from 52px), dark fill + gold 2px
 // border — the win-target anchor, top-right of the scene.
@@ -92,7 +106,7 @@
   root.BOB = root.BOB || {};
   root.BOB.ui = root.BOB.ui || {};
 
-  var X = 8, Y = 14, W = 1264, H = 150;
+  var X = 8, Y = 14, W = 1264, H = 132;
   var CX = X + W / 2;
 
   function capTier(tier) {
@@ -157,14 +171,17 @@
     ctx.save();
     ctx.shadowColor = 'rgba(245, 185, 66, 0.55)';
     ctx.shadowBlur = 22;
-    th.text(ctx, line1, CX, Y + 74, th.headlineFont(size1), th.C.gold, 'center', 'alphabetic');
+    th.text(ctx, line1, CX, Y + 70, th.headlineFont(size1), th.C.gold, 'center', 'alphabetic');
     ctx.restore();
 
     // Line 2 — decision, cream, no glow: the second read.
-    th.text(ctx, line2, CX, Y + 122, th.headlineFont(size2), th.C.cream, 'center', 'alphabetic');
+    th.text(ctx, line2, CX, Y + 112, th.headlineFont(size2), th.C.cream, 'center', 'alphabetic');
 
-    // Sub-line — pricing formula + run proof.
-    th.text(ctx, sub, CX, Y + 144, th.font(subSize, 800), th.C.cream, 'center', 'alphabetic');
+    // P9: the sub-line (pricing formula + run proof) no longer draws
+    // here — it moved onto the cache-site callout plate in
+    // sceneComposer.drawCacheSite, so the band is 2 lines and the
+    // first impression is scene, not text. The string is still
+    // computed above (same fields) for the capture read-back below.
 
     // GOAL plate (P8, verdict L15): shot 1 needs a giant-number
     // anchor to match CINDER's "THE ATLAS 43,818". The honest one is
