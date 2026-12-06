@@ -7,11 +7,15 @@
 // the header (fix 2+6, 05/12 — the decision shot was drowning in
 // text, and the evac cost already shows on the route cards):
 //   Header 14px bold coral: "FOG FORECAST · 6/6 BEACONS LIT"
-//   Line 1  14px bold ink:  "FOG FRONT: SABLELIGHT BEACON SWALLOWED IN 2 SOLS (SOL 6)"
+//   Line 1  14px bold ink:  "SABLELIGHT SWALLOWED IN 2 SOL (SOL 6)"
+//     (P28: the "FOG FRONT: " label is gone — the header already says
+//     FOG FORECAST; beacon name + sols until swallow + swallow sol kept).
 //   Line 2  13px bold gold-dark: the rival gap when rivals exist —
-//     ahead: "YOU LEAD VEXA MARLOWE BY 263 — BANK IT BEFORE THEY CATCH UP"
-//     behind: "VEXA MARLOWE LEADS YOU BY 130 — BANK NOW: +2%/SOL"
-//     tied: "YOU ARE TIED WITH VEXA MARLOWE — NEXT BANK TAKES THE LEAD"
+//     ahead: "YOU LEAD VEXA BY 263 — BANK IT BEFORE THEY CATCH UP"
+//     behind: "VEXA LEADS YOU BY 130 — BANK NOW: +2%/SOL"
+//     tied: "YOU ARE TIED WITH VEXA — NEXT BANK TAKES THE LEAD"
+//     (P28: first name only — the full "VEXA MARLOWE" still rides
+//     route card A; gap 130 and +2%/SOL kept).
 //   The behind-case carries the bank-interest reason to bank NOW:
 //   the banked balance earns +2% every sol, so banking is not just
 //   safety — it is growth. With no rival data, line 2 falls back to
@@ -40,7 +44,11 @@
       gap = th.num(state, ['banked'], R.banked) - lead.banked;
     }
     if (gap === null || gap === undefined) return null;
-    var who = String(lead.name || 'RIVAL').toUpperCase();
+    // P28 (verdict L36): first name only ("VEXA", not "VEXA
+    // MARLOWE") — the full name still rides route card A; the chart
+    // labels already use first-name-only, and the shorter line leaves
+    // ~99px air in the 492px inner width (was 482px, 10px spare).
+    var who = String(lead.name || 'RIVAL').split(' ')[0].toUpperCase();
     if (gap > 0) {
       return 'YOU LEAD ' + who + ' BY ' + th.fmt(gap) +
         ' — BANK IT BEFORE THEY CATCH UP';
@@ -105,7 +113,11 @@
     // swallow, swallow sol and the rival gap are the same fields.
     th.text(ctx, 'FOG FORECAST · ' + lit + ' OF ' + beaconsTotal + ' BEACONS LIT',
       x, y + 26, th.font(19, 800), th.C.coralDeep, 'left', 'alphabetic');
-    var line1 = 'FOG FRONT: ' + frontBeacon + ' SWALLOWED IN ' + solsUntil +
+    // P28 (verdict L36): the "FOG FRONT: " label is gone — the panel
+    // header already says FOG FORECAST. 475px -> 366.4px at 17px in
+    // the 492px inner width (was 17px spare, now ~126px air). All
+    // numbers kept: beacon name, sols until swallow (2), swallow sol (6).
+    var line1 = frontBeacon + ' SWALLOWED IN ' + solsUntil +
       ' SOL (SOL ' + swallowSol + ')';
     th.text(ctx, line1, x, y + 56, th.font(fitSize(line1, 17, 13), 800), th.C.ink, 'left', 'alphabetic');
     th.text(ctx, line2, x, y + 84, th.font(fitSize(line2, 16, 13), 800),

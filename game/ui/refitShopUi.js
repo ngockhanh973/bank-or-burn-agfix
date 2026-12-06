@@ -6,14 +6,16 @@
 //   Oil button: "BUY +40 OIL (25 CREDITS) · NOW 66/100"
 //   4 COMPACT ROWS (fix 2+6, 05/12 — was 12 tier cards, 3 per line,
 //   the single biggest wall of text on the decision screen, I2): one
-//   row per line, each naming the best tier still buyable + its price
-//   + the installed status, e.g. "ENGINE: T2 TWIN — 150 CR" with
-//   "T1 INSTALLED" at the right. Effect text was cut — price and
-//   status are the whole buy decision, and the effect lives in the
-//   refit catalog for the shop itself. P2: rows 13px -> 14px (15px
-//   makes the longest row, "SCANNER: T2 BRASS — 150 CR", touch the
-//   right status in the wide fallback font — the VM has no Trebuchet,
-//   so the fallback width is the real width), 36 tall, step 44.
+//   row per line, each naming the best tier still buyable + its price,
+//   e.g. "ENGINE: T2 TWIN — 150 CR" (P28: the "T1 INSTALLED" status
+//   at the right is gone — the next tier implies the installed one,
+//   and the header "(2/12)" counts installed refits; only LOCKED
+//   still names itself). Effect text was cut — price and status are
+//   the whole buy decision, and the effect lives in the refit
+//   catalog for the shop itself. P2: rows 13px -> 14px (15px makes
+//   the longest row, "SCANNER: T2 BRASS — 150 CR", touch the right
+//   status in the wide fallback font — the VM has no Trebuchet, so
+//   the fallback width is the real width), 36 tall, step 44.
 //   Footer buttons: "BANK NOW (+387 SAFE)" gold fill, "PUSH ON
 //   (CHAIN x7)" teal outline — P2 labels 17px -> 20px, subs 13px,
 //   so the two decision numbers read at 384x240.
@@ -68,8 +70,14 @@
     });
     var main = line + ': ' + (next ? next.name.toUpperCase() + ' — ' + next.price + ' CR' : 'ALL INSTALLED');
     th.text(ctx, main, x + 10, y + 23, th.font(14, 800), th.C.cream, 'left', 'alphabetic');
-    var status = installedTier ? 'T' + installedTier + ' INSTALLED'
-      : (next && next.locked ? 'LOCKED' : '');
+    // P28 (verdict L36): the "Tn INSTALLED" status is GONE — the next
+    // buyable tier implies the installed one (T2 next => T1 installed;
+    // T1 next => nothing installed), and the header "(2/12)" already
+    // counts installed refits. Only a LOCKED next tier still names
+    // itself (unreachable with the default catalog — every T1 is
+    // unlocked — but a live state could lock one). The staged shot
+    // drops 2 x 12px strings ("T1 INSTALLED") from the rows band.
+    var status = (next && next.locked && !installedTier) ? 'LOCKED' : '';
     if (status) {
       th.text(ctx, status, x + w - 10, y + 23, th.font(12, 800),
         installedTier ? th.C.green : th.C.muted, 'right', 'alphabetic');
@@ -122,7 +130,10 @@
     th.text(ctx, 'REFIT BAY (' + installedCount + '/12) · CREDITS ' + th.fmt(credits),
       x, rect.y + 28, th.font(18, 800), th.C.gold, 'left', 'alphabetic');
 
-    th.button(ctx, x, rect.y + 44, w, 44, 'BUY +40 OIL (25 CREDITS) · NOW ' + Math.round(oil) + '/' + oilMax,
+    // P28 (verdict L36): "(25 CREDITS)" -> "· 25 CR" — same "CR" as
+    // the rows below; 270.4 -> 228.4px at 14px in the 328px button.
+    // +40, 25 and 66/100 all kept.
+    th.button(ctx, x, rect.y + 44, w, 44, 'BUY +40 OIL · 25 CR · NOW ' + Math.round(oil) + '/' + oilMax,
       null, { fill: th.C.tealPanel, stroke: th.C.tealBright, labelSize: 14, labelColor: th.C.cream });
 
     // 4 compact rows (fix 2+6, 05/12 — was 12 tier cards): rows start
@@ -138,8 +149,11 @@
     // P2: labels 17px -> 20px, subs 11px -> 13px — the two decision
     // numbers (+387 safe, +189 next find) read at 384x240.
     var fy = rect.y + rect.h - 96;
+    // P28 (verdict L36): the BANK NOW sub drops "SAFE DEPOSIT · " —
+    // the label already says "(+387 SAFE)". "CHAIN RESETS x1" is the
+    // whole consequence; 219.6 -> 113.4px at 13px.
     th.button(ctx, x, fy, w, 42, 'BANK NOW (' + th.fmtSigned(holdCharts) + ' SAFE)',
-      'SAFE DEPOSIT · CHAIN RESETS x1',
+      'CHAIN RESETS x1',
       { fill: th.C.gold, stroke: th.C.gold, labelSize: 20, labelColor: th.C.ink, subSize: 13, subColor: th.C.inkSoft });
     th.button(ctx, x, fy + 50, w, 42, 'PUSH ON (CHAIN x' + Math.min(8, chain + 1) + ')',
       'NEXT FIND ' + th.fmtSigned(nextFind) + ' · RISK -' + th.fmt(holdCharts),

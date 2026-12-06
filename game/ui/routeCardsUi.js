@@ -4,7 +4,7 @@
 // six rows per card at 11-16px, unreadable at 384x240. Each card now
 // has FOUR rows: title 18px, target 16px, ONE big next-find line
 // ("NEXT FIND" 13px over "+384" 44px gold + kind/fog suffix 14px),
-// costs split (16px lead + 34px oil number, P23), button. The "RISK · ◆ BEACON" line and the 10px
+// costs split (16px lead + 36px oil number, P23/P28), button. The "RISK · ◆ BEACON" line and the 10px
 // "Spends..." note are gone — the fog tier lives in the big line's
 // suffix and the beacon is on the star chart, so nothing the player
 // decides on is lost. A taken route names its rival in full (P3,
@@ -47,7 +47,7 @@
     // LAYOUT P2 (verdict L8): four rows, not six. Title 18px (y+26),
     // target 16px (y+52), "NEXT FIND" 13px label (y+74) over the big
     // number 44px gold (baseline y+108) with the kind + fog suffix
-    // 14px on the same baseline, costs split (16px lead + 34px oil
+    // 14px on the same baseline, costs split (16px lead + 36px oil
     // number, baseline y+134 — P23), button 32 tall (y+h-36, ends
     // 4px clear of the card bottom). The big number is the whole
     // card: at 384x240 it reads as ~12px, the only route number the
@@ -80,7 +80,12 @@
       fill: th.C.panelDark, stroke: 'rgba(245, 185, 66, 0.4)', strokeWidth: 1.2, radius: 10, shadow: false
     });
     var titleText = 'ROUTE ' + key + ' — ' + titleName;
-    var titleSize = 19;
+    // P28 (verdict L36, leg 2 asked for a bigger card headline):
+    // start 19 -> 21px — B/C render at 21 (233.3/235.7px in the 263px
+    // inner width); A ("ROUTE A — TAKEN BY VEXA", 296px at 21) still
+    // steps down to 18 as before. The step-down loop below keeps any
+    // long live name inside the card.
+    var titleSize = 21;
     while (titleSize > 15 && textWidth(titleText, th.font(titleSize, 800), titleSize) > w - 28) titleSize -= 1;
     th.text(ctx, titleText, x + 14, y + 26,
       th.font(titleSize, 800), TITLE_COLORS[i % 3], 'left', 'alphabetic');
@@ -148,22 +153,30 @@
       // ("+384" 48px: asc 34, caps top y+74, exactly the NEXT FIND
       // label baseline). So the line SPLITS on one baseline: the lead
       // "BURN N CHARTS · " at 16px/700 and the oil number "N OIL" at
-      // 34px/800 — the number is the glance target (34px = 8.0px glyphs
+      // 36px/800 — the number is the glance target (36px = 8.4px glyphs
       // at 300px). Measured: lead 144.9px + "6 OIL" 85px = 229.9px in
       // the 263px inner width, 33px spare, identical for all three
       // routes ("4 OIL" / "9 OIL" also 85px). Baseline steps y+130 ->
-      // y+134 and the button steps y+h-40 -> y+h-36 (top y+141, ends
-      // y+173, 4px clear of the card bottom) so the 34px caps top out
-      // at y+111 — 3px under the big-number baseline — and the baseline
-      // stays 7px clear of the button. Same-baseline split, as the big
+      // y+134 (P28: y+136 for the 36px oil number) and the button
+      // steps y+h-40 -> y+h-36 (top y+141, ends y+173, 4px clear of
+      // the card bottom) so the 34px caps top out at y+111 — 3px under
+      // the big-number baseline (P28: 36px caps ~y+110, 2px under) —
+      // and the baseline stays 7px clear of the button (P28: 5px at
+      // y+136). Same-baseline split, as the big
       // line does (48px number + 14px suffix share y+108). The sols
       // value stays in the route data (numberSync checks it there).
       // Numbers unchanged: burn 1/2/3, oil 9/6/4.
+      // P28 (verdict L36, leg 2 asked for a bigger oil number):
+      // 34 -> 36px ("6 OIL" 85 -> 90px; lead 144.9 + 90 = 234.9px in
+      // the 263px inner width, 28px spare) and the baseline steps
+      // y+134 -> y+136 so the 36px caps top out at ~y+110 — 2px under
+      // the big-number baseline (y+108) — and the baseline stays 5px
+      // clear of the button top (y+141). No descenders in "N OIL".
       var oilLead = 'BURN ' + r.burn + ' CHART' + (r.burn === 1 ? '' : 'S') + ' · ';
       var oilBig = r.oil + ' OIL';
       var oilLeadW = textWidth(oilLead, th.font(16, 700), 16);
-      th.text(ctx, oilLead, x + 14, y + 134, th.font(16, 700), th.C.cream, 'left', 'alphabetic');
-      th.text(ctx, oilBig, x + 14 + oilLeadW, y + 134, th.font(34, 800), th.C.cream, 'left', 'alphabetic');
+      th.text(ctx, oilLead, x + 14, y + 136, th.font(16, 700), th.C.cream, 'left', 'alphabetic');
+      th.text(ctx, oilBig, x + 14 + oilLeadW, y + 136, th.font(36, 800), th.C.cream, 'left', 'alphabetic');
     }
     var b = BTN[i % 3];
     // P27 (verdict L35): the button is "JUMP TO <TARGET>" only — the

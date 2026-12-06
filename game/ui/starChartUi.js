@@ -23,7 +23,8 @@
 // P27 note at the headline code). No takes: geometry is exactly the
 // old one.
 //   Beacon labels carry the name only (P27: no "(N sites)" count —
-//   the route cards already carry it for the targets).
+//   the route cards already carry it for the targets; P28: first
+//   word only — "Sablelight Verge" -> "Sablelight").
 // Default system set: the 6 named beacons from ARCHITECTURE
 // (Saltsplre, Velvetfall, Brinegate, Driftspire, Tidedeep, Sablelight)
 // plus 18 further systems, positions roughly matching shot 2 (teal
@@ -246,7 +247,12 @@
         // cards already carry "(4 sites)" for every target, and the
         // counts on the other beacons decide nothing. Shorter labels
         // also ease the free-slot placement below.
-        var label = s.name;
+        // P28 (verdict L36): first word only — "Sablelight Verge" ->
+        // "Sablelight" (93.4 -> 57.3px at 12px), "Saltsplre Haven" ->
+        // "Saltsplre" (90 -> 50.7px). Same suffix strip as canon()
+        // above, so the short name is the site's canonical name; the
+        // route cards still carry the full "Sablelight Verge".
+        var label = s.name.replace(/ (Verge|Haven)$/, '');
         // P2: beacon labels 11px -> 12px (measured + drawn at 12px,
         // so the free-slot check still matches the drawn width).
         var lw = labelWidth(label, 12);

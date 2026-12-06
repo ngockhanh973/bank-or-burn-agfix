@@ -356,6 +356,62 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // as P19-P26). playtestCdp 4 PASS/6 FAIL, step outcomes
 // BYTE-IDENTICAL to P23/P25. (b) hero hierarchy and (c) VEXA
 // marker stay DECLINED as measured in edit 1 — no code for either.
+// P28 (verdict L36, display-only, no number moves): P27 wins 2-0
+// (leg 1 margin 2 net +8, leg 2 margin 2 net +7) but Title still
+// loses BOTH legs by 2 (unchanged vs L35) — shot 2 is still the
+// densest quadrant. The remaining consensus weakness is shot 2's
+// LOWER HALF: leg 1 "fog forecast + beacon list", leg 2 "cot
+// retrofit/forecast van day chu". Leg 2 adds: enlarge the headline +
+// the oil/sol numbers per route. DIVERGENCE (not reopened): TOTAL
+// between the timeline — leg 1 L36 reads all 6 marks, leg 2 L36
+// says "doc mo". 3/4 judges across L35+L36 confirm it fixed.
+// DO NOT touch the TOTAL timeline in P28; the old row
+// 225/462/746/746/962/1.234 is NOT the current total (current:
+// 225/467/760/775/1.007/1.299).
+// Scope (a) LOWER HALF ONLY — shorten small text, keep every
+// decision number (routes 216/384/624, oil 4/6, +384/+624, BANK
+// +387, FOG FORECAST warning, refit prices, "ROUTE A — TAKEN BY
+// VEXA"): (1) forecast line 1 drops the "FOG FRONT: " label (the
+// header already says FOG FORECAST) — 475 -> 366.4px at 17px in the
+// 492px inner width. (2) forecast rival gap goes first-name-only
+// ("VEXA", not "VEXA MARLOWE") in all 3 variants — the full name
+// still rides route card A; 482 -> 393.1px at 16px. Gap 130 and
+// +2%/SOL kept. (3) beacon labels go first-word-only ("Sablelight
+// Verge" -> "Sablelight", 93.4 -> 57.3px; "Saltsplre Haven" ->
+// "Saltsplre", 90 -> 50.7px at 12px) — the same suffix strip
+// canon() already uses, so the short name is canonical; the route
+// cards keep the full "Sablelight Verge". (4) refit rows drop the
+// "T1 INSTALLED" status (2 x 12px strings) — the next buyable tier
+// implies the installed one (T2 next => T1 installed; T1 next =>
+// nothing installed) and the header "(2/12)" already counts
+// installed refits; only LOCKED still names itself (unreachable
+// with the default catalog). (5) refit oil button "(25 CREDITS)"
+// -> "· 25 CR" (same "CR" as the rows) — 270.4 -> 228.4px at 14px.
+// (6) BANK NOW sub drops "SAFE DEPOSIT · " (the label already says
+// "(+387 SAFE)") — "CHAIN RESETS x1" only, 219.6 -> 113.4px at
+// 13px. PUSH ON sub ("NEXT FIND +189 · RISK -387") untouched —
+// both numbers are the decision. Lower-half text items 25 -> 23;
+// shot-2 lines 54 -> 52. Scope (b) HEADLINE + OIL BUMP (leg 2's
+// ask, measured safe — see below; revert if the 384x240 eye-check
+// shows no clear gain): card titles start 19 -> 21px — B/C render
+// at 21 (233.3/235.7px in the 263px inner width); A ("ROUTE A —
+// TAKEN BY VEXA", 296px at 21) still steps down to 18 as before.
+// Oil number 34 -> 36px ("6 OIL" 85 -> 90px; lead 144.9 + 90 =
+// 234.9px in the 263px inner width, 28px spare) with the baseline
+// y+134 -> y+136, so the 36px caps top out ~y+110 — 2px under the
+// big-number baseline (y+108) — and the baseline stays 5px clear
+// of the button top (y+141). NOTE: the P27 untouched list said
+// "oil 34px", but scope (b) of this task explicitly orders the
+// route oil number enlarged if measured safe — (b) governs that
+// one element; everything else on the list stays untouched.
+// Baseline (bob-measure-shot2-p28.py, P27 JPGs at 0.3x = 384x240,
+// bright ink L>110): lower half 20.60%, whole shot 2 14.13%;
+// chart lower plot 1.32%, FIND VALUES band 5.41%, route card C
+// 27.52%, refit rows band 8.71%, refit footer 49.58% (gold-button
+// fill, not text), skip panel 1.29%, chart panel 3.99%, route
+// panel 17.50%. Forecast panel is cream, so its ink is dark ink
+// (L<110) — measured after capture. All widths above are from
+// bob-readback-p28.mjs in the real font.
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,
