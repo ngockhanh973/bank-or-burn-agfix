@@ -557,6 +557,38 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // decision unit with the forecast in its own band below the chart;
 // TOTAL middle + standings still read (shot 4 unchanged); headline
 // unchanged (shot 1 byte-identical).
+// P30 — HEADLINE TO ONE LEAD NUMBER (verdict L38, proxy — NOT real GLM):
+// P29 BEATS CINDER ATLAS 2-0 (leg 1 margin 2 net +8, leg 2 margin 3 net
+// +10) but Title STILL loses BOTH legs (-2/-2, the only agreed weakness
+// left). Leg 2 names the fix, new and specific, different from the
+// refused "+189 bigger" (P29): headline B is "2 lines, 2 numbers
+// competing" ("FOUND BRINE CACHE +189 / BANK +387 HOLD OR BURN +189"),
+// so "pull back to ONE lead number in one glance". P29 already measured
+// +189 122px AT the vertical ceiling (130px overflows the plate inner
+// top by 1px) — so this build does NOT grow +189; it pulls the sub-line
+// DOWN instead.
+// Scope (a) SUB-LINE 40 -> 30px (shot 1 only, display-only). Baseline
+// measured on the fresh P29 code (bob-measure-headline-p30.mjs, real
+// font, 0 console errors): rendered line2FontPx 40, sub 40px w 640.2
+// asc 28 capTop y112 x320-960; +189 122px w 274.8 asc 86 capTop y20
+// x881-1156 (claim total 1031.7px in the 1232px limit); candidate 30px
+// w 480.1 asc 20 capTop y120 x400-880, +387 box x495-563 (clearance
+// over +189's baseline 106: 6 -> 14px). Ink at 0.3x (384x240, judging
+// size): bandAll 23.36%, line-1 band 24.48%, line-2 band 22.15%,
+// +189 box 40.78%, +387 box 33.73% (85/252px). The change: size2 40 ->
+// 30 in thesisHeroUi.js, cream kept (NOT dimmed — dimming would risk
+// the +387 read the Depth win depends on), baseline Y+126 unchanged,
+// every word/number kept ("BANK +387 HOLD OR BURN +189" word for
+// word). KEEP only if the after-capture makes +189 lead more clearly
+// at 384x240 (line-1 share of the band up / line-2 ink down) AND +387
+// stays readable at judging size AND no Depth loss. Revert otherwise.
+// Untouched in P30: every number/mechanic; +189 122px; glint anchor
+// (780,470); formula plate 740x96/30px; ship 1.84x; oil values (6/4)
+// and oil 36px; TOTAL timeline 30px/teal #A9EAD9 (current 225/467/760/
+// 775/1.007/1.299 — NEVER the old row 225/462/746/746/962/1.234);
+// FINDS/TOTAL hero; "1,299"/"CHARTS BANKED"; crew strip; wreck;
+// standings strip; banner STRANDED; route block + forecast divider
+// (P29); shot 2/3/4 geometry; sub-line baseline Y+126.
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,

@@ -223,10 +223,23 @@
       th.headlineFont(numSize), th.C.gold, 'left', 'alphabetic');
     ctx.restore();
 
-    // Line 2 — the decision, now a 40px cream sub-line (was 56px):
+    // Line 2 — the decision, now a 30px cream sub-line (P30: was 40px):
     // "BANK +387 HOLD OR BURN +189" stays word for word, but it
     // reads second, under the claim, instead of rivalling it.
-    var size2 = 40;
+    // P30 (verdict L38): Title still loses BOTH legs (-2/-2) on the
+    // same point — headline B "2 lines, 2 numbers competing"
+    // ("FOUND BRINE CACHE +189 / BANK +387 HOLD OR BURN +189"), so
+    // pull back to ONE lead number in one glance: the sub-line steps
+    // 40 -> 30px (cream kept, baseline Y+126 unchanged), so +189 at
+    // 122px is the only giant number and the sub-line's cap top drops
+    // y112 -> y120 (clearance over +189's baseline 106: 6 -> 14px).
+    // +189 itself does NOT grow (P29 measured it at the vertical
+    // ceiling: 130px already overflows the plate inner top by 1px).
+    // +387 stays readable: 30px at 0.3x is 9px tall, and the line
+    // keeps every word/number (Depth's bank decision still on shot 1).
+    // Revert if the after-capture does not make +189 lead more
+    // clearly at 384x240, or if +387 reads dimmer at judging size.
+    var size2 = 30;
     while (size2 > 28 && fitWidth(line2, size2, th.headlineFont) > W - 32) size2 -= 2;
     var subSize = 22;
     while (subSize > 18 && fitWidth(sub, subSize, function (px) { return th.font(px, 800); }) > W - 32) subSize -= 1;
