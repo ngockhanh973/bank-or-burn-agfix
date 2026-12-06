@@ -96,6 +96,15 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // Per-route oil cost steps 19 -> 21px (baseline y+130, button top
 // y+137 untouched). Timeline stays 225/467/760/775/1.007/1.299 —
 // the old 225/462/746/746/962/1.234 row is NOT the current total.
+// P22 (verdict L30, display-only, no number moves): P21 wins 2-0
+// but Title splits (leg 1 -1, leg 2 +1, net 0) and both legs name the
+// oil cost the smallest text on shot 2. Oil cost steps 21 -> 23px —
+// measured first in the real font (214.7px at 23px, 48px spare in the
+// card; caps top y+112, 4px under the big-number baseline, 7px clear
+// of the button). Thesis ship takes one more bright notch only:
+// halo 0.42 -> 0.46 / r225 -> r235, hull one step lighter, rim-light
+// 2.5 -> 3.0, bow lamp glow 16 -> 18 — position, size, planet r290
+// and anchor glint (780,470) all untouched.
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,

@@ -84,9 +84,20 @@
       // hero object of shot 1, not just readable). The halo is drawn
       // before the hull and fades to 0, so it never covers a pixel
       // of the ship or any label drawn after it.
+      // P22 (verdict L30, display-only, THESIS ONLY): leg 1 says shot 1
+      // needs "1 hình/điểm nhấn thị giác mạnh hơn để át cây của B"
+      // — the +189 is big but the map scene is dry. One more notch
+      // on the ship only: halo 0.42 -> 0.46, r225 -> r235, hull one
+      // step lighter, rim-light 2.5 -> 3.0, bow lamp glow 16 -> 18.
+      // Ship position/size/heading untouched, planet r290 untouched,
+      // anchor glint (780,470) untouched — the halo is drawn before
+      // the hull and the glint draws after the ship, so the faint
+      // gold wash (~0.08 alpha at the glint's distance) never covers
+      // it. Stranded keeps the P16 values exactly (its wreck hero
+      // already carries that shot); live play keeps no halo at all.
       if (staged) {
-        var haloR = (state && state.mode === 'thesis') ? 225 : (state && state.mode === 'stranded') ? 235 : 190;
-        var haloA = (state && state.mode === 'thesis') ? 0.42 : (state && state.mode === 'stranded') ? 0.50 : 0.34;
+        var haloR = (state && state.mode === 'thesis') ? 235 : (state && state.mode === 'stranded') ? 235 : 190;
+        var haloA = (state && state.mode === 'thesis') ? 0.46 : (state && state.mode === 'stranded') ? 0.50 : 0.34;
         var halo = ctx.createRadialGradient(ship.x, ship.y, 0, ship.x, ship.y, haloR);
         halo.addColorStop(0, 'rgba(245, 185, 66, ' + haloA + ')');
         halo.addColorStop(0.6, 'rgba(245, 185, 66, 0.14)');
@@ -110,8 +121,13 @@
       // on near-black nebula with no planet behind it, so the P6
       // step is not enough at 384x240. Thesis keeps the P6 colours:
       // its hull already sits on the bright planet limb + halo.
-      var hullTop = staged ? ((state && state.mode === 'stranded') ? '#5d6e73' : '#4a5a5e') : '#3d4a4e';
-      var hullMid = staged ? ((state && state.mode === 'stranded') ? '#3d4d52' : '#2c3a3f') : '#232e33';
+      // P22 (verdict L30, THESIS ONLY): thesis hull lightens one step
+      // (top #4a5a5e -> #55666b, mid #2c3a3f -> #36464b) so the bigger
+      // halo has a brighter hull to light — the ship, not the map,
+      // must be the bright hero object of shot 1. Stranded keeps its
+      // P16 colours; live play keeps the old gradient.
+      var hullTop = staged ? ((state && state.mode === 'thesis') ? '#55666b' : (state && state.mode === 'stranded') ? '#5d6e73' : '#4a5a5e') : '#3d4a4e';
+      var hullMid = staged ? ((state && state.mode === 'thesis') ? '#36464b' : (state && state.mode === 'stranded') ? '#3d4d52' : '#2c3a3f') : '#232e33';
       var hull = ctx.createLinearGradient(0, -16, 0, 16);
       hull.addColorStop(0, hullTop);
       hull.addColorStop(0.45, hullMid);
@@ -138,14 +154,20 @@
       // hull path already defines (bow tip -> (42,-13) -> (-42,-17)
       // -> (-75,-11)), in local (scaled/rotated) space, so it tracks
       // the 1.6x/1.4x hull exactly and live play is untouched.
+      // P22 (verdict L30, THESIS ONLY): rim-light 2.5 -> 3.0 in thesis
+      // — the bright top edge is what the eye catches in one glance
+      // at 384x240, and one thicker edge plus the lighter hull is the
+      // notch the ship needs to beat CINDER's tree. Stranded keeps
+      // 2.5 (its wreck hero already carries that shot).
       if (staged) {
+        var rimW = (state && state.mode === 'thesis') ? 3.0 : 2.5;
         ctx.beginPath();
         ctx.moveTo(L * 0.5, 0);
         ctx.lineTo(L * 0.28, -13);
         ctx.lineTo(-L * 0.28, -17);
         ctx.lineTo(-L * 0.5, -11);
         ctx.strokeStyle = 'rgba(255,233,168,0.95)';
-        ctx.lineWidth = 2.5;
+        ctx.lineWidth = rimW;
         ctx.lineJoin = 'round';
         ctx.stroke();
       }
@@ -187,7 +209,10 @@
       // P16: the glow radius grows 16 -> 20 in stranded only — the
       // bow lamp is the ship's brightest point in the dark shot,
       // and a bigger glow helps the eye land on the hull at 384.
-      var lampR = (state && state.mode === 'stranded') ? 20 : 16;
+      // P22 (verdict L30, THESIS ONLY): thesis lamp glow 16 -> 18 —
+      // one more bright point on the bow so the ship reads as the
+      // lit hero object of shot 1, not just a hull in a halo.
+      var lampR = (state && state.mode === 'thesis') ? 18 : (state && state.mode === 'stranded') ? 20 : 16;
       var lamp = ctx.createRadialGradient(L * 0.42, 0, 0, L * 0.42, 0, lampR);
       lamp.addColorStop(0, 'rgba(255,233,168,0.95)');
       lamp.addColorStop(0.4, 'rgba(245,185,66,0.55)');

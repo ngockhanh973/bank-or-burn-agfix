@@ -145,12 +145,22 @@
       // top y+137: the string "Burn N charts · M oil" carries no
       // descenders, so its caps bottom out on the baseline, 7px clear
       // of the button, and its caps top out ~115, ~7px under the
-      // big-number baseline (y+108). Width ~277px at 21px inside the
-      // 287px inner width, so no clip — confirmed on the P21 capture:
-      // "Burn 2 charts · 6 oil" / "Burn 3 charts · 4 oil" read clear
-      // at full size with daylight to the button below.
+      // big-number baseline (y+108).
+      // P22 (verdict L30, display-only): 21 -> 23px — both L30 legs
+      // again named the oil cost "chữ nhỏ nhất shot 2, chưa đọc trong
+      // 1 liếc ở 300px". Measured FIRST in headless Chrome with the
+      // game's exact font string (bob-measure-oil-p22.mjs) before
+      // touching the size — the real font is far narrower than the
+      // 0.6x fallback estimate the P21 comment quoted (~277px was a
+      // fallback guess, never a measurement): "Burn 2 charts · 6 oil"
+      // is 196.0px at 21px and 214.7px at 23px, so at 23px it ends at
+      // x+229 inside the 263px inner width (w-28) with ~48px spare,
+      // never near the card edge. Vertical: ascent 18px at 23px, so
+      // caps top y+112 — 4px under the big-number baseline (y+108) —
+      // and the baseline y+130 stays 7px clear of the button top
+      // (y+137). No clip, no touch — confirmed on the P22 capture.
       th.text(ctx, 'Burn ' + r.burn + ' chart' + (r.burn === 1 ? '' : 's') + ' · ' + r.oil + ' oil',
-        x + 14, y + 130, th.font(21, 600), th.C.cream, 'left', 'alphabetic');
+        x + 14, y + 130, th.font(23, 600), th.C.cream, 'left', 'alphabetic');
     }
     var b = BTN[i % 3];
     // Button is 10px wider and the label 13px: the longest label
