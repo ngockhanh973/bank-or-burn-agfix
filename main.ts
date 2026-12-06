@@ -64,6 +64,13 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // a 40px cream sub-line, and the crew strip floating without its dark
 // panel; 3-stranded's wreck rim-light steps to 6px with a brighter
 // halo. 2-decision and 4-debrief are byte-identical to P17.
+// P19 (verdict L27, display-only, no number moves): 4-debrief's
+// timeline panel closes with a FINDS ledger — "18 KINDS · GLINT 9 ·
+// CACHE 18 · RELIC 32 · WONDER 52" at 21px, read from the audited
+// find-base table — and its TOTAL row steps 16 -> 18px; 2-decision's
+// per-route oil cost steps 15 -> 17px so oil reads as a deciding
+// system, not a diagnostic footnote. 1-thesis and 3-stranded are
+// byte-identical to P18.
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,

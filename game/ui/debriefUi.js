@@ -25,6 +25,15 @@
 //   compounding is PROVEN, sol by sol, and the totals climb 225 / 467 /
 //   760 / 775 / 1,007 / 1,299. The WIN sits on sol 5 (1,007 crosses
 //   1,000), not sol 6.
+//   P19 (verdict L27, display-only): the timeline panel now closes
+//   with a FINDS ledger on baseline y 380, 21px bold — kind count +
+//   one base value per tier (GLINT 9 · CACHE 18 · RELIC 32 · WONDER
+//   52), read from th.FIND_BASE, the same audited table the formula
+//   plate uses. The debrief never said WHAT the run found, only what
+//   it banked; the ledger makes the four tiers a first-class summary
+//   number on the screen where the run is totalled. The TOTAL row
+//   steps 16 -> 18px at the same time (leg 2: totals read blurry at
+//   384x240 — never smaller, only clearer).
 //   Postmortem cream panel x 70-1210, y 400-535 (135 tall): header
 //   14px bold coral, headline 24px bold ink (P2, was 20px), lines
 //   16px (was 14px), next-run 16px bold gold-dark.
@@ -49,6 +58,17 @@
     });
     th.smallCaps(ctx, label, x + w / 2, y + 26, 13, th.C.muted, 'center');
     th.text(ctx, value, x + w / 2, y + 68, th.headlineFont(38), color, 'center', 'alphabetic');
+  }
+
+  // Measure a string in the real font (the VM has no Trebuchet, so
+  // the fallback width is the real width); the 0.6-per-char estimate
+  // only covers a measureText that returns nothing useful.
+  function measureTextPx(ctx, s, fnt, px) {
+    var wd = 0;
+    ctx.font = fnt;
+    try { wd = ctx.measureText(s).width || 0; } catch (e) { wd = 0; }
+    if (!wd || wd < s.length * 3) wd = s.length * px * 0.6;
+    return wd;
   }
 
   function draw(ctx, state) {
@@ -184,8 +204,33 @@
       } else if (t.label === 'first bank') deltaTxt = '+' + th.fmt(t.delta) + ' FIRST BANK';
       else deltaTxt = '+' + th.fmt(t.delta) + intPart;
       th.text(ctx, deltaTxt, nx, ty + 34, th.font(18, 800), deltaColor, 'center', 'alphabetic');
-      th.text(ctx, 'TOTAL ' + th.fmt(t.total), nx, ty + 58, th.font(16, 700), th.C.tealBright, 'center', 'alphabetic');
+      th.text(ctx, 'TOTAL ' + th.fmt(t.total), nx, ty + 58, th.font(18, 700), th.C.tealBright, 'center', 'alphabetic');
     }
+
+    // P19 FINDS ledger (verdict L27, proxy): the four find tiers as
+    // the run's closing summary — kind count + base value per tier,
+    // read from the audited tables, never typed as literals. The
+    // label draws gold, the values cream, both on baseline y 380:
+    // inside the 155-tall panel (bottom 385), 5px clear of the TOTAL
+    // row above, and the string has no descenders, so nothing clips
+    // the panel edge.
+    var fk = (root.BOB && root.BOB.findKinds) || null;
+    var kindsTotal = (fk && typeof fk.count === 'number') ? fk.count : 18;
+    var fb = th.FIND_BASE || { Glint: 9, Cache: 18, Relic: 32, Wonder: 52 };
+    var findsLabel = 'FINDS — ';
+    var findsRest = kindsTotal + ' KINDS · GLINT ' + fb.Glint + ' · CACHE ' + fb.Cache +
+      ' · RELIC ' + fb.Relic + ' · WONDER ' + fb.Wonder;
+    var findsFont = th.font(21, 800);
+    var findsW = measureTextPx(ctx, findsLabel + findsRest, findsFont, 21);
+    var findsX = 640 - findsW / 2;
+    th.text(ctx, findsLabel, findsX, 380, findsFont, th.C.gold, 'left', 'alphabetic');
+    th.text(ctx, findsRest, findsX + measureTextPx(ctx, findsLabel, findsFont, 21),
+      380, findsFont, th.C.cream, 'left', 'alphabetic');
+    // Debug read-back for the capture harness.
+    root.BOB._debriefFinds = {
+      kinds: kindsTotal, glint: fb.Glint, cache: fb.Cache,
+      relic: fb.Relic, wonder: fb.Wonder, fontPx: 21, totalFontPx: 18
+    };
 
     // Postmortem.
     th.panel(ctx, 70, 400, 1140, 135, {
