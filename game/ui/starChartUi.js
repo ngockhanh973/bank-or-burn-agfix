@@ -349,6 +349,11 @@
         // the dart itself) and "YOU" rides left of it, clear of the
         // Quiet Ember dot (which the up-left slot clipped) — the P4
         // clearances below no longer apply.
+        // P6 (verdict L13): leg 1 could not read "YOU" at 384 — it
+        // sat ~4px from the Quiet Ember dot and the two merged into
+        // one smudge. "YOU" leaves the dot entirely (own dark plate,
+        // centred above the dart — see below) and the dart grows
+        // ~20% and flies to 72% along the route.
         // Clearances, measured on the staged
         // shot 2 (Brinegate at ~186,353): the nose stops 3px below
         // the "Brinegate (2)" label, "YOU" ends 6px before the tail
@@ -372,27 +377,33 @@
         // ~283,321; tail clears "Brinegate (2)" by ~1px, nose clears
         // "Tidedeep (4)" by ~35px, "YOU" clears "Velvetfall (0)" by
         // ~4px. No target (live edge case): the dart stays on the dot.
+        // P6 (verdict L13): the dart grows ~20% (nose 24 -> 29,
+        // glow r34 -> r42) and flies to 72% along the route
+        // (centre ~289,319); "YOU" leaves the dot for its own plate
+        // above the dart (see below). Clearances re-measured on the
+        // P6 dart zoom — tail vs "Brinegate (2)", nose vs
+        // "Tidedeep (4)", plate vs Vesper Shoal's dot.
         var aim = -0.32;
         if (tgt) aim = Math.atan2(sy(tgt) - cy, sx(tgt) - cx);
         var dcx = cx, dcy = cy;
         if (tgt) {
-          dcx = cx + 0.68 * (sx(tgt) - cx);
-          dcy = cy + 0.68 * (sy(tgt) - cy);
+          dcx = cx + 0.72 * (sx(tgt) - cx);
+          dcy = cy + 0.72 * (sy(tgt) - cy);
         }
         ctx.save();
-        var sg = ctx.createRadialGradient(dcx, dcy, 0, dcx, dcy, 34);
+        var sg = ctx.createRadialGradient(dcx, dcy, 0, dcx, dcy, 42);
         sg.addColorStop(0, 'rgba(245, 185, 66, 0.25)');
         sg.addColorStop(1, 'rgba(245, 185, 66, 0)');
         ctx.fillStyle = sg;
-        ctx.beginPath(); ctx.arc(dcx, dcy, 34, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(dcx, dcy, 42, 0, Math.PI * 2); ctx.fill();
         ctx.translate(dcx, dcy);
         ctx.rotate(aim);
         ctx.beginPath();
-        ctx.moveTo(24, 0);
-        ctx.lineTo(-14, -10);
-        ctx.lineTo(-20, -4);
-        ctx.lineTo(-20, 4);
-        ctx.lineTo(-14, 10);
+        ctx.moveTo(29, 0);
+        ctx.lineTo(-17, -12);
+        ctx.lineTo(-24, -5);
+        ctx.lineTo(-24, 5);
+        ctx.lineTo(-17, 12);
         ctx.closePath();
         ctx.fillStyle = th.C.gold;
         ctx.fill();
@@ -400,7 +411,32 @@
         ctx.strokeStyle = th.C.cream;
         ctx.stroke();
         ctx.restore();
-        th.text(ctx, 'YOU', dcx - 30, dcy + 5, th.font(16, 800), th.C.gold, 'right', 'alphabetic');
+        // P6: "YOU" on its own dark plate centred above the dart —
+        // the P5 slot left of the dart sat ~4px from the Quiet Ember
+        // dot and merged with it at 384x240. The plate floats in the
+        // empty band between Vesper Shoal's dot (above) and the dart
+        // nose (below): baseline dcy-23, plate dcy-41..dcy-19, clear
+        // of every label and dot (measured on the P6 dart zoom).
+        var youSize = 18;
+        var youText = 'YOU';
+        var youW = 0;
+        try {
+          ctx.font = th.font(youSize, 800);
+          youW = ctx.measureText(youText).width || 0;
+        } catch (e) { youW = 0; }
+        if (!youW || youW < youText.length * 3) youW = youText.length * youSize * 0.6;
+        var youPlateW = Math.ceil(youW) + 16, youPlateH = 22;
+        th.panel(ctx, dcx - youPlateW / 2, dcy - 41, youPlateW, youPlateH, {
+          fill: 'rgba(6, 28, 27, 0.92)', stroke: th.C.gold,
+          strokeWidth: 1.5, radius: 6, shadow: false
+        });
+        th.text(ctx, youText, dcx, dcy - 23, th.font(youSize, 800), th.C.gold, 'center', 'alphabetic');
+        try {
+          root.BOB._dartYou = {
+            fontPx: youSize, cx: Math.round(dcx), cy: Math.round(dcy),
+            plate: { x: Math.round(dcx - youPlateW / 2), y: Math.round(dcy - 41), w: youPlateW, h: youPlateH }
+          };
+        } catch (e) {}
       }
     }
 

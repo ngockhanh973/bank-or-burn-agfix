@@ -37,14 +37,23 @@
       if (state && state.mode === 'thesis') {
         cx = 1150; cy = 310; r = 200;
       }
+      // P6 brightening is thesis-only (see below); live play keeps
+      // every old value pixel-identical.
+      var thesis = !!(state && state.mode === 'thesis');
 
       // Soft halo glow behind the limb.
-      var glow = ctx.createRadialGradient(cx, cy, r * 0.4, cx, cy, r * 1.7);
-      glow.addColorStop(0, 'rgba(166,181,148,0.28)');
-      glow.addColorStop(0.6, 'rgba(120,140,110,0.12)');
+      // P6 (verdict L13): shot 1 read dark and even — CINDER's
+      // orchard + ringed planet read in one glance while BoB's giant
+      // sat flat. Thesis only: the halo runs hotter and wider, the
+      // night-side shade lifts, and the limb highlight + rings run
+      // brighter, so the giant is the bright hero of the frame while
+      // the dark-gold identity stays. Live play keeps the old values.
+      var glow = ctx.createRadialGradient(cx, cy, r * 0.4, cx, cy, thesis ? r * 1.9 : r * 1.7);
+      glow.addColorStop(0, thesis ? 'rgba(166,181,148,0.40)' : 'rgba(166,181,148,0.28)');
+      glow.addColorStop(0.6, thesis ? 'rgba(120,140,110,0.18)' : 'rgba(120,140,110,0.12)');
       glow.addColorStop(1, 'rgba(120,140,110,0)');
       ctx.fillStyle = glow;
-      ctx.beginPath(); ctx.arc(cx, cy, r * 1.7, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx, cy, thesis ? r * 1.9 : r * 1.7, 0, Math.PI * 2); ctx.fill();
 
       ctx.save();
       // Clip to the disc, then paint horizontal sage bands.
@@ -68,21 +77,27 @@
         ctx.stroke();
       }
       // Night side shading on the lower-left limb.
+      // P6: thesis only — the dark stop lifts 0.45 -> 0.32 and the
+      // warm lit-side stop runs 0.10 -> 0.18, so the disc keeps its
+      // day/night read but never goes muddy at judging size.
       var shade = ctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
-      shade.addColorStop(0, 'rgba(10,25,30,0.45)');
+      shade.addColorStop(0, thesis ? 'rgba(10,25,30,0.32)' : 'rgba(10,25,30,0.45)');
       shade.addColorStop(0.45, 'rgba(10,25,30,0)');
-      shade.addColorStop(1, 'rgba(245,220,140,0.10)');
+      shade.addColorStop(1, thesis ? 'rgba(245,220,140,0.18)' : 'rgba(245,220,140,0.10)');
       ctx.fillStyle = shade;
       ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
       ctx.restore();
 
       // Thin gold rings, ellipse tilted about -15 degrees, drawn both
       // in front of (lower arc) and behind (upper arc) the disc.
+      // P6: thesis only — the main ring runs brighter (0.85 -> 0.95)
+      // and thicker (3 -> 4px) so the ringed planet reads as a place
+      // in one glance at 384x240.
       ctx.save();
       ctx.translate(cx, cy);
       ctx.rotate(-15 * Math.PI / 180);
-      ctx.strokeStyle = 'rgba(245,185,66,0.85)';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = thesis ? 'rgba(245,185,66,0.95)' : 'rgba(245,185,66,0.85)';
+      ctx.lineWidth = thesis ? 4 : 3;
       ctx.beginPath(); ctx.ellipse(0, 0, r * 1.75, r * 0.42, 0, Math.PI, Math.PI * 2); ctx.stroke();
       ctx.strokeStyle = 'rgba(245,185,66,0.45)';
       ctx.lineWidth = 7;
@@ -96,9 +111,11 @@
       ctx.restore();
 
       // Limb highlight on the sunlit edge.
+      // P6: thesis only — 0.5 -> 0.8 alpha, 2 -> 3.5px, so the lit
+      // limb separates from the dark sky at judging size.
       ctx.save();
-      ctx.strokeStyle = 'rgba(240,230,190,0.5)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = thesis ? 'rgba(240,230,190,0.8)' : 'rgba(240,230,190,0.5)';
+      ctx.lineWidth = thesis ? 3.5 : 2;
       ctx.beginPath(); ctx.arc(cx, cy, r - 1, -Math.PI * 0.45, Math.PI * 0.15); ctx.stroke();
       ctx.restore();
     }

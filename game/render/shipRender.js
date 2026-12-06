@@ -34,13 +34,19 @@
       // at 384x240 the hull edge vanished and only the bow lamp
       // showed. The halo is screen-space, drawn before the hull so
       // it never covers a pixel of the ship itself.
+      // P6 (verdict L13): the staged halo runs hotter (0.26 -> 0.34)
+      // and wider (r170 -> r190) so the dark hull separates from the
+      // dark nebula at 384x240; the hull plates lighten one step in
+      // the staged shots only, so the greeble reads instead of
+      // merging into one black wedge. Live play keeps the old halo
+      // (none) and hull exactly.
       if (staged) {
-        var halo = ctx.createRadialGradient(ship.x, ship.y, 0, ship.x, ship.y, 170);
-        halo.addColorStop(0, 'rgba(245, 185, 66, 0.26)');
-        halo.addColorStop(0.6, 'rgba(245, 185, 66, 0.10)');
+        var halo = ctx.createRadialGradient(ship.x, ship.y, 0, ship.x, ship.y, 190);
+        halo.addColorStop(0, 'rgba(245, 185, 66, 0.34)');
+        halo.addColorStop(0.6, 'rgba(245, 185, 66, 0.14)');
         halo.addColorStop(1, 'rgba(245, 185, 66, 0)');
         ctx.fillStyle = halo;
-        ctx.beginPath(); ctx.arc(ship.x, ship.y, 170, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(ship.x, ship.y, 190, 0, Math.PI * 2); ctx.fill();
       }
 
       ctx.save();
@@ -50,9 +56,12 @@
 
       // --- thrust plume is drawn by thrustPlumeRender; hull here ---
       // Main hull: long tapered body, dark gunmetal with gold trim.
+      // P6: staged shots lighten the hull one step (#3d4a4e -> #4a5a5e
+      // top, #232e33 -> #2c3a3f mid) so the hull reads against the
+      // nebula at judging size; live play keeps the old gradient.
       var hull = ctx.createLinearGradient(0, -16, 0, 16);
-      hull.addColorStop(0, '#3d4a4e');
-      hull.addColorStop(0.45, '#232e33');
+      hull.addColorStop(0, staged ? '#4a5a5e' : '#3d4a4e');
+      hull.addColorStop(0.45, staged ? '#2c3a3f' : '#232e33');
       hull.addColorStop(1, '#141d21');
       ctx.fillStyle = hull;
       ctx.beginPath();

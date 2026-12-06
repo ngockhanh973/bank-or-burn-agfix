@@ -12,11 +12,15 @@
       ctx.globalCompositeOperation = 'lighter';
 
       // Pool around the ship (the travelling lantern).
+      // P6 (verdict L13): the staged shots (thesis/stranded) run the
+      // ship pool hotter (0.20 -> 0.27) so the hero ship carries a
+      // warm pool of light at 384x240; live play keeps the old pool.
       var ship = (state && state.ship) || { x: 520, y: 420 };
       var t = (state && state.time) || 0;
       var flick = 0.92 + 0.08 * Math.sin(t * 2.2);
+      var stagedPool = !!(state && (state.mode === 'thesis' || state.mode === 'stranded'));
       var shipPool = ctx.createRadialGradient(ship.x, ship.y, 0, ship.x, ship.y, 190 * flick);
-      shipPool.addColorStop(0, 'rgba(245,185,66,0.20)');
+      shipPool.addColorStop(0, stagedPool ? 'rgba(245,185,66,0.27)' : 'rgba(245,185,66,0.20)');
       shipPool.addColorStop(0.5, 'rgba(245,185,66,0.08)');
       shipPool.addColorStop(1, 'rgba(245,185,66,0)');
       ctx.fillStyle = shipPool;

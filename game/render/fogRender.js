@@ -120,25 +120,45 @@
       if (wallX <= 2) return;
       ctx.save();
       // The swallowed zone: dark teal mass left of the wall.
+      // P6 (verdict L13): the wall read dark-on-dark — the threat
+      // was a label, not a shape. The mass now lightens toward the
+      // edge (a pale teal band right at the wall) so the wall reads
+      // as a bright cloud mass advancing over the dark scene; the
+      // far-left stay stays deep so the swallowed zone still reads
+      // dead. No number moves — only the fill stops.
       var mass = ctx.createLinearGradient(0, 0, wallX, 0);
       mass.addColorStop(0, 'rgba(8,26,34,0.92)');
-      mass.addColorStop(0.8, 'rgba(14,44,50,0.75)');
-      mass.addColorStop(1, 'rgba(14,44,50,0)');
+      mass.addColorStop(0.75, 'rgba(16,48,54,0.80)');
+      mass.addColorStop(0.95, 'rgba(52,130,135,0.85)');
+      mass.addColorStop(1, 'rgba(52,130,135,0)');
       ctx.fillStyle = mass;
       ctx.fillRect(0, 0, wallX, 720);
       // Billowing edge: overlapping circles along the wall line.
-      ctx.fillStyle = 'rgba(30,90,95,0.55)';
+      // P6: brighter fill + a pale rim stroke, so each billow reads
+      // as a lit cloud curling over the wall, not a flat smudge.
+      ctx.fillStyle = 'rgba(64,140,148,0.62)';
       for (var y = -20; y < 760; y += 52) {
         var wob = Math.sin(y * 0.02 + t * 0.6) * 18;
         ctx.beginPath();
-        ctx.arc(wallX + wob, y, 42, 0, Math.PI * 2);
+        ctx.arc(wallX + wob, y, 46, 0, Math.PI * 2);
         ctx.fill();
       }
-      // Coral glowing edge — the threat line.
-      var edge = ctx.createLinearGradient(wallX - 14, 0, wallX + 10, 0);
+      ctx.strokeStyle = 'rgba(190,235,225,0.30)';
+      ctx.lineWidth = 2;
+      for (var y2 = -20; y2 < 760; y2 += 52) {
+        var wob2 = Math.sin(y2 * 0.02 + t * 0.6) * 18;
+        ctx.beginPath();
+        ctx.arc(wallX + wob2, y2, 46, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      // Coral glowing edge — the threat line. P6: wider band, hotter
+      // core (255,170,110) and a bright core line stroked along the
+      // wavy edge, so the wall's leading edge reads as a lit rim at
+      // 384x240 instead of a thin coral thread.
+      var edge = ctx.createLinearGradient(wallX - 18, 0, wallX + 12, 0);
       edge.addColorStop(0, 'rgba(228,87,46,0)');
-      edge.addColorStop(0.7, 'rgba(228,87,46,0.85)');
-      edge.addColorStop(1, 'rgba(255,150,90,0.95)');
+      edge.addColorStop(0.55, 'rgba(228,87,46,0.9)');
+      edge.addColorStop(1, 'rgba(255,170,110,1)');
       ctx.fillStyle = edge;
       ctx.beginPath();
       for (var yy = 0; yy <= 720; yy += 12) {
@@ -149,6 +169,14 @@
         ctx.lineTo(wallX + Math.sin(yy2 * 0.02 + t * 0.6) * 14 + 8, yy2);
       }
       ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,210,150,0.95)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      for (var yy3 = 0; yy3 <= 720; yy3 += 12) {
+        var wx3 = wallX + Math.sin(yy3 * 0.02 + t * 0.6) * 14;
+        if (yy3 === 0) ctx.moveTo(wx3, yy3); else ctx.lineTo(wx3, yy3);
+      }
+      ctx.stroke();
 
       // Label: distance + CLOSING, pinned just right of the wall and
       // BELOW the decision banner (y 92-156). It used to sit at y 96,
@@ -184,7 +212,11 @@
         if (thesisMode) labelX = Math.max(12, labelX - 10);
         ctx.font = thesisMode ? 'bold 15px Georgia, serif' : 'bold 17px Georgia, serif';
         ctx.textAlign = 'left';
-        ctx.fillStyle = thesisMode ? 'rgba(10,20,24,0.8)' : 'rgba(10,20,24,0.65)';
+        // P6: thesis plate fill 0.8 -> 0.92 — the fog label was the
+        // dimmest text on shot 1 (a P5 leftover); the brighter plate
+        // keeps "FOG FRONT 3.0 AU / T4 HEAVY — CLOSING" readable over
+        // the now-brighter wall behind it.
+        ctx.fillStyle = thesisMode ? 'rgba(10,20,24,0.92)' : 'rgba(10,20,24,0.65)';
         // Plate 56 tall (was 52): the two baselines at 190/212 need room
         // for either textBaseline ('alphabetic' in a real browser, where
         // save/restore resets it; the Node recorder leaves 'middle').
