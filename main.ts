@@ -104,7 +104,11 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // of the button). Thesis ship takes one more bright notch only:
 // halo 0.42 -> 0.46 / r225 -> r235, hull one step lighter, rim-light
 // 2.5 -> 3.0, bow lamp glow 16 -> 18 — position, size, planet r290
-// and anchor glint (780,470) all untouched.
+// and anchor glint (780,470) all untouched. Measured on the P22
+// capture: dead band 0/31/0/139px — byte-identical to P21; debrief
+// JPG md5 unchanged (88c1b0b9, untouched as scoped); thesis hull
+// reads visibly lighter with a bigger gold pool at full size and at
+// 384x240, oil lines clear of button and big number at 23px.
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,
