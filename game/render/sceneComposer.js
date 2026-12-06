@@ -206,7 +206,18 @@
   // strand warning each sol free); Yuki's +50% from yuki.js
   // (NIGHT_MULTIPLIER 1.5). Auto-fit steps the font down only if
   // the line would overflow the strip (widest fallback font).
+  // P14 (verdict L22): THESIS ONLY the strip moves y 262 -> y 150,
+  // directly under the hero band (ends y 146, 4px gap). At y 262 the
+  // strip was a full-width dark bar cutting the scene in half — the
+  // exact "panel vây 4 phía" complaint both L22 judges made (the
+  // centre column now runs unbroken y ~182-498, ~352px of scene
+  // instead of ~208px). The FOG FRONT plate drops to y 184 and the
+  // GOAL plate to y 186 so both clear the strip by 6-8px; the site
+  // markers (labels start ~y 207) and the ship's x6 panel (y ~292)
+  // are untouched. LIVE PLAY keeps y 262: the live decision banner
+  // ends y 156, so a strip at y 150 would overlap it.
   var CREW_STRIP_RECT = { x: 16, y: 262, w: 1248, h: 28 };
+  var CREW_STRIP_RECT_THESIS = { x: 16, y: 150, w: 1248, h: 28 };
   function drawThesisCrewStrip(ctx, state) {
     var crew = (state && state.crew) || [];
     if (crew.length < 3) return;
@@ -254,15 +265,18 @@
     // step bigger at judging size; the auto-fit still steps down
     // only if the line would overflow the strip.
     var size = 25;
-    while (size > 13 && lineWidth(size) > CREW_STRIP_RECT.w - 32) size -= 1;
+    // P14: thesis uses the relocated strip rect (y 150, under the
+    // hero band); live play keeps the original y 262 rect.
+    var rect = (state && state.mode === 'thesis') ? CREW_STRIP_RECT_THESIS : CREW_STRIP_RECT;
+    while (size > 13 && lineWidth(size) > rect.w - 32) size -= 1;
     var totalW = lineWidth(size);
-    th.panel(ctx, CREW_STRIP_RECT.x, CREW_STRIP_RECT.y,
-      CREW_STRIP_RECT.w, CREW_STRIP_RECT.h, {
+    th.panel(ctx, rect.x, rect.y,
+      rect.w, rect.h, {
         fill: 'rgba(7, 30, 29, 0.94)', stroke: th.C.gold,
         strokeWidth: 1.5, radius: 8, shadow: false
       });
-    var x = CREW_STRIP_RECT.x + (CREW_STRIP_RECT.w - totalW) / 2;
-    var cy = CREW_STRIP_RECT.y + CREW_STRIP_RECT.h / 2 + 1;
+    var x = rect.x + (rect.w - totalW) / 2;
+    var cy = rect.y + rect.h / 2 + 1;
     ctx.save();
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';

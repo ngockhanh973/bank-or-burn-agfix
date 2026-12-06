@@ -230,8 +230,10 @@
         // forced is gone too — the label is back to the full 17/15px
         // in thesis, same as live play and stranded, and the plate
         // sits at the wall instead of pulled 10px left. The two lines
-        // end ~x383, clear of the site-marker labels (~y 230) and the
-        // crew strip (y 262). Plate fill stays 0.92 in thesis (P6).
+        // end ~x383, clear of the site-marker labels (~y 230) and —
+        // P14 — of the crew strip, which moved above the plate
+        // (y 150-178) in thesis; the plate drops to y 184 to keep
+        // a 6px gap below it. Plate fill stays 0.92 in thesis (P6).
         var thesisMode = !!(state && state.mode === 'thesis');
         var labelX = Math.max(12, Math.min(wallX + 18, 1012));
         ctx.font = 'bold 17px Georgia, serif';
@@ -244,12 +246,21 @@
         // Plate 56 tall (was 52): the two baselines at 190/212 need room
         // for either textBaseline ('alphabetic' in a real browser, where
         // save/restore resets it; the Node recorder leaves 'middle').
-        ctx.fillRect(labelX - 6, 168, 268, 56);
+        // P14: thesis only — the FOG FRONT plate drops 16px
+        // (y 184-240, baselines plateY+22 / plateY+44) so it clears
+        // the crew strip, which moved to y 150-178 (6px gap). The
+        // two lines still end ~x383, horizontally clear of the
+        // Driftspire label plate (starts ~x511); the plate's left
+        // edge still sits at the wall. Live play / stranded keep
+        // y 168: the live decision banner ends y 156 and the old
+        // clearance still holds there.
+        var plateY = thesisMode ? 184 : 168;
+        ctx.fillRect(labelX - 6, plateY, 268, 56);
         ctx.fillStyle = '#ff8a5c';
-        ctx.fillText('FOG FRONT ' + au.toFixed(1) + ' AU', labelX, 190);
+        ctx.fillText('FOG FRONT ' + au.toFixed(1) + ' AU', labelX, plateY + 22);
         ctx.fillStyle = '#f2e8d5';
         ctx.font = 'bold 15px Georgia, serif';
-        ctx.fillText((TIER_NAMES[tier] || '') + '  —  CLOSING', labelX, 212);
+        ctx.fillText((TIER_NAMES[tier] || '') + '  —  CLOSING', labelX, plateY + 44);
       }
       // P5 (verdict L11/L12): thesis only — the swallow marker (named
       // beacon + countdown at the wall edge). Stranded draws it from

@@ -106,7 +106,10 @@
 // the formula (the proof) now lives on the cache-site plate in the
 // scene, the same 3-beat read as CINDER's shot 1, with less text on
 // top.
-// GOAL plate (P8): x 1006-1264, y 170-230, one line "GOAL 1,000"
+// GOAL plate (P8): x 1006-1264, y 186-246 (P14: was y 170-230 — the
+// crew strip moved to y 150-178, so the plate drops 16px to keep an
+// 8px gap below it; Coral Reach's label plate ends ~x973, still
+// horizontally clear), one line "GOAL 1,000"
 // (label 20px + number auto-fit from 52px), dark fill + gold 2px
 // border — the win-target anchor, top-right of the scene.
 (function () {
@@ -218,7 +221,7 @@
       goalLabelW + goalW(goalVal, goalSize, th.headlineFont) > 258 - 32) goalSize -= 2;
     var goalValW = goalW(goalVal, goalSize, th.headlineFont);
     var goalTotalW = goalLabelW + goalValW;
-    var goalX = 1006, goalY = 170, goalWdt = 258, goalH = 60;
+    var goalX = 1006, goalY = 186, goalWdt = 258, goalH = 60;
     var goalStartX = goalX + (goalWdt - goalTotalW) / 2;
     var goalBaseY = goalY + 44;
     th.panel(ctx, goalX, goalY, goalWdt, goalH, {
