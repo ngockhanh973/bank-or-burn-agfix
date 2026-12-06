@@ -256,6 +256,26 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // "N OIL" 34px, FINDS 24px, "1,299" 96px, formula plate 30px,
 // headline +189 122px, thesis ship 1.84x, anchor glint (780,470)
 // all untouched.
+// Measured on the P26 capture (code b7d492f): TOTAL 30px reads at
+// full size with clear gaps — delta baseline 330, TOTAL caps top
+// 336, comma tail 359, FINDS caps top 369 (10px clear, no touch);
+// standings strip 15px reads fully, right edge x995, 284px margin.
+// Contact sheet 768x480: all 6 TOTALs read as a separated teal row
+// at 384x240 (4 dark rows under the row at judging size, mid TOTALs
+// 467/760/775/1,007 each decipherable — in P25 they merged with the
+// FINDS line); standings strip reads as one line with clear right
+// margin, #3 fully visible. Dead band (rows max<40 on JPG): 0/30/0/
+// 81 — P25 by the same method is 0/30/0/86; debrief -5 rows is the
+// taller TOTAL glyphs + 5px taller panel filling rows, by design;
+// decision 30 is the q90 re-encode, byte-identical to P23/P24/P25
+// (md5 2cbbaa7c, 253,205 B). shotCheck DELTA PASS 4/4 vs P25
+// (thesis dMean 0.0; decision dMean 0.0; stranded dMean 0.0;
+// debrief dMean 0.2). Read-back PASS (FINDS 18/9/18/32/52, fontPx
+// 24, totalFontPx 30, hero 96/54, header 115; anchor 780,470,
+// formula 30px, crewStrip 25px). 375px PASS (headless-500px caveat
+// as P19-P25). playtestCdp 4 PASS/6 FAIL, step outcomes
+// BYTE-IDENTICAL to P23/P25 — the 6 fails are the known driver
+// gaps, no regression.
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,
