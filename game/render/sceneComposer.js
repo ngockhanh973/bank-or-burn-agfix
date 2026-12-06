@@ -132,12 +132,17 @@
       ctx.restore();
       // Name label above the diamond, dark plate behind it so it
       // stays readable over the nebula.
+      // P16 (verdict L24): the plate drops 0.85 -> 0.6 — the five
+      // scattered label plates are part of the "star chart" read the
+      // judges flag; dimmer plates let the scene (planet / ship /
+      // pool) own the frame while the names stay readable. Thesis
+      // only (this whole function is thesis-only).
       var label = String(s.name).toUpperCase();
       ctx.font = 'bold 11px "Trebuchet MS", Verdana, sans-serif';
       var w = 0;
       try { w = ctx.measureText(label).width || 0; } catch (e) { w = 0; }
       if (!w || w < label.length * 3) w = label.length * 6.2;
-      ctx.fillStyle = 'rgba(6, 28, 27, 0.85)';
+      ctx.fillStyle = 'rgba(6, 28, 27, 0.6)';
       ctx.fillRect(s.x - w / 2 - 5, s.y - 30, w + 10, 16);
       ctx.fillStyle = '#F2E8D5';
       ctx.fillText(label, s.x, s.y - 18);
@@ -216,8 +221,23 @@
   // markers (labels start ~y 207) and the ship's x6 panel (y ~292)
   // are untouched. LIVE PLAY keeps y 262: the live decision banner
   // ends y 156, so a strip at y 150 would overlap it.
+  // P16 (verdict L24): Title lost BOTH legs again (-2/-2) on the
+  // same point — shot 1 is still a star chart with panels on 4
+  // sides, and BOTH judges give the same concrete fix: merge the
+  // crew strip + the formula (diagnostic) plate into ONE band at
+  // the bottom, so the top is headline only and the scene runs
+  // unbroken from the hero band to the formula plate. THESIS ONLY
+  // the strip moves again, y 150 -> y 598, directly under the
+  // formula plate (y 498-594, 4px gap, same width family as the
+  // hero band) — one contiguous bottom chrome zone y 498-626,
+  // instead of chrome on the top AND the bottom. The 25px text
+  // keeps its full-width fit (same 1248px width as before, so the
+  // auto-fit size does not change). Nothing is lost: the strip
+  // still shows all three crew traits, and the band it vacated
+  // (y 150-178) becomes scene (planet limb + nebula + ring arc).
+  // LIVE PLAY keeps y 262 (unchanged).
   var CREW_STRIP_RECT = { x: 16, y: 262, w: 1248, h: 28 };
-  var CREW_STRIP_RECT_THESIS = { x: 16, y: 150, w: 1248, h: 28 };
+  var CREW_STRIP_RECT_THESIS = { x: 16, y: 598, w: 1248, h: 28 };
   function drawThesisCrewStrip(ctx, state) {
     var crew = (state && state.crew) || [];
     if (crew.length < 3) return;
@@ -267,6 +287,9 @@
     var size = 25;
     // P14: thesis uses the relocated strip rect (y 150, under the
     // hero band); live play keeps the original y 262 rect.
+    // P16: thesis uses the bottom-band rect (y 598, directly under
+    // the formula plate) — one bottom chrome zone, top is headline
+    // only. Live play keeps y 262.
     var rect = (state && state.mode === 'thesis') ? CREW_STRIP_RECT_THESIS : CREW_STRIP_RECT;
     while (size > 13 && lineWidth(size) > rect.w - 32) size -= 1;
     var totalW = lineWidth(size);

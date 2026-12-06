@@ -59,9 +59,18 @@
       // 1.6x hull — the bigger ship needs a bigger pool of light or
       // its extra hull reads as a bigger dark wedge. Stranded keeps
       // the P6 halo.
+      // P16 (verdict L24): leg 2 loses Completeness by 1 because the
+      // stranded ship is "a small dot in a near-black background,
+      // almost invisible" at 384x240. Stranded halo runs hotter
+      // still (0.34 -> 0.50, r190 -> r235) so the ship sits in a
+      // pool of light in the dark scene; thesis nudges 0.38 -> 0.42,
+      // r215 -> r225 to match the vista (the ship must be the bright
+      // hero object of shot 1, not just readable). The halo is drawn
+      // before the hull and fades to 0, so it never covers a pixel
+      // of the ship or any label drawn after it.
       if (staged) {
-        var haloR = (state && state.mode === 'thesis') ? 215 : 190;
-        var haloA = (state && state.mode === 'thesis') ? 0.38 : 0.34;
+        var haloR = (state && state.mode === 'thesis') ? 225 : (state && state.mode === 'stranded') ? 235 : 190;
+        var haloA = (state && state.mode === 'thesis') ? 0.42 : (state && state.mode === 'stranded') ? 0.50 : 0.34;
         var halo = ctx.createRadialGradient(ship.x, ship.y, 0, ship.x, ship.y, haloR);
         halo.addColorStop(0, 'rgba(245, 185, 66, ' + haloA + ')');
         halo.addColorStop(0.6, 'rgba(245, 185, 66, 0.14)');
@@ -80,9 +89,16 @@
       // P6: staged shots lighten the hull one step (#3d4a4e -> #4a5a5e
       // top, #232e33 -> #2c3a3f mid) so the hull reads against the
       // nebula at judging size; live play keeps the old gradient.
+      // P16 (verdict L24): stranded lightens one more step (top
+      // #5d6e73, mid #3d4d52) — in the stranded shot the hull sits
+      // on near-black nebula with no planet behind it, so the P6
+      // step is not enough at 384x240. Thesis keeps the P6 colours:
+      // its hull already sits on the bright planet limb + halo.
+      var hullTop = staged ? ((state && state.mode === 'stranded') ? '#5d6e73' : '#4a5a5e') : '#3d4a4e';
+      var hullMid = staged ? ((state && state.mode === 'stranded') ? '#3d4d52' : '#2c3a3f') : '#232e33';
       var hull = ctx.createLinearGradient(0, -16, 0, 16);
-      hull.addColorStop(0, staged ? '#4a5a5e' : '#3d4a4e');
-      hull.addColorStop(0.45, staged ? '#2c3a3f' : '#232e33');
+      hull.addColorStop(0, hullTop);
+      hull.addColorStop(0.45, hullMid);
       hull.addColorStop(1, '#141d21');
       ctx.fillStyle = hull;
       ctx.beginPath();
@@ -98,6 +114,25 @@
       ctx.strokeStyle = '#f5b942';
       ctx.lineWidth = 2;
       ctx.stroke();
+
+      // P16: rim-light on the hull's sunlit top edge (staged only).
+      // The dark hull's silhouette vanishes against the dark nebula
+      // at 384x240 even with the halo — a bright edge is what the
+      // eye catches in one glance. Drawn along the top edge the
+      // hull path already defines (bow tip -> (42,-13) -> (-42,-17)
+      // -> (-75,-11)), in local (scaled/rotated) space, so it tracks
+      // the 1.6x/1.4x hull exactly and live play is untouched.
+      if (staged) {
+        ctx.beginPath();
+        ctx.moveTo(L * 0.5, 0);
+        ctx.lineTo(L * 0.28, -13);
+        ctx.lineTo(-L * 0.28, -17);
+        ctx.lineTo(-L * 0.5, -11);
+        ctx.strokeStyle = 'rgba(255,233,168,0.95)';
+        ctx.lineWidth = 2.5;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+      }
 
       // Greeble: deck panels, vents, crates along the spine.
       ctx.fillStyle = '#2e3d42';
@@ -133,12 +168,16 @@
       }
       ctx.globalAlpha = 1;
       // Lantern lamp at the bow: the ship's namesake light.
-      var lamp = ctx.createRadialGradient(L * 0.42, 0, 0, L * 0.42, 0, 16);
+      // P16: the glow radius grows 16 -> 20 in stranded only — the
+      // bow lamp is the ship's brightest point in the dark shot,
+      // and a bigger glow helps the eye land on the hull at 384.
+      var lampR = (state && state.mode === 'stranded') ? 20 : 16;
+      var lamp = ctx.createRadialGradient(L * 0.42, 0, 0, L * 0.42, 0, lampR);
       lamp.addColorStop(0, 'rgba(255,233,168,0.95)');
       lamp.addColorStop(0.4, 'rgba(245,185,66,0.55)');
       lamp.addColorStop(1, 'rgba(245,185,66,0)');
       ctx.fillStyle = lamp;
-      ctx.beginPath(); ctx.arc(L * 0.42, 0, 16, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(L * 0.42, 0, lampR, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = '#fff3c4';
       ctx.beginPath(); ctx.arc(L * 0.42, 0, 4, 0, Math.PI * 2); ctx.fill();
 

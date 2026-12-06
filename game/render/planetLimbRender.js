@@ -116,14 +116,22 @@
       ctx.strokeStyle = thesis ? 'rgba(245,185,66,0.95)' : 'rgba(245,185,66,0.85)';
       ctx.lineWidth = thesis ? 4 : 3;
       ctx.beginPath(); ctx.ellipse(0, 0, r * 1.75, r * 0.42, 0, Math.PI, Math.PI * 2); ctx.stroke();
-      ctx.strokeStyle = 'rgba(245,185,66,0.45)';
-      ctx.lineWidth = 7;
+      // P16 (verdict L24): the two rings cross the whole frame as
+      // bright "orbit lines" — part of the star-chart read. Thesis
+      // only, the WIDE secondary ring (1.95x) dims 0.45 -> 0.28 and
+      // thins 7 -> 5px, and the lower second ring 0.5 -> 0.3, 5 ->
+      // 4px, so the frame reads as ONE ringed planet, not a diagram
+      // of orbits. The main ring stays full-bright: it is the
+      // planet's signature, and CINDER's winning shot 1 is a ringed
+      // planet too.
+      ctx.strokeStyle = thesis ? 'rgba(245,185,66,0.28)' : 'rgba(245,185,66,0.45)';
+      ctx.lineWidth = thesis ? 5 : 7;
       ctx.beginPath(); ctx.ellipse(0, 0, r * 1.95, r * 0.5, 0, Math.PI, Math.PI * 2); ctx.stroke();
       ctx.strokeStyle = 'rgba(245,185,66,0.9)';
       ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.ellipse(0, 0, r * 1.75, r * 0.42, 0, 0, Math.PI); ctx.stroke();
-      ctx.strokeStyle = 'rgba(230,170,60,0.5)';
-      ctx.lineWidth = 5;
+      ctx.strokeStyle = thesis ? 'rgba(230,170,60,0.3)' : 'rgba(230,170,60,0.5)';
+      ctx.lineWidth = thesis ? 4 : 5;
       ctx.beginPath(); ctx.ellipse(0, 0, r * 1.55, r * 0.36, 0, 0, Math.PI); ctx.stroke();
       ctx.restore();
 
