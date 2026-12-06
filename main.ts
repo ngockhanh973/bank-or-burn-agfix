@@ -662,6 +662,47 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // "CHARTS BANKED"; crew strip; wreck; standings strip; banner
 // STRANDED; route block + forecast divider (P29); shot 2/3/4
 // geometry; GOAL plate.
+// Measured on the P31 capture (code cc3cc89): (a) KEPT — the band is
+// exactly 1 line / 1 number and +387 stays readable at its new home.
+// Rendered (live CDP, 0 console errors): line2FontPx 0 (nothing
+// draws in the band under line 1 any more); formula plate fontPx 30
+// (readback confirms — NO auto-fit shrink, candidate A held at
+// 691.9px); formula string reads "CACHE 18 × CHAIN x6 × FOG ×1.75 ·
+// BANK +387 | BANKED 775 / 1,000 · INT +29 · STRAND -387". Pixel
+// extent on the captured PNG (border excluded): lineA x65-754
+// (689px, was x160-659 / 499px in P30 — the +189px is exactly the
+// relocated fragment, ending 26px inside the plate's right edge);
+// lineB x91-727 (636px, byte-identical to P30 — untouched); +189
+// block x886-1150 (identical to P30 — only moved down 18px).
+// Ink at 0.3x (PIL on the captured PNGs): bandAll 21.61% -> 20.28%
+// (the sub-line's ink is gone, as intended); line1Band-old 24.16%
+// -> 16.81% and line2Band-old 14.22% -> 30.32% are a boundary
+// artifact — +189 moved down into the lower band, not a loss; +189
+// NEW box (y38-124) 42.68% -> 39.87% (same glyphs, recentered — the
+// small drop is glow/border aliasing at 0.3x, the 2x band crop shows
+// +189 crisp). Plate ink % is NOT the deciding evidence here: the
+// 0.92-alpha fill lets the animated scene bleed through (the same
+// box held 56.67% ink in P30, where it was empty plate over the
+// pool glow), so +387's readability rests on the 4x crop (crisp
+// "+387"), the pixel extent, and the formula string — all three
+// confirm it. Eye-check (contact sheet 768x480): shot 1 is one
+// line / one number, +189 leads in one glance, the band reads as a
+// balanced masthead (no dead space); +387 crisp at 4x in its new
+// home; TOTAL middle + standings still read (shot 4 unchanged); no
+// overlap or new touch. The faint "+189" ghost at the plate's right
+// edge is pre-existing (P30 plate crop identical, right-strip
+// luminance 42.4 in both) — not a P31 regression. Capture 4/4, PNG
+// 1280x720, 0 console errors; thesis JPG 202,708 B at q91 (fits the
+// 256 KiB cap, no re-encode); decision + debrief JPGs byte-identical
+// to P30 (md5 e7568a0c / 35784fd6); stranded differs only by
+// fog-phase wobble. shotCheck DELTA PASS 4/4 vs P30 (thesis dMean
+// 0.7 / dScene 0.4pt / dFlat 0.3pt as scoped, decision + debrief
+// 0.0, stranded 0.1). 375px PASS (headless-500px caveat as P19-P31).
+// playtestCdp 4 PASS / 6 FAIL, same 6 driver-gap FAILs as P29/P30.
+// Pre-submit (tsx main.ts) PASS on the code HEAD: dossier 1,363,399
+// bytes (source header 767,741 B, +832 vs P30 — the total is
+// unchanged because the dossier text is capped at 160 KiB and the
+// first 41 files are untouched by P31).
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,
