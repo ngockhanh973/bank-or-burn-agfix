@@ -589,6 +589,29 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // FINDS/TOTAL hero; "1,299"/"CHARTS BANKED"; crew strip; wreck;
 // standings strip; banner STRANDED; route block + forecast divider
 // (P29); shot 2/3/4 geometry; sub-line baseline Y+126.
+// Measured on the P30 capture (code c445dc0): (a) KEPT — the hierarchy
+// shift is real and +387 stays readable. Rendered line2FontPx 30
+// (readback confirms), +189 122px untouched (claim total 1031.7px,
+// capTop y20, box x881-1156 — byte-identical geometry to P29). Ink at
+// 0.3x (384x240): bandAll 23.36% -> 21.24%, line-1 band 24.48% ->
+// 24.48% (identical), line-2 band 22.15% -> 14.43% (-35%), +189 box
+// 40.78% -> 40.82% (unchanged); line-1 share of band ink 75.1% ->
+// 82.2%. +387 box ink 33.73% -> 13.49% (box shrinks 252 -> 126px at
+// 0.3x — fewer pixels, not dimmer glyphs): eye-check at 384x240 reads
+// "BANK +387 HOLD OR BURN +189" in full, and the 4x full-res crop
+// reads "+387" crisp. Capture 4/4, PNG 1280x720, 0 console errors;
+// thesis JPG 210,787 B at q91 (was 212,557 B — fits the 256 KiB cap,
+// no re-encode); decision + debrief PNGs byte-identical to P29 (md5
+// 45d71605 / f3287a43); stranded differs only by fog-phase wobble.
+// shotCheck DELTA PASS 4/4 vs P29 (thesis dMean 0.8 / dScene 0.2pt /
+// dFlat 0.1pt as scoped, decision + debrief 0.0, stranded 0.1).
+// 375px PASS (headless-500px caveat as P19-P29). playtestCdp 4 PASS /
+// 6 FAIL, step outcomes BYTE-IDENTICAL to P29. Pre-submit (tsx
+// main.ts) PASS on the code HEAD: dossier 1,365,863 bytes. Eye-check
+// (contact sheet 768x480): shot 1 has ONE lead number now — +189
+// dominates in one glance, the sub-line reads clearly second; TOTAL
+// middle + standings still read (shot 4 unchanged); no overlap or
+// new touch anywhere. Cream NOT dimmed (single-variable change).
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,
