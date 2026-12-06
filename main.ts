@@ -412,6 +412,45 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // panel 17.50%. Forecast panel is cream, so its ink is dark ink
 // (L<110) — measured after capture. All widths above are from
 // bob-readback-p28.mjs in the real font.
+// Measured on the P28 capture (code f5ee7c2): shot 2's lower half IS
+// visibly airier at 384x240 — the forecast lines end well short of
+// the panel edge, the refit rows read as single short lines with air
+// at the right, the BANK NOW sub is one short line, "Sablelight" is
+// a short label; the route titles and oil numbers read slightly
+// bigger; every decision number still reads (+384/+624, 6/4 OIL,
+// BANK +387, FOG FORECAST, refit prices, "ROUTE A — TAKEN BY
+// VEXA"). Numbers (bob-measure-shot2-p28.py, q91 JPGs at 0.3x):
+// chart panel 3.99% -> 3.85%, chart lower plot 1.32% -> 1.08%
+// (-18%), FIND VALUES 5.41% flat, refit panel 16.10% -> 15.48%,
+// refit rows band 8.71% -> 7.86% (-9.8%), skip panel 1.29% flat,
+// whole shot 2 14.13% -> 14.09%; route panel 17.50% -> 17.94% and
+// route card C 27.52% -> 28.06% (the (b) bumps ADD ink, intended).
+// Targeted boxes: forecast line 1 dark ink 14.42% -> 10.48% (-27%),
+// refit oil button 20.12% -> 16.03% (-20%), BANK NOW sub 4.08% ->
+// 2.55% (-37%), Sablelight label 33.33% -> 20.00% (-40%), route B
+// title 19.02% -> 23.08% (+21%), route C oil line 23.56% -> 27.08%
+// (+15%). Lower half 20.60% -> 20.74% (+0.14pp) — aggregate ink is
+// a wash because (b) adds more ink than (a) removes; the gain is in
+// fewer small-text strings (2 status lines gone) + line-end air +
+// bigger glance targets, not in total ink. Heroes unchanged (+189
+// 38.51%, 1,299 27.89%, STRANDED 28.56%). Text lines on shot 2:
+// 54 -> 52; lower-half items 25 -> 23. Read-back PASS
+// (bob-readback-p28.mjs): route A taken by Vexa Marlowe ->
+// Driftspire; live routes [0, 384, 624]; debriefFinds 18/9/18/32/52,
+// totalFontPx 30, hero 96/54, header 115; anchor (780,470), formula
+// 30px, crewStrip 25px; 0 console errors. Capture 4/4, PNG
+// 1280x720, 0 console errors. Dead band 0/31/0/129 (same as P27;
+// debrief JPG byte-identical to P27, md5 35784fd6 — the 129 is the
+// known fog-phase wobble). shotCheck DELTA PASS 4/4 vs P27 (thesis
+// dMean 0.7 fog wobble, decision dMean 0.1 / dScene 0.0pt / dFlat
+// 0.2pt as scoped, stranded 0.1, debrief 0.0). Decision JPG 234,094
+// B at q91 — fits the 256 KiB cap, no re-encode needed. 375px PASS
+// (headless-500px caveat as P19-P27). playtestCdp 4 PASS/6 FAIL,
+// step outcomes BYTE-IDENTICAL to P27 and P25. (b) KEPT: titles B/C
+// render at 21px, oil at 36px — measured fits + clearances hold
+// (oil caps ~y+110, 2px under the big-number baseline; baseline 5px
+// clear of the button), visible in the P27-vs-P28 side-by-side, no
+// crowding; route A title still steps down to 18px as before.
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,
