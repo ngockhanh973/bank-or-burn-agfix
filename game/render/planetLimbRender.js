@@ -34,8 +34,25 @@
       // every other module keep the old geometry, and no number moves.
       // Kept at r 200 (not larger) so the shotCheck scene-share delta
       // vs f5a3223 stays inside +/-5 points.
+      // P15 (verdict L23): BOTH legs lose Title again (-3/-2, worse
+      // than L22) on the same point — shot 1 is a map surrounded by
+      // panels, not a place. The planet grows again, thesis only:
+      // r 200 -> 250, centre (1150, 310) -> (1190, 270), so the disc
+      // bleeds off the top-right corner and its limb + rings fill the
+      // whole right side behind the beacon, the ship and the cache.
+      // Geometry checked before landing: the disc's lower-left limb
+      // stays clear of the beacon tower (edge x ~976 at y 400 vs
+      // tower x 874-926) and of the ship (bow x ~732); the ring's
+      // left tip (~768, 383) stays right of the bow; the ring's lower
+      // arc sweeps y ~410-420, clear of the pool top (y ~448) and of
+      // the SABLELIGHT label; the GOAL plate and Coral Reach label
+      // draw on top of the disc (UI/marker layers), so nothing is
+      // covered. The pool's top-right rim dips ~20-35px into the
+      // disc's lower limb — the pool draws after the planet, so it
+      // reads as foreground ground against the planet, eye-checked
+      // on the capture. Live play keeps (1120, 220, 165).
       if (state && state.mode === 'thesis') {
-        cx = 1150; cy = 310; r = 200;
+        cx = 1190; cy = 270; r = 250;
       }
       // P6 brightening is thesis-only (see below); live play keeps
       // every old value pixel-identical.
