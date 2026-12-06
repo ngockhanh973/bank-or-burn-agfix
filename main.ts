@@ -127,6 +127,20 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // 225/462/746/746/962/1.234 row is NOT the current total. Ship size /
 // position untouched (L31 legs split on whether the thesis ship is
 // already a clear anchor — not chased).
+// Measured on the P23 capture (code 99ea277): split oil line reads in
+// one glance at 384x240 — "6 OIL" / "4 OIL" are the second-biggest
+// elements on the route cards after +384/+624, clear of the big
+// number above and the button below (eye-checked full-size + contact
+// sheet); dead band 0/18/0/134px — decision 31 -> 18 is the JPEG
+// q91 -> q90 re-encode for the 256 KiB cap (same PNG; rows near the
+// max-pixel<40 threshold flip with quality, not a scene change);
+// debrief 139 -> 134 is the taller TOTAL/standings glyphs filling 5
+// more rows, by design; debrief JPG md5 changed as scoped (TOTAL
+// 22px + standings 14px); thesis / stranded md5s differ from P22 by
+// fog-phase wobble only (no code touched those shots); read-back PASS (FINDS 18/9/18/32/52, fontPx
+// 24, totalFontPx 22, hero 96/54, header 115; anchor 780,470, formula
+// 30px, crewStrip 25px). Standings strip rightmost ink x1188 — 92px
+// clear of the screen edge at 14px.
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,
