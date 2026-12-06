@@ -517,6 +517,46 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // BANKED"; crew strip; wreck; standings strip; banner STRANDED; oil
 // values (6/4) and oil 36px from P28; refit panel; route card
 // geometry (x575-890, cards 177 tall, gap 8).
+// Measured on the P29 capture (code c355e5d): (a) KEPT — both pieces.
+// Route frame, full-res edge luminance: top rows y116-117 85 -> 181,
+// left cols x574-575 84 -> 181, bottom rows y706-707 74-76 -> 161-165
+// (the 2px/0.95 stroke blends to ~(233,177,64), as predicted); warm
+// share in the 3px edge strips: bottom 7.20% -> 64.76% (the old bottom
+// edge sat at ~R85, just under the R90 threshold — present but dim),
+// sides 64.92% -> 65.65% (the strip is saturated at 2px-in-3px; the
+// brightness, not the share, is the change). At 0.3x (384x240, mean
+// luminance of the edge strips): route left 48.7 -> 91.3, top 49.0 ->
+// 91.0, bottom 38.8 -> 73.1 (all ~1.9x); chart/forecast gap band
+// 30.4 -> 62.4 (rows [27.9, 33.0] -> [44.1, 80.8] — the 2px rule at
+// y601-602, full-res lum 20 -> 129-130, registers as a clear lift in
+// the gap row even though it stays under the L>110 binary threshold,
+// so the gap band still reads 0.00% bright ink). Region ink (q91,
+// 0.3x): route panel 17.94% -> 17.99%, whole shot 2 14.09% ->
+// 14.30%, lower half 20.74% -> 21.00% (frame + rule add ink, as
+// intended — same pattern as P28's (b) bump). Step 2 tray fill
+// EVALUATED, NOT NEEDED: frame + divider already give ~2x edge
+// luminance and the P28-vs-P29 side-by-side at 384x240 reads the
+// route column as one framed block; a lighter tray would add ink
+// and weight for no measured gain. (b) DECLINED as measured in edit
+// 1 — no code. Read-back PASS (bob-readback-p28.mjs): widths
+// reproduce P28 exactly (titles 296/233.3/235.7, oil 90, fc lines,
+// refit header); route A taken by Vexa Marlowe -> Driftspire; live
+// routes [0, 384, 624]; debriefFinds 18/9/18/32/52, totalFontPx 30,
+// hero 96/54, header 115; anchor (780,470), formula 30px, crewStrip
+// 25px; 0 console errors. Capture 4/4, PNG 1280x720, 0 console
+// errors; thesis PNG byte-identical to the P28 baseline (md5
+// 5b39cc72 — no shot-1 code touched); decision JPG now 235,793 B at
+// q91 (was 234,094 B) — fits the 256 KiB cap, no re-encode needed;
+// debrief JPG byte-identical to P28 (md5 35784fd6). shotCheck DELTA
+// PASS 4/4 vs P28 (thesis dMean 0.2 fog wobble, decision dMean 0.5 /
+// dScene 0.3pt / dFlat 0.0pt as scoped, stranded 0.0, debrief 0.0).
+// 375px PASS (headless-500px caveat as P19-P28). playtestCdp 4 PASS/
+// 6 FAIL, step outcomes BYTE-IDENTICAL to P28. Pre-submit (tsx
+// main.ts) PASS on the new HEAD: dossier 1,365,863 bytes. Eye-check
+// (contact sheet 768x480): shot 2's route block reads as one framed
+// decision unit with the forecast in its own band below the chart;
+// TOTAL middle + standings still read (shot 4 unchanged); headline
+// unchanged (shot 1 byte-identical).
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,
