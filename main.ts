@@ -166,9 +166,24 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // 1.299 — the old 225/462/746/746/962/1.234 row is NOT the current
 // total. Oil cost "N OIL" 34px, FINDS 24px, "1,299" 96px, formula
 // plate 30px, headline +189 122px all untouched.
-// Measured on the P24 capture (code TBD): [edit 2 fills this in
-// after capture — ship focal read at 384x240, dead band, md5s,
-// read-back incl. totalFontPx 24, anchor + formula + crewStrip].
+// Measured on the P24 capture (code 73e0379): ship IS the focal
+// point now — hull 276px with the brighter halo, bow lamp the
+// brightest point, left shard tip visibly clear of the bow (7.6px);
+// name "LV "PALE LANTERN"" + x6 read clean with no overlap (mast
+// dot sits above the name, scan-ping ring clears the x6 ink top);
+// chain trail clear of the longer stern; cluster + pool sit right
+// with the beacon tower clear; dead band 0/31/0/133px — decision
+// 31 is the q91 capture (P23's 18 was the q90 re-encode of the same
+// PNG; 2-decision.jpg is byte-identical to P23, md5 2cbbaa7c);
+// debrief 134 -> 133 is the taller TOTAL glyphs filling 1 more row,
+// by design; shotCheck DELTA PASS 4/4 vs P23 (thesis scene 55.7 ->
+// 57.2% +1.5pt from the bigger ship + halo; decision dMean 0.0;
+// stranded dMean 0.0; debrief dMean 0.1); read-back PASS (FINDS
+// 18/9/18/32/52, fontPx 24, totalFontPx 24, hero 96/54, header 115;
+// anchor 780,470, formula 30px, crewStrip 25px). TOTAL row reads
+// at 384x240 on the contact sheet; 375px PASS (headless-500px
+// caveat as P19-P23); playtestCdp 4 PASS/6 FAIL, step outcomes
+// byte-identical to P23 (only the Chrome binary name differs).
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,
