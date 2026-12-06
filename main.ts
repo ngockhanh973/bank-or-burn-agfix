@@ -78,7 +78,10 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // and the per-route oil cost steps 17 -> 19px (baseline y+130,
 // button top y+137 untouched). 1-thesis drops the Coral Reach site
 // marker — the one map label no decision refers to — leaving the
-// four decision names. 3-stranded is byte-identical to P19.
+// four decision names. 3-stranded code untouched — its capture
+// differs from P19 by fog-phase wobble only (0.78% of sampled
+// pixels differ >8, shotCheck dMean 0.0 / dScene 0.0pt), not by any
+// P20 code change.
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,
