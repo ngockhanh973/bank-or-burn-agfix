@@ -322,6 +322,40 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // exists. Oil cost "N OIL" 34px, FINDS 24px, "1,299" 96px, formula
 // plate 30px, headline +189 122px, thesis ship 1.84x, anchor
 // glint (780,470), TOTAL 30px/teal #A9EAD9 all untouched.
+// Measured on the P27 capture (code cc289d2): shot 2 IS visibly
+// airier at 384x240 — one headline line under the short chart
+// title, the map taller with room around every label, the route
+// buttons airy ("JUMP TO TIDEDEEP" / "JUMP TO SABLELIGHT VERGE"),
+// the skip panel two lines. Numbers (bob-measure-shot2-p27.py, q91
+// JPGs at 0.3x): chart panel ink 5.76% -> 3.99% (-31%); headline
+// band 17.21% -> 9.82% (-43%) — headline2 rows 81 -> 0 ink px,
+// headline1 rows 144 unchanged; route panel 17.42% -> 17.50%
+// (flat — q91 vs P26's q90 quantisation; the button gain is in the
+// label width, 285 -> 193.3px, not in panel ink); skip panel 1.26%
+// -> 1.29% (flat — the 10px line is gone, the two lines left are
+// the same glyphs re-spaced); whole shot 2 14.61% -> 14.13%. The
+// old legend band now reads FIND VALUES (moved down 18px into its
+// slot) — the legend dots + text are gone, verified by eye. Text
+// lines on shot 2: 57 -> 54; plot 336 -> 358 tall. Read-back PASS
+// (bob-readback-p27.mjs): longest button 193.3px in the 271px
+// button (~39px air each side), chart title 177.8px (was ~504px),
+// headline1 526.8px at 22px so it renders at 19px (~455px — the
+// old "fits at 22px" note was wrong, same in P26, no change);
+// route A taken by Vexa Marlowe -> Driftspire; live routes
+// [0, 384, 624]; debriefFinds 18/9/18/32/52, totalFontPx 30, hero
+// 96/54, header 115; anchor (780,470), formula 30px, crewStrip
+// 25px; 0 console errors. Capture 4/4, PNG 1280x720. Dead band
+// 0/31/0/129 (script measures the PNG; debrief JPG is byte-
+// identical to P26, md5 35784fd6 — the 81 -> 129 is fog-phase
+// wobble in near-threshold dark rows, and a direct recount on the
+// JPG gives 27 for both P26 and P27). shotCheck DELTA PASS 4/4 vs
+// P26 (thesis dMean 0.3, decision dMean 0.9 / dScene 1.0pt / dFlat
+// 2.2pt as scoped, stranded 0.0, debrief 0.0). Decision JPG now
+// 242,215 B at q91 (was 253,205 B at q90) — fits the 256 KiB cap
+// at q91, no re-encode needed. 375px PASS (headless-500px caveat
+// as P19-P26). playtestCdp 4 PASS/6 FAIL, step outcomes
+// BYTE-IDENTICAL to P23/P25. (b) hero hierarchy and (c) VEXA
+// marker stay DECLINED as measured in edit 1 — no code for either.
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,
