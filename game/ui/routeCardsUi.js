@@ -166,9 +166,14 @@
       th.text(ctx, oilBig, x + 14 + oilLeadW, y + 134, th.font(34, 800), th.C.cream, 'left', 'alphabetic');
     }
     var b = BTN[i % 3];
-    // Button is 10px wider and the label 13px: the longest label
-    // ("BURN 3 & JUMP TO SABLELIGHT VERGE", 285px at 13px) did not fit
-    // the 263px button in the wide fallback font at 14px.
+    // P27 (verdict L35): the button is "JUMP TO <TARGET>" only — the
+    // "BURN N & " prefix echoed the oil line directly above it
+    // ("BURN N CHARTS · N OIL"), so it was pure small-text noise.
+    // Measured in the real font (bob-readback-p27.mjs): the longest
+    // label "JUMP TO SABLELIGHT VERGE" is 193.3px at 13px in the
+    // 271px button (was 285px — nearly full) — ~39px of air each
+    // side now. The taken-route button still names the rival in full
+    // (below).
     if (taken) {
       if (rivalTaker) {
         var btnText = rivalTaker.toUpperCase() + ' TOOK ' + takenSite;
@@ -183,7 +188,7 @@
       }
     } else {
       th.button(ctx, x + 10, y + h - 36, w - 20, 32,
-        'BURN ' + r.burn + ' & JUMP TO ' + String(r.target).toUpperCase(), null,
+        'JUMP TO ' + String(r.target).toUpperCase(), null,
         { fill: b.fill, stroke: b.stroke, labelSize: 13, labelColor: b.label });
     }
   }

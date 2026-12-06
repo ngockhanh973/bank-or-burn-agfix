@@ -70,17 +70,21 @@
     roundRect(ctx, r.x, r.y, r.w, r.h, 8);
     ctx.fill();
     ctx.stroke();
+    // P27 (verdict L35): the 10px third line ("ONLY WHILE DOCKED —
+    // FLY TO A BEACON & PRESS F, THEN [T]") is GONE — the smallest
+    // text on the shot, pure how-to; the title already says "DOCK
+    // FIRST". The two lines left re-space to baselines y+32/+66 in
+    // the same 96-tall panel (title caps top ~y+21, cost ink bottom
+    // ~y+69 — roughly centred). The docked draw() below keeps its
+    // third line: live play, not the shot.
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = 'rgba(245, 185, 66, 0.75)';
     ctx.font = 'bold 15px sans-serif';
-    ctx.fillText('SKIP TO DAWN [T] — DOCK FIRST', r.x + r.w / 2, r.y + 24);
+    ctx.fillText('SKIP TO DAWN [T] — DOCK FIRST', r.x + r.w / 2, r.y + 32);
     ctx.fillStyle = CREAM;
     ctx.font = '11px sans-serif';
-    ctx.fillText(costShort(state), r.x + r.w / 2, r.y + 48);
-    ctx.fillStyle = 'rgba(242, 232, 213, 0.6)';
-    ctx.font = '10px sans-serif';
-    ctx.fillText('ONLY WHILE DOCKED — FLY TO A BEACON & PRESS F, THEN [T]', r.x + r.w / 2, r.y + 70);
+    ctx.fillText(costShort(state), r.x + r.w / 2, r.y + 66);
   }
 
   function draw(ctx, state, rect) {

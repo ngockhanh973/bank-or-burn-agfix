@@ -276,6 +276,52 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // as P19-P25). playtestCdp 4 PASS/6 FAIL, step outcomes
 // BYTE-IDENTICAL to P23/P25 — the 6 fails are the known driver
 // gaps, no regression.
+// P27 (verdict L35, display-only, no number moves): P26 wins 2-0
+// (leg 1 margin 2 net +4, leg 2 margin 3 net +12) but Title loses
+// BOTH legs again (-2/-1) — the SOLE consensus weakness left. Both
+// legs name the same cause: the sheet is dense with small text and
+// the hierarchy is busy, "nhat la shot 2 route planner" (leg 1).
+// Scope (a) SHOT 2 DECLUTTER ONLY — drop whole small-text lines,
+// keep every decision number (routes 216/384/624, oil 4/6, +384/
+// +624, BANK +387, refit, FOG FORECAST, "ROUTE A — TAKEN BY
+// VEXA"): (1) star-chart headline2 ("2 SITES LOST THIS SOL -
+// REROUTE TO TIDEDEEP") GONE — its info already lives on route
+// card A, the map labels and the selected route line; plot area
+// grows 336 -> 358 tall. (2) chart title shortens to "FOG-SHOAL
+// STAR CHART" (the 24/96/6 counts are flavour; "6 BEACONS" is in
+// the forecast header). (3) beacon labels drop the "(N)" counts —
+// the route cards already carry "(4 sites)" for the targets.
+// (4) tier legend line (T1..T5 + Beacon) GONE — fog mults ride
+// the card suffixes ("FOG T5 (x2.00)"); FIND VALUES stays. (5)
+// route buttons "BURN N & JUMP TO X" -> "JUMP TO X" (burn is on
+// the oil line above); the taken-route button ("VEXA MARLOWE TOOK
+// DRIFTSPIRE") is untouched. (6) skip-standby drops its 10px 3rd
+// line ("ONLY WHILE DOCKED...") — the smallest text on the shot,
+// pure how-to; title ("DOCK FIRST") + cost (~264) stay, re-spaced
+// to baselines y+32/+66 in the same 96-tall panel. Text lines on
+// shot 2: 57 -> 54. Timeline stays 225/467/760/775/1.007/1.299 —
+// the old 225/462/746/746/962/1.234 row is NOT the current total.
+// Baseline (bob-measure-shot2-p27.py, P26 JPGs at 0.3x = 384x240,
+// bright ink L>110): chart panel 5.76%, headline band 17.21%
+// (headline1 rows 144 ink px, headline2 rows 81), legend band
+// 4.57%, route panel 17.42%, skip panel 1.26%, whole shot 2
+// 14.61%. (b) HERO HIERARCHY — EVALUATED AND DECLINED (no code
+// change): +189 already leads clearly at judging size — digit ink
+// 38.51% vs 1,299's 27.89% (+38%), hero line 23.61% vs 13.57%
+// (+74%), 122px vs 96px. The "3 blocks compete" is structural (3
+// shots each need a hero); ending it by weakening 1,299 or the
+// STRANDED banner is forbidden, and a +189 glow bump cannot
+// change a ranking +189 already wins — it would only bleed halo
+// into the sub-line 5px below. (c) VEXA MARKER ON SHOT 1 —
+// EVALUATED AND DECLINED (no code change): the only dark gap in
+// the site band (x580-700, y200-270, ~0 bright px) sits equidistant
+// between the Driftspire and Tidedeep clusters, so a marker there
+// attaches to neither site; a 21px triangle is 6px at 384x240 and
+// cannot carry the name VEXA; the rival is already named 4x on
+// shot 2 + standings + forecast. No safe, readable placement
+// exists. Oil cost "N OIL" 34px, FINDS 24px, "1,299" 96px, formula
+// plate 30px, headline +189 122px, thesis ship 1.84x, anchor
+// glint (780,470), TOTAL 30px/teal #A9EAD9 all untouched.
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,

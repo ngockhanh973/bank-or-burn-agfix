@@ -3,8 +3,8 @@
 // The chart takes >=40% of the frame: default rect x 16-560 (544 wide),
 // y 117-597 (480 tall) inside the decision screen, shifted down 52px
 // under the P2 hero header (was y 65-545); the forecast panel sits
-// below it. Title 15px bold gold y ~92:
-// "FOG-SHOAL STAR CHART — 24 SYSTEMS · 96 SITES · 6 BEACONS".
+// below it. Title 14px bold gold y ~92: "FOG-SHOAL STAR CHART"
+// (P27: the "— 24 SYSTEMS · 96 SITES · 6 BEACONS" counts are gone).
 //   24 systems plotted from state.systems (array of {name, x, y in
 //   0..1 chart space, fogTier 1..5, sites, beacon, visited}); each
 //   system is a dot coloured by fog tier, beacons get a diamond marker
@@ -13,13 +13,17 @@
 //   Edges join each system to its two nearest neighbours (thin lines).
 //   A dashed coral vertical line marks the fog front (state.fogFrontX,
 //   fraction across the chart, default 0.32 as in shot 2).
-//   Legend 11px at the bottom: T1..T5 dots + "◆ Beacon".
-// P0-2 (05/12): when state.takenSites is non-empty, two 22px bold
-// headline lines sit under the title ("VEXA TOOK DRIFTSPIRE · FOG
-// ATE VELVETFALL" / "2 SITES LOST THIS SOL · REROUTE TO TIDEDEEP",
-// built from the real takenSites + the live route pick), the plot
-// area drops to make room, and the TAKEN BY / LOST TO FOG labels
-// grow 11px -> 15px bold. No takes: geometry is exactly the old one.
+//   Legend: GONE in P27 (was 11px T1..T5 dots + "◆ Beacon" — the fog
+//   mults ride the route cards' suffixes now).
+// P0-2 (05/12): when state.takenSites is non-empty, ONE 22px bold
+// headline line sits under the title ("VEXA TOOK DRIFTSPIRE · FOG
+// ATE VELVETFALL", built from the real takenSites), the plot area
+// drops to make room, and the TAKEN BY / LOST TO FOG labels grow
+// 11px -> 15px bold. P27: the second headline line is gone (see the
+// P27 note at the headline code). No takes: geometry is exactly the
+// old one.
+//   Beacon labels carry the name only (P27: no "(N sites)" count —
+//   the route cards already carry it for the targets).
 // Default system set: the 6 named beacons from ARCHITECTURE
 // (Saltsplre, Velvetfall, Brinegate, Driftspire, Tidedeep, Sablelight)
 // plus 18 further systems, positions roughly matching shot 2 (teal
@@ -87,16 +91,19 @@
     // P0-2 (05/12): headline banner for lost sites, built ONLY from
     // state.takenSites (never hard-coded): one clause per lost site —
     // "<FIRST> TOOK <SITE>" for a rival claim, "FOG ATE <SITE>" for a
-    // fog swallow — plus a count line with the live reroute pick.
-    // Shot 2 stages exactly this: "VEXA TOOK DRIFTSPIRE · FOG ATE
-    // VELVETFALL" / "2 SITES LOST THIS SOL · REROUTE TO TIDEDEEP".
+    // fog swallow. Shot 2 stages exactly this: "VEXA TOOK DRIFTSPIRE
+    // · FOG ATE VELVETFALL". P27 (verdict L35): the second line
+    // ("2 SITES LOST THIS SOL · REROUTE TO TIDEDEEP") is GONE — the
+    // count is visible as the two dimmed sites + taken labels on the
+    // chart, the reroute pick is the selected route's gold line +
+    // card B; one headline line frees the plot 22px taller.
     // The old 11px "TAKEN BY VEXA" / "LOST TO FOG" chart labels are
     // ~3.3px at the real judging size (384x240) and invisible; the
     // headline is 22px (~6.6px) and the chart labels grow to 15px.
     // The headline only exists when a site is actually lost, so a
     // live run with no takes keeps the old chart geometry exactly.
     var takenNames = Object.keys(takenSites);
-    var headline1 = '', headline2 = '';
+    var headline1 = '';
     if (takenNames.length > 0) {
       var parts = [];
       for (var ti = 0; ti < takenNames.length; ti++) {
@@ -106,39 +113,41 @@
         else if (tkE) parts.push(String(tkE.byName || tkE.by || 'RIVAL').split(' ')[0].toUpperCase() + ' TOOK ' + siteUp);
       }
       headline1 = parts.join(' · ');
-      var reroute = '';
-      if (routes && routes[selected] && routes[selected].target) {
-        reroute = ' · REROUTE TO ' + String(routes[selected].target).toUpperCase();
-      }
-      headline2 = takenNames.length + (takenNames.length === 1 ? ' SITE' : ' SITES') +
-        ' LOST THIS SOL' + reroute;
     }
     var hasHeadline = headline1.length > 0;
-    var px = rect.x + 16, py = rect.y + (hasHeadline ? 88 : 40), pw = rect.w - 32, ph = rect.h - (hasHeadline ? 144 : 96);
+    // P27: one headline line only — plot starts rect.y + 66 (headline
+    // baseline y+54, ink bottom ~y+59, 7px clear) and grows 336 ->
+    // 358 tall; the plot bottom stays rect.y + 424 so the FIND VALUES
+    // clearances below are unchanged. No takes: geometry is exactly
+    // the old one (py rect.y + 40, ph rect.h - 96).
+    var px = rect.x + 16, py = rect.y + (hasHeadline ? 66 : 40), pw = rect.w - 32, ph = rect.h - (hasHeadline ? 122 : 96);
 
     th.panel(ctx, rect.x, rect.y, rect.w, rect.h, {
       fill: th.C.panelDark, stroke: 'rgba(245, 185, 66, 0.5)', strokeWidth: 1.5, radius: 12
     });
     // Title 14px (was 15px): 540px in the wide fallback font, 10px
     // past the panel edge (ends x=570, panel ends x=560); 14px is
-    // 504px and fits with 26px to spare.
-    th.text(ctx, 'FOG-SHOAL STAR CHART — 24 SYSTEMS · 96 SITES · 6 BEACONS',
+    // 504px and fits with 26px to spare. P27: the counts are gone —
+    // "FOG-SHOAL STAR CHART" only (24 systems / 96 sites are
+    // flavour, "6 BEACONS" already rides the forecast header).
+    th.text(ctx, 'FOG-SHOAL STAR CHART',
       rect.x + 14, rect.y + 26, th.font(14, 800), th.C.gold, 'left', 'alphabetic');
-    // Headline (P0-2): two 22px bold lines under the title, sized down
-    // only if a live run's names run past the panel (shot 2 fits at
-    // 22px). Line 1 names the losses, line 2 counts them + the pick.
+    // Headline (P0-2): one 22px bold line under the title, sized down
+    // only if a live run's names run past the panel. Measured
+    // (bob-readback-p27.mjs): shot 2's headline1 is 526.8px at 22px,
+    // so it renders at 19px (~455px, fits the 512px inner width) —
+    // the old "fits at 22px" note was wrong. It names the losses;
+    // the count + reroute pick used to be a second line (P27:
+    // dropped — see above).
     if (hasHeadline) {
       var hlSize = 22;
       try {
         ctx.font = '800 22px "Trebuchet MS", "Segoe UI", Verdana, sans-serif';
         var w1 = ctx.measureText(headline1).width || 0;
-        var w2 = ctx.measureText(headline2).width || 0;
-        var widest = Math.max(w1, w2);
-        if (widest > 500) hlSize = 19;
-        if (widest > 590) hlSize = 17;
+        if (w1 > 500) hlSize = 19;
+        if (w1 > 590) hlSize = 17;
       } catch (e) { /* keep 22px */ }
       th.text(ctx, headline1, rect.x + 14, rect.y + 54, th.font(hlSize, 800), th.C.cream, 'left', 'alphabetic');
-      th.text(ctx, headline2, rect.x + 14, rect.y + 80, th.font(hlSize, 800), th.C.gold, 'left', 'alphabetic');
     }
 
     function sx(s) { return px + s.x * pw; }
@@ -233,7 +242,11 @@
         if (tk) { ctx.save(); ctx.globalAlpha = 0.35; }
         th.diamond(ctx, cx, cy, 8, col, th.C.cream);
         if (tk) { ctx.restore(); }
-        var label = s.name + (typeof s.sites === 'number' ? ' (' + s.sites + ')' : '');
+        // P27 (verdict L35): the "(N sites)" count is gone — the route
+        // cards already carry "(4 sites)" for every target, and the
+        // counts on the other beacons decide nothing. Shorter labels
+        // also ease the free-slot placement below.
+        var label = s.name;
         // P2: beacon labels 11px -> 12px (measured + drawn at 12px,
         // so the free-slot check still matches the drawn width).
         var lw = labelWidth(label, 12);
@@ -445,31 +458,26 @@
     // system behind the route cards' Cache/Relic/Wonder kinds. Display
     // only: the bases come from th.FIND_BASE (Glint 9 / Cache 18 /
     // Relic 32 / Wonder 52 — the audited numbers; +189 = 18 x 6 x 1.75).
-    // It sits in the empty band between the plot bottom (y 489) and the
-    // legend (baseline 523): baseline 505, 12px, 440px in the widest
-    // fallback font, clear of the lowest system label (ends ~y 485).
+    // It sits in the empty band under the plot: baseline rect.y +
+    // rect.h - 22 (the legend's old baseline — P27 drops the legend,
+    // so this line steps down into its slot: caps top ~24px clear of
+    // the plot bottom, 22px of air under the baseline to the panel
+    // edge), 13px, ~477px in the widest fallback font, inside the
+    // 496px inner width.
     // P5 (verdict L12): 12px -> 13px — the find-values line is the
     // chart's one depth proof at judging size; 13px still fits the
     // 496px inner width (~477px in the widest fallback font).
     var fb = th.FIND_BASE || { Glint: 9, Cache: 18, Relic: 32, Wonder: 52 };
     th.text(ctx, 'FIND VALUES — GLINT ' + fb.Glint + ' · CACHE ' + fb.Cache +
       ' · RELIC ' + fb.Relic + ' · WONDER ' + fb.Wonder + ' (× CHAIN × FOG)',
-      rect.x + 16, rect.y + rect.h - 40, th.font(13, 800), th.C.gold, 'left', 'alphabetic');
+      rect.x + 16, rect.y + rect.h - 22, th.font(13, 800), th.C.gold, 'left', 'alphabetic');
 
-    // Legend. P2: 11px -> 12px, step 62 -> 72 (five "T1 x1.00" items
-    // at 12px need ~70px each; 5 x 72 + the beacon mark ends ~x470,
-    // clear of the panel edge at 560).
-    var lx = rect.x + 16, ly = rect.y + rect.h - 22;
-    for (k = 1; k <= 5; k++) {
-      ctx.save();
-      ctx.beginPath(); ctx.arc(lx, ly - 4, 5, 0, Math.PI * 2);
-      ctx.fillStyle = th.FOG[k].color; ctx.fill(); ctx.restore();
-      th.text(ctx, 'T' + k + ' x' + th.FOG[k].mult.toFixed(2), lx + 9, ly,
-        th.font(12, 700), th.C.muted, 'left', 'alphabetic');
-      lx += 72;
-    }
-    th.diamond(ctx, lx + 6, ly - 4, 6, th.C.gold, th.C.cream);
-    th.text(ctx, 'Beacon', lx + 16, ly, th.font(12, 700), th.C.muted, 'left', 'alphabetic');
+    // P27 (verdict L35): the tier legend is GONE — its one line of
+    // 12px text ("T1 x1.00 · T2 x1.25 · T3 x1.50 · T4 x1.75 · T5
+    // x2.00 · ◆ Beacon") was unreadable noise at 384x240, and the
+    // fog mults it explained already ride every route card's suffix
+    // ("FOG T5 (x2.00)"). FIND VALUES above is the chart's depth
+    // proof now; the dot colours stay, unexplained, as decoration.
   }
 
   root.BOB.ui.starChartUi = { draw: draw, X: X, Y: Y, W: W, H: H, DEFAULT_SYSTEMS: DEFAULT_SYSTEMS };
