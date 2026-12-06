@@ -16,8 +16,10 @@
       // P4: the staged ship draws 1.4x (shipRender), so the chain
       // trail scales with it — same factor, same modes — or the first
       // links would sit under the longer hull. Live play keeps S = 1.
+      // P13: thesis ship is 1.6x (shipRender), so the trail scales
+      // 1.6x there too; stranded stays 1.4x with its ship.
       var staged = !!(state && (state.mode === 'thesis' || state.mode === 'stranded'));
-      var S = staged ? 1.4 : 1;
+      var S = (state && state.mode === 'thesis') ? 1.6 : (staged ? 1.4 : 1);
 
       // Trail: one link per level, strung behind the ship along the
       // opposite of its heading, with a slight sag and stagger.
@@ -83,7 +85,15 @@
         numX = ship.x + (ship.x >= state.dockedAt.x ? 120 : -120);
       }
       ctx.save();
-      ctx.translate(numX, ship.y - 84);
+      // P13: thesis only, the number moves up to ship.y - 90 (was
+      // -84). The ship name moves to -60 for the taller 1.6x mast,
+      // so at -84 the number's ink bottom (-68.5) would overlap the
+      // name's cap top (-71.5) by 3px. At -90 the ink bottom is
+      // -74.5, 3px clear of the name, and the ink top (-105.5)
+      // stays 2.5px below the crew strip (its bottom edge is -108
+      // from the ship at y 398). Stranded keeps -84 exactly.
+      var numY = (state && state.mode === 'thesis') ? ship.y - 90 : ship.y - 84;
+      ctx.translate(numX, numY);
       ctx.scale(pulse, pulse);
       ctx.font = 'bold 44px Georgia, serif';
       ctx.textAlign = 'center';

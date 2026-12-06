@@ -220,8 +220,18 @@
     state.sol = 4;
     state.solSecondsLeft = 66;
     state.longDarkSeconds = 294; // 04:54
-    state.ship = { x: 640, y: 400, heading: 0, vx: 60, vy: 0 };
-  state.thrusting = true; // the reference thesis shows the thrust flame
+    state.ship = { x: 612, y: 398, heading: 0, vx: 60, vy: 0 };
+    // P13 (verdict L21): the thesis ship moves left 28px and up 2px
+    // so the 1.6x hull (shipRender) clears the cache cluster — bow
+    // at 612 + 75*1.6 = 732, the left shard's tip apex at (732.6,
+    // 403.4), ~2.5px clear at the bow point. WARNING: this position
+    // is load-bearing for the cache anchor — findCacheGlint picks
+    // the nearest Cache glint to the ship, and here the (780, 470)
+    // glint wins by only ~1.6px of distance over the (700, 560)
+    // glint (dist^2 33408 vs 33988). Do NOT move the thesis ship
+    // further left or down without re-checking the anchor, or the
+    // whole cluster jumps to the other glint.
+    state.thrusting = true; // the reference thesis shows the thrust flame
     state.oil = 66;
     state.chain = 6;
     state.hold = { charts: 387, count: 3, max: 10 };
@@ -252,7 +262,7 @@
       chain: 6, fogMult: 1.75
     };
     state.glints = makeGlintsForThesis();
-    state.scanPing = { x: 640, y: 400, r: 120, maxR: 320, alpha: 0.8 };
+    state.scanPing = { x: 612, y: 398, r: 120, maxR: 320, alpha: 0.8 }; // P13: follows the thesis ship (612, 398)
     state.dockedAt = null;
     state.log = [
       'S4 Feat: ATLAS BURNER (29/60)',

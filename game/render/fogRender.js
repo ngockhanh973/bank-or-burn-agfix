@@ -126,25 +126,38 @@
       // as a bright cloud mass advancing over the dark scene; the
       // far-left stay stays deep so the swallowed zone still reads
       // dead. No number moves — only the fill stops.
+      // P13 (verdict L21): the wall read as a dark mass at 384x240,
+      // not a wall swallowing the map — the billows were too dim
+      // against the mass behind them. The mass's bright stop lifts
+      // one step (52,130,135 -> 74,152,158) so the cloud mass itself
+      // reads pale teal at the edge instead of near-black, and each
+      // billow gets a brighter fill + a real rim-light. Display-only
+      // (colour/brightness of the rim); wall position, wobble, tier
+      // colours and label are untouched. Applies to every mode that
+      // draws the wall (thesis + stranded + live play) — the wall is
+      // one shared element, as in P6.
       var mass = ctx.createLinearGradient(0, 0, wallX, 0);
       mass.addColorStop(0, 'rgba(8,26,34,0.92)');
       mass.addColorStop(0.75, 'rgba(16,48,54,0.80)');
-      mass.addColorStop(0.95, 'rgba(52,130,135,0.85)');
-      mass.addColorStop(1, 'rgba(52,130,135,0)');
+      mass.addColorStop(0.95, 'rgba(74,152,158,0.88)');
+      mass.addColorStop(1, 'rgba(74,152,158,0)');
       ctx.fillStyle = mass;
       ctx.fillRect(0, 0, wallX, 720);
       // Billowing edge: overlapping circles along the wall line.
       // P6: brighter fill + a pale rim stroke, so each billow reads
       // as a lit cloud curling over the wall, not a flat smudge.
-      ctx.fillStyle = 'rgba(64,140,148,0.62)';
+      // P13: fill and rim both lift again (0.62 -> 0.70, rim 0.30
+      // -> 0.55 at lw 3) so the billow row reads as a lit, lumpy
+      // WALL EDGE at 384x240, not a dark smudge behind the coral line.
+      ctx.fillStyle = 'rgba(88,166,174,0.70)';
       for (var y = -20; y < 760; y += 52) {
         var wob = Math.sin(y * 0.02 + t * 0.6) * 18;
         ctx.beginPath();
         ctx.arc(wallX + wob, y, 46, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.strokeStyle = 'rgba(190,235,225,0.30)';
-      ctx.lineWidth = 2;
+      ctx.strokeStyle = 'rgba(210,242,232,0.55)';
+      ctx.lineWidth = 3;
       for (var y2 = -20; y2 < 760; y2 += 52) {
         var wob2 = Math.sin(y2 * 0.02 + t * 0.6) * 18;
         ctx.beginPath();
@@ -170,11 +183,25 @@
       }
       ctx.closePath(); ctx.fill();
       ctx.strokeStyle = 'rgba(255,210,150,0.95)';
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 4;
       ctx.beginPath();
       for (var yy3 = 0; yy3 <= 720; yy3 += 12) {
         var wx3 = wallX + Math.sin(yy3 * 0.02 + t * 0.6) * 14;
         if (yy3 === 0) ctx.moveTo(wx3, yy3); else ctx.lineTo(wx3, yy3);
+      }
+      ctx.stroke();
+      // P13: a second, fainter highlight line 7px to the right of the
+      // core — the lit edge gains thickness, so at 384x240 it reads
+      // as a glowing WALL RIM (two parallel lines) rather than one
+      // thin coral thread. Where it meets the FOG FRONT plate it
+      // passes underneath it (plate drawn after, opaque), same as
+      // the core line.
+      ctx.strokeStyle = 'rgba(255,210,150,0.45)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      for (var yy4 = 0; yy4 <= 720; yy4 += 12) {
+        var wx4 = wallX + Math.sin(yy4 * 0.02 + t * 0.6) * 14 + 7;
+        if (yy4 === 0) ctx.moveTo(wx4, yy4); else ctx.lineTo(wx4, yy4);
       }
       ctx.stroke();
 

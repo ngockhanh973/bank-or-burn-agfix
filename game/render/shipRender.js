@@ -26,8 +26,23 @@
       // P4: staged shots only (thesis/stranded) — the ship draws 1.4x
       // so it is a SHIP at judging size, not a dark smudge. Live play
       // and title keep S = 1 exactly.
+      // P13 (verdict L21): thesis ONLY goes to 1.6x — leg 1 said the
+      // ship silhouette is "almost unreadable" at 384x240, and the
+      // scene (ship + cluster) must win the eye before the panels.
+      // 1.6x is the largest scale that still clears the cluster: the
+      // bow reaches x 732 (ship.x 612 + 75*1.6) while the left shard's
+      // tip apex sits at (732.6, 403.4) — ~2.5px clear at the bow
+      // point, and the tip's body clears by ~5px. The ship also moves
+      // to (612, 398) in setupThesis for exactly this clearance — and
+      // that position is load-bearing for the cache anchor:
+      // findCacheGlint picks the nearest Cache glint to the ship, and
+      // at (612, 398) the (780, 470) glint is still nearest (dist^2
+      // 33408 vs 33988 for the (700, 560) glint — a 1.6px margin,
+      // deterministic but thin: do NOT move the thesis ship further
+      // left/down without re-checking the anchor). Stranded keeps
+      // 1.4x — its ship already reads as the shot's focus.
       var staged = !!(state && (state.mode === 'thesis' || state.mode === 'stranded'));
-      var S = staged ? 1.4 : 1;
+      var S = (state && state.mode === 'thesis') ? 1.6 : (staged ? 1.4 : 1);
 
       // Soft gold halo behind the hull (staged only): the dark hull
       // on the dark nebula was the other half of the invisibility —
@@ -40,13 +55,19 @@
       // the staged shots only, so the greeble reads instead of
       // merging into one black wedge. Live play keeps the old halo
       // (none) and hull exactly.
+      // P13: thesis halo runs hotter still (0.38, r215) to match the
+      // 1.6x hull — the bigger ship needs a bigger pool of light or
+      // its extra hull reads as a bigger dark wedge. Stranded keeps
+      // the P6 halo.
       if (staged) {
-        var halo = ctx.createRadialGradient(ship.x, ship.y, 0, ship.x, ship.y, 190);
-        halo.addColorStop(0, 'rgba(245, 185, 66, 0.34)');
+        var haloR = (state && state.mode === 'thesis') ? 215 : 190;
+        var haloA = (state && state.mode === 'thesis') ? 0.38 : 0.34;
+        var halo = ctx.createRadialGradient(ship.x, ship.y, 0, ship.x, ship.y, haloR);
+        halo.addColorStop(0, 'rgba(245, 185, 66, ' + haloA + ')');
         halo.addColorStop(0.6, 'rgba(245, 185, 66, 0.14)');
         halo.addColorStop(1, 'rgba(245, 185, 66, 0)');
         ctx.fillStyle = halo;
-        ctx.beginPath(); ctx.arc(ship.x, ship.y, 190, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(ship.x, ship.y, haloR, 0, Math.PI * 2); ctx.fill();
       }
 
       ctx.save();
@@ -148,13 +169,21 @@
         // stays ship.y - 52: the 1.4x mast tip reaches ship.y - 45,
         // 7px clear below the name, and the 44px chain number above
         // ends ~ship.y - 68, 4px clear above it.
+        // P13: thesis only, baseline moves to ship.y - 60 — the 1.6x
+        // mast tip reaches ship.y - 51.2 (dot top -54.2), so at -52
+        // the blinking tip would sit on the name's letters; at -60
+        // the name's bottom (-57) clears the dot top by ~2.8px, and
+        // the name's cap top (-71.5) clears the raised x6 (chainRender
+        // moves it to -90, ink bottom -74.5) by 3px. Stranded keeps
+        // -52 exactly (its mast is still 1.4x).
+        var nameY = (state && state.mode === 'thesis') ? ship.y - 60 : ship.y - 52;
         ctx.font = staged ? 'bold 16px Georgia, serif' : 'bold 13px Georgia, serif';
         ctx.textAlign = 'center';
         ctx.lineWidth = 3;
         ctx.strokeStyle = 'rgba(8,20,24,0.9)';
-        ctx.strokeText('LV "PALE LANTERN"', ship.x, ship.y - 52);
+        ctx.strokeText('LV "PALE LANTERN"', ship.x, nameY);
         ctx.fillStyle = 'rgba(242,232,213,0.85)';
-        ctx.fillText('LV "PALE LANTERN"', ship.x, ship.y - 52);
+        ctx.fillText('LV "PALE LANTERN"', ship.x, nameY);
         ctx.restore();
       }
     }
