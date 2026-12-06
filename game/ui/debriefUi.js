@@ -6,11 +6,15 @@
 //   in one glance off three giant headlines, this sheet had only one
 //   giant number): the debrief now carries a second giant of its own.
 //   Kicker 18px bold gold, baseline y 40: ship, rank, NEW BEST,
-//   INTEREST +65 (2%/SOL). Giant total on baseline y 116: the banked
+//   INTEREST +65 (2%/SOL). Giant total on baseline y 114: the banked
 //   number "1,299" at 96px headline gold — twice the old 48px — with
 //   " CHARTS BANKED" beside it at 54px on the same baseline, centred
 //   as one unit, stepped down only if the real font measures the pair
-//   wider than 1080px. Stat boxes slide to y 135 and shrink to 80
+//   wider than 1080px. Baseline 114: the comma in "1,299" is a
+//   descender, its tail measured to y128 in the capture while the
+//   panel bottom sits at y130 — 1px clear at baseline 116 was too
+//   tight, so the whole giant line steps 2px up (kicker gap 7 -> 5px,
+//   still clear). Stat boxes slide to y 135 and shrink to 80
 //   tall so the timeline, FINDS ledger and postmortem below do not
 //   move at all; every number is unchanged.
 //   7 stat boxes y 135-215 (80 tall), each ~155 wide, gap 10, from
@@ -149,7 +153,7 @@
       (newBest ? ' · NEW BEST' : '') +
       (interestAccrued > 0 ? ' · INTEREST +' + th.fmt(interestAccrued) + ' (2%/SOL)' : '');
     th.text(ctx, kicker, 640, 40, th.font(18, 800), th.C.gold, 'center', 'alphabetic');
-    // Giant total, centred as one unit on baseline 116: the number
+    // Giant total, centred as one unit on baseline 114: the number
     // at 96px, the words at 54px. Auto-fit steps both down only when
     // the real font measures the pair wider than the 1080px inner
     // width, so the layout can never clip on a wider fallback font.
@@ -164,8 +168,8 @@
       wordW = measureTextPx(ctx, wordTxt, th.headlineFont(wordsPx), wordsPx);
     }
     var heroX = 640 - (numW + wordW) / 2;
-    th.text(ctx, numTxt, heroX, 116, th.headlineFont(giantPx), th.C.gold, 'left', 'alphabetic');
-    th.text(ctx, wordTxt, heroX + numW, 116, th.headlineFont(wordsPx), th.C.gold, 'left', 'alphabetic');
+    th.text(ctx, numTxt, heroX, 114, th.headlineFont(giantPx), th.C.gold, 'left', 'alphabetic');
+    th.text(ctx, wordTxt, heroX + numW, 114, th.headlineFont(wordsPx), th.C.gold, 'left', 'alphabetic');
 
     // Stat boxes.
     var stats = [

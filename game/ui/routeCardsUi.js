@@ -146,8 +146,9 @@
       // descenders, so its caps bottom out on the baseline, 7px clear
       // of the button, and its caps top out ~115, ~7px under the
       // big-number baseline (y+108). Width ~277px at 21px inside the
-      // 287px inner width, so no clip — check the capture before
-      // trusting this estimate.
+      // 287px inner width, so no clip — confirmed on the P21 capture:
+      // "Burn 2 charts · 6 oil" / "Burn 3 charts · 4 oil" read clear
+      // at full size with daylight to the button below.
       th.text(ctx, 'Burn ' + r.burn + ' chart' + (r.burn === 1 ? '' : 's') + ' · ' + r.oil + ' oil',
         x + 14, y + 130, th.font(21, 600), th.C.cream, 'left', 'alphabetic');
     }

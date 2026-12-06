@@ -86,8 +86,9 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // -2 — CINDER reads in one glance off three giant headlines while
 // this sheet had only one giant number (+189, shot 1). Shot 4 gets
 // a second giant: the banked total "1,299" at 96px (twice the old
-// 48px headline) with "CHARTS BANKED" at 54px on the same baseline,
-// inside a header grown 90 -> 115 tall; stat boxes slide to y 135
+// 48px headline) with "CHARTS BANKED" at 54px on the same baseline
+// 114 (comma tail measured to y126 in the capture, panel bottom
+// y130 — the 2px step up from 116 buys the clearance), inside a
 // and shrink to 80 tall, timeline / FINDS / postmortem untouched.
 // Per-route oil cost steps 19 -> 21px (baseline y+130, button top
 // y+137 untouched). Timeline stays 225/467/760/775/1.007/1.299 —
