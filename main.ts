@@ -210,6 +210,29 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // total. Oil cost "N OIL" 34px, FINDS 24px, "1,299" 96px, formula
 // plate 30px, headline +189 122px, thesis ship 1.84x, anchor
 // glint (780,470) all untouched.
+// Measured on the P25 capture (code 5ac0ffc): TOTAL 28px reads at
+// full size with clear gaps — delta baseline 334, TOTAL caps top
+// 339, comma tail 363, FINDS caps top 364 (zoomed crop: the tail
+// clears the 'E' of WONDER with a visible dark gap; no touch);
+// standings strip 15px reads fully, right edge x1269.1, no clip.
+// Contact sheet 768x480: all 6 TOTALs read as a teal row at
+// 384x240; standings strip reads as one line. Dead band 0/31/0/
+// 129px — decision 31 is the q91 capture (q90 re-encode byte-
+// identical to P23/P24, md5 2cbbaa7c, 253.205 B); debrief 133 ->
+// 129 is the taller TOTAL/standings glyphs filling 4 more rows,
+// by design. shotCheck DELTA PASS 4/4 vs P24 (thesis dMean 0.2 /
+// dScene 0.5pt fog wobble only; decision dMean 0.0; stranded
+// dMean 0.0; debrief dMean 0.3 / dScene 0.2pt, as scoped).
+// Read-back PASS (FINDS 18/9/18/32/52, fontPx 24, totalFontPx 28,
+// hero 96/54, header 115; anchor 780,470, formula 30px, crewStrip
+// 25px; 0 console errors). 375px PASS (headless-500px caveat as
+// P19-P24). playtestCdp 4 PASS/6 FAIL, step outcomes BYTE-IDENTICAL
+// to P23 (and to P24 except the Chrome binary name line) — the 6
+// fails are the known driver gaps, no regression. Incident: the
+// default playtest binary /opt/meta-chromium/chrome no longer
+// starts ("Hatch WebGL domain policy is required for browser
+// startup"), so playtest ran with CHROME_BIN set to the Playwright
+// Chromium 159 that all other CDP drivers already use.
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,
