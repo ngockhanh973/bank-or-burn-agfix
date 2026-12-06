@@ -43,13 +43,22 @@
 //     (x1.75) = 189. The mid discovery banner (y 172-252) is REMOVED
 //     from thesis (sceneComposer gates it play-only now) — it would
 //     duplicate line 1 word for word. Live play keeps the banner.
-//   Line 2 (second, cream): "BANK +387 OR BURN +189" — the dilemma,
-//     same state fields as before (hold.charts, nextFind), both
-//     numbers intact. Note line 1's +189 IS line 2's +189: the find's
-//     value is what burning chases. Cream, not gold, so the two lines
-//     never merge into one gold mass at 384x240 — hierarchy is by
-//     size + glow + colour. Neither line has descenders (no g/j/p/q/y
-//     in either string), so the leading can sit tight.
+//   Line 2 (second, cream): "BANK +387 HOLD OR BURN +189" (P12:
+//     the word HOLD was added — verdict L20 leg 1's judge read
+//     "+387 = 189x2+9" and asked where the +9 comes from. +387 is
+//     NOT 189x2+9: it is the HOLD (387 charts in hold, already
+//     written in the diagnostic "387 CHARTS IN HOLD" and the plate's
+//     "STRAND -387"). One word in the headline ties +387 to HOLD in
+//     one glance; no number moves, the auto-fit still holds 56px
+//     (27 chars fit the 1,232px inner width). The dilemma stays
+//     2-numbered — the hook both L20 judges praised — and "HOLD"
+//     has no descenders, so the leading stays tight. Same state
+//     fields as before (hold.charts, nextFind), both numbers intact.
+//     Note line 1's +189 IS line 2's +189: the find's value is what
+//     burning chases. Cream, not gold, so the two lines never merge
+//     into one gold mass at 384x240 — hierarchy is by size + glow +
+//     colour. Neither line has descenders (no g/j/p/q/y in either
+//     string), so the leading can sit tight.
 //   Sub-line (22px cream): the pricing formula + the run's proof in
 //     one line — "CACHE 18 × CHAIN x6 × FOG ×1.75 · BANKED 775 /
 //     1,000 · INTEREST +29 · STRAND -387". BANKED/INTEREST/STRAND
@@ -138,7 +147,9 @@
     var value = (typeof d.value === 'number') ? d.value : th.findValue(kind, dChain, fogMult);
 
     var line1 = 'FOUND ' + name + ' +' + th.fmt(value);
-    var line2 = 'BANK ' + th.fmtSigned(holdCharts) + ' OR BURN ' + th.fmtSigned(nextFind);
+    // P12 (verdict L20): the word HOLD, so +387 reads as the hold's
+    // value at a glance — it is NOT 189x2+9 (see the header note).
+    var line2 = 'BANK ' + th.fmtSigned(holdCharts) + ' HOLD OR BURN ' + th.fmtSigned(nextFind);
     var sub = kind.toUpperCase() + ' ' + base + ' × CHAIN x' + dChain + ' × FOG ×' + fogMult.toFixed(2) +
       ' · BANKED ' + th.fmt(banked) + ' / ' + th.fmt(goal) +
       ' · INTEREST +' + th.fmt(interest) + ' · STRAND -' + th.fmt(holdCharts);

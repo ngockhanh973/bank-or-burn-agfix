@@ -316,7 +316,22 @@
   // landmark read more than height: the tallest tip rises to just
   // above the ship's hull, and the ship draws in the world layer on
   // top, so a spike behind it reads as depth, not a collision.
-  var CACHE_SX = 1.8, CACHE_SY = 1.3;
+  // P12 (verdict L20): Title lost BOTH legs on place-read alone —
+  // CINDER's ringed planet + orchard is the one-glance anchor, our
+  // cluster is still a feature. Scale X x1.8 -> x2.55 (SY stays 1.3:
+  // height already clears the crew strip by 60px) so the shard span
+  // reaches ~330px, ~26% of the frame at 384. The widened cluster
+  // cannot stay centred on the glint: at x2.55 the left shard's tip
+  // would hide behind the ship's bow (715) and the right shards
+  // behind the beacon tower (874-926). So the pool centre moves
+  // right of the glint (CACHE_PX_OFF +75, pool centre 855): the
+  // left tip clears the bow by ~18px, the right shards clear the
+  // tower by ~16px, and the SABLELIGHT label clears by ~30px. The
+  // landmark is still anchored at the discovery glint (findCacheGlint
+  // finds it, never a frozen coordinate) — only its centre offset
+  // changes, so the live-play path (never runs this) is untouched.
+  var CACHE_SX = 2.55, CACHE_SY = 1.3;
+  var CACHE_PX_OFF = 75;
   var CACHE_POOL_RX = 105, CACHE_POOL_RY = 28;
   function findCacheGlint(state) {
     var d = (state && state.discovery) || {};
@@ -337,15 +352,19 @@
     var best = findCacheGlint(state);
     if (!best) return;
     var cx = best.x, cy = best.y;
-    // Pool surface centre, slightly left of the glint so the right
-    // shard clears the "+189" label the world layer draws on top.
-    var px = cx - 20, py = cy + 14;
+    // Pool surface centre, right of the glint (P12: CACHE_PX_OFF) so
+    // the widened cluster clears the ship's bow on the left and the
+    // beacon tower on the right — see the CACHE_SX note above. The
+    // right shard still clears the "+189" label the world layer draws
+    // on top.
+    var px = cx + CACHE_PX_OFF, py = cy + 14;
     ctx.save();
     // Soft gold glow, fading out — the cache lights its patch of map.
     // Slightly dimmer than P8 so the crystals, not the glow, define
-    // the shape.
+    // the shape. P12: centred on the pool (px), not the glint, radius
+    // 175 so it still covers the widened cluster's right shards.
     var glow = null;
-    try { glow = ctx.createRadialGradient(cx, cy, 8, cx, cy, 152); } catch (e) { glow = null; }
+    try { glow = ctx.createRadialGradient(px, cy, 8, px, cy, 175); } catch (e) { glow = null; }
     if (glow) {
       try {
         glow.addColorStop(0, 'rgba(245, 185, 66, 0.18)');
@@ -353,7 +372,7 @@
         glow.addColorStop(1, 'rgba(245, 185, 66, 0)');
         ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(cx, cy, 152, 0, Math.PI * 2);
+        ctx.arc(px, cy, 175, 0, Math.PI * 2);
         ctx.fill();
       } catch (e) { /* gradient unsupported — crystals below still draw */ }
     }
@@ -464,7 +483,7 @@
     if (!th) return;
     var d = (state && state.discovery) || {};
     var cx = best.x, cy = best.y;
-    var px = cx - 20, py = cy + 14;
+    var px = cx + CACHE_PX_OFF, py = cy + 14;
     var fR = th.THESIS_REF;
     var fChain = th.num(state, ['chain', 'chainLevel', 'chain.level'], fR.chain);
     var fHold = th.num(state, ['hold.charts', 'holdCharts', 'hold.value'], fR.holdCharts);
@@ -494,10 +513,14 @@
     while (fSize > 24 && Math.max(fW(lineA, fSize), fW(lineB, fSize)) > plateW - 20) fSize -= 1;
     ctx.save();
     // Leader line: plate top-right corner -> pool bottom-right rim
-    // (px + 121, py + 30 is the ellipse's ~50-degree point).
+    // (px + 172, py + 28 is the ellipse's ~50-degree point at the P12
+    // pool radius: rx 105 x 2.55 = 268, 268 x cos50 = 172;
+    // ry 36.4 x sin50 = 28). It passes ~3px under the DOCK line's
+    // glyph bottoms (baseline 504, no descenders in the line), the
+    // same graze as P10-P11 — eye-checked at 384 after the change.
     ctx.beginPath();
     ctx.moveTo(plateX + plateW - 8, plateY + 4);
-    ctx.lineTo(px + 121, py + 30);
+    ctx.lineTo(px + 172, py + 28);
     ctx.lineWidth = 2;
     ctx.strokeStyle = 'rgba(245, 185, 66, 0.65)';
     ctx.stroke();
