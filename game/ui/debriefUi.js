@@ -34,6 +34,13 @@
 //   number on the screen where the run is totalled. The TOTAL row
 //   steps 16 -> 18px at the same time (leg 2: totals read blurry at
 //   384x240 — never smaller, only clearer).
+//   P20 (verdict L28, display-only): both judges read the ledger and
+//   the TOTAL row as "readable but still small" at 384x240, and both
+//   named the same three lines — so the ledger steps 21 -> 24px and
+//   the TOTAL row 18 -> 20px, baselines untouched (360 / 380): the
+//   strings carry no descenders, so the 24px caps top out ~363, a
+//   clear 3px under the TOTAL baseline, and the panel bottom (385)
+//   still clears the ledger baseline by 5px. No panel moves.
 //   Postmortem cream panel x 70-1210, y 400-535 (135 tall): header
 //   14px bold coral, headline 24px bold ink (P2, was 20px), lines
 //   16px (was 14px), next-run 16px bold gold-dark.
@@ -204,32 +211,33 @@
       } else if (t.label === 'first bank') deltaTxt = '+' + th.fmt(t.delta) + ' FIRST BANK';
       else deltaTxt = '+' + th.fmt(t.delta) + intPart;
       th.text(ctx, deltaTxt, nx, ty + 34, th.font(18, 800), deltaColor, 'center', 'alphabetic');
-      th.text(ctx, 'TOTAL ' + th.fmt(t.total), nx, ty + 58, th.font(18, 700), th.C.tealBright, 'center', 'alphabetic');
+      th.text(ctx, 'TOTAL ' + th.fmt(t.total), nx, ty + 58, th.font(20, 700), th.C.tealBright, 'center', 'alphabetic');
     }
 
-    // P19 FINDS ledger (verdict L27, proxy): the four find tiers as
-    // the run's closing summary — kind count + base value per tier,
-    // read from the audited tables, never typed as literals. The
-    // label draws gold, the values cream, both on baseline y 380:
-    // inside the 155-tall panel (bottom 385), 5px clear of the TOTAL
-    // row above, and the string has no descenders, so nothing clips
-    // the panel edge.
+    // P20 (verdict L28, display-only): the ledger steps 21 -> 24px —
+    // both L28 judges read it as "readable, still small" at 384x240,
+    // and it is the line that flipped Depth, so it must read without
+    // squinting. Baseline stays y 380, panel bottom 385: the string
+    // has no descenders, so 24px caps top out ~363, 3px under the
+    // TOTAL baseline (360) and 5px above the panel edge. Width is
+    // measured in the real font and centred, ~850px at 24px inside
+    // the 1140px panel, so no clip either side.
     var fk = (root.BOB && root.BOB.findKinds) || null;
     var kindsTotal = (fk && typeof fk.count === 'number') ? fk.count : 18;
     var fb = th.FIND_BASE || { Glint: 9, Cache: 18, Relic: 32, Wonder: 52 };
     var findsLabel = 'FINDS — ';
     var findsRest = kindsTotal + ' KINDS · GLINT ' + fb.Glint + ' · CACHE ' + fb.Cache +
       ' · RELIC ' + fb.Relic + ' · WONDER ' + fb.Wonder;
-    var findsFont = th.font(21, 800);
-    var findsW = measureTextPx(ctx, findsLabel + findsRest, findsFont, 21);
+    var findsFont = th.font(24, 800);
+    var findsW = measureTextPx(ctx, findsLabel + findsRest, findsFont, 24);
     var findsX = 640 - findsW / 2;
     th.text(ctx, findsLabel, findsX, 380, findsFont, th.C.gold, 'left', 'alphabetic');
-    th.text(ctx, findsRest, findsX + measureTextPx(ctx, findsLabel, findsFont, 21),
+    th.text(ctx, findsRest, findsX + measureTextPx(ctx, findsLabel, findsFont, 24),
       380, findsFont, th.C.cream, 'left', 'alphabetic');
     // Debug read-back for the capture harness.
     root.BOB._debriefFinds = {
       kinds: kindsTotal, glint: fb.Glint, cache: fb.Cache,
-      relic: fb.Relic, wonder: fb.Wonder, fontPx: 21, totalFontPx: 18
+      relic: fb.Relic, wonder: fb.Wonder, fontPx: 24, totalFontPx: 20
     };
 
     // Postmortem.

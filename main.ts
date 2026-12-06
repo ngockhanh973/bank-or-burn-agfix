@@ -71,6 +71,14 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // per-route oil cost steps 15 -> 17px so oil reads as a deciding
 // system, not a diagnostic footnote. 1-thesis and 3-stranded are
 // byte-identical to P18.
+// P20 (verdict L28, display-only, no number moves): both L28 judges
+// read the same three lines as "readable, still small" at 384x240,
+// so the FINDS ledger steps 21 -> 24px, the TOTAL row 18 -> 20px
+// (baselines 380 / 360 untouched — neither string has descenders),
+// and the per-route oil cost steps 17 -> 19px (baseline y+130,
+// button top y+137 untouched). 1-thesis drops the Coral Reach site
+// marker — the one map label no decision refers to — leaving the
+// four decision names. 3-stranded is byte-identical to P19.
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,

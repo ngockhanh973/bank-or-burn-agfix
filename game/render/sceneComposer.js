@@ -102,14 +102,19 @@
 
   // Site markers in the thesis scene (fix 2+6, 05/12): the thesis was
   // all planet + fog with the 96 sites invisible except on the star
-  // chart. Five named systems from find/systemsCatalog.js get a small
-  // gold diamond + short name label in the scene. Thesis-only: the
-  // catalog positions are the staged thesis screen coordinates, not
-  // world coordinates, so they must not be drawn in live play where
-  // the camera moves. Names avoid the four worlds worldRender draws
-  // (Emberfall, Tideglass, Merrow, Hollow Moon) so no name appears
-  // twice in the scene.
-  var THESIS_SITE_NAMES = ['Driftspire', 'Tidedeep', 'Brinegate', 'Sablelight', 'Coral Reach'];
+  // chart. Four named systems from find/systemsCatalog.js get a small
+  // gold diamond + short name label in the scene. P20 (verdict L28):
+  // five markers read as a dense scatter of plates at 384x240, so
+  // Coral Reach — the one name no decision on any shot refers to
+  // (no route target, not the current beacon, not the fog front) —
+  // drops out, leaving only the four decision names: Driftspire and
+  // Tidedeep (route targets), Brinegate (current beacon), Sablelight
+  // (fog front). Thesis-only: the catalog positions are the staged
+  // thesis screen coordinates, not world coordinates, so they must
+  // not be drawn in live play where the camera moves. Names avoid the
+  // four worlds worldRender draws (Emberfall, Tideglass, Merrow,
+  // Hollow Moon) so no name appears twice in the scene.
+  var THESIS_SITE_NAMES = ['Driftspire', 'Tidedeep', 'Brinegate', 'Sablelight'];
   function drawSiteMarkers(ctx, state) {
     var cat = ROOT.systemsCatalog;
     if (!cat || !cat.byName) return;
@@ -132,7 +137,7 @@
       ctx.restore();
       // Name label above the diamond, dark plate behind it so it
       // stays readable over the nebula.
-      // P16 (verdict L24): the plate drops 0.85 -> 0.6 — the five
+      // P16 (verdict L24): the plate drops 0.85 -> 0.6 — the four
       // scattered label plates are part of the "star chart" read the
       // judges flag; dimmer plates let the scene (planet / ship /
       // pool) own the frame while the names stay readable. Thesis
