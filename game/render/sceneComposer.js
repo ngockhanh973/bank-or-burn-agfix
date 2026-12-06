@@ -280,6 +280,71 @@
     try { ROOT._crewStrip = { fontPx: size, widthPx: Math.round(totalW) }; } catch (e) {}
   }
 
+  // P8 (verdict L15): the Brine Cache — the discovery the hero band
+  // names — was only two small green diamonds on the map, so shot 1
+  // read as text over a map, not as a place (CINDER's orchard is a
+  // drawn place, and leg 2 called "BRINE CACHE" less evocative than
+  // "STONE ORCHARD"). Thesis-only: a cache-site highlight at the
+  // discovery glint — soft gold glow + brine pool + two gold rings —
+  // so the cache reads as a place in one glance at 384. The glint is
+  // found from state (a Cache glint carrying the discovery's value,
+  // nearest the ship — the one just found), never a frozen
+  // coordinate. Drawn in the middle layer, before the world: beacons,
+  // glints, ship, labels and the fog wall all draw on top, so nothing
+  // is ever covered. Live play never runs it (the coordinates are
+  // staged screen space; mode-gated to thesis).
+  function drawCacheSite(ctx, state) {
+    var d = (state && state.discovery) || {};
+    var glints = (state && state.glints) || [];
+    var ship = (state && state.ship) || { x: 640, y: 400 };
+    var best = null, bestD = Infinity, i, g, dd;
+    for (i = 0; i < glints.length; i++) {
+      g = glints[i];
+      if (!g || g.kind !== 'Cache') continue;
+      if (typeof d.value === 'number' && g.value !== d.value) continue;
+      dd = (g.x - ship.x) * (g.x - ship.x) + (g.y - ship.y) * (g.y - ship.y);
+      if (dd < bestD) { bestD = dd; best = g; }
+    }
+    if (!best) return;
+    var cx = best.x, cy = best.y;
+    ctx.save();
+    // Soft gold glow, fading out — the cache lights its patch of map.
+    var glow = null;
+    try { glow = ctx.createRadialGradient(cx, cy, 8, cx, cy, 95); } catch (e) { glow = null; }
+    if (glow) {
+      try {
+        glow.addColorStop(0, 'rgba(245, 185, 66, 0.22)');
+        glow.addColorStop(0.55, 'rgba(245, 185, 66, 0.08)');
+        glow.addColorStop(1, 'rgba(245, 185, 66, 0)');
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 95, 0, Math.PI * 2);
+        ctx.fill();
+      } catch (e) { /* gradient unsupported — rings below still draw */ }
+    }
+    // Brine pool: cache-green fill, gold rim — the cache itself.
+    ctx.beginPath();
+    ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(74, 222, 128, 0.30)';
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = 'rgba(245, 185, 66, 0.9)';
+    ctx.stroke();
+    // Two concentric gold rings — the site reads as charted ground.
+    ctx.beginPath();
+    ctx.arc(cx, cy, 48, 0, Math.PI * 2);
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = 'rgba(245, 185, 66, 0.8)';
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx, cy, 62, 0, Math.PI * 2);
+    ctx.lineWidth = 1.2;
+    ctx.strokeStyle = 'rgba(245, 185, 66, 0.45)';
+    ctx.stroke();
+    ctx.restore();
+    try { ROOT._cacheSite = { x: cx, y: cy }; } catch (e) {}
+  }
+
   var sceneComposer = {
     draw: function (ctx, state) {
       if (!ctx || !state) return;
@@ -326,6 +391,11 @@
         if (ROOT.entities.debrisDust) ROOT.entities.debrisDust.draw(ctx, state);
       }
       if (R.fogRender) R.fogRender.drawBanks(ctx, state);
+
+      // P8: cache-site place anchor, thesis only (staged screen
+      // space) — drawn in the middle layer so the world (beacon,
+      // glints, ship, labels) paints over it.
+      if (state.mode === 'thesis') drawCacheSite(ctx, state);
 
       // World (camera in live play): beacon, glint, plume, ship, chain,
       // lantern, scan ping, light pools, popups, course line.

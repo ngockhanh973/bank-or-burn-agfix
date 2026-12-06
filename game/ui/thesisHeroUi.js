@@ -33,7 +33,9 @@
 // is restructured discovery-led, still 3 lines in the same 150px
 // plate (y 14-164) — no geometry change below, so the fog-front label
 // (y 168) and crew strip (y 262) are untouched:
-//   Line 1 (largest, gold + glow): "FOUND THE BRINE CACHE +189" —
+//   Line 1 (largest, gold + glow): "FOUND BRINE CACHE +189" (P8:
+//     "THE" dropped — 22 chars, not 26 — so the auto-fit ceiling
+//     lifts from 78px to ~92px) —
 //     the find itself: kind name + real value, from state.discovery
 //     (same fields/fallbacks as discoveryBannerUi: kind, name, base,
 //     chain, fogMult, value computed by th.findValue — never a frozen
@@ -55,14 +57,35 @@
 //     interest +29 is also the sol-4 timeline sum) — nothing leaves
 //     shot 1. The old sub's "775 / 1,000" spacing (P5: tight
 //     "775/1,000" misread as "775K 1000%") is kept.
+// P8 (verdict L15): Title split 1-1 — leg 1 flipped it (+1, first
+// clean sweep 6/6) but leg 2 still lost it (-1). Two gaps remain:
+// (a) the headline number +189 is far smaller than CINDER's +3,600,
+// and CINDER has a giant-number anchor ("THE ATLAS 43,818") while
+// our 1,299 only appears in shot 4; (b) "BRINE CACHE" is less
+// evocative as a place than "STONE ORCHARD" + orchard art, and the
+// band's 3 text lines make the first impression text, not scene.
+// So P8 does three things, display-only: (1) line 1 drops "THE"
+// ("FOUND BRINE CACHE +189", 22 chars) and the auto-fit start lifts
+// 88 -> 96px, so the discovery reads ~92px — the biggest it can be
+// in one line; (2) a "GOAL 1,000" plate, top-right of the scene
+// (mirrors the fog label top-left): the win target is the honest
+// giant number — banked 775 / 1,000, win at 1,000 (crossed at sol 5,
+// banked 1,007) — all numbers from state, never literals; (3) the
+// cache site itself gets a visual anchor in sceneComposer (glow +
+// brine pool + gold rings at the discovery glint), so shot 1 reads
+// as a place, not just a band over a map. No number moves: the
+// strings are built from the same state fields.
 // Geometry (1280x720): plate x 8-1272 (1264 wide), y 14-164 (150
 // tall), dark fill + gold 2px border. Baselines: line 1 Y+74, line 2
-// Y+122, sub Y+144. Line 1 is width-limited (~86px for the 26-char
-// staged line in Noto Sans Bold: 26 x 0.55 x 86 = 1,230px, just
-// inside the 1,232px inner width) — the auto-fit, not the plate
-// height, sets it. At 384x240 line 1 reads ~26px tall, line 2 ~17px:
+// Y+122, sub Y+144. Line 1 is width-limited (~92px for the 22-char
+// staged line in Noto Sans Bold: 22 x 0.55 x 92 = 1,113px, inside the
+// 1,232px inner width) — the auto-fit, not the plate height, sets it.
+// At 384x240 line 1 reads ~28px tall, line 2 ~17px:
 // the discovery is the first read, the decision the second, the
 // formula the proof — the same 3-beat read as CINDER's shot 1.
+// GOAL plate (P8): x 1006-1264, y 170-230, one line "GOAL 1,000"
+// (label 20px + number auto-fit from 52px), dark fill + gold 2px
+// border — the win-target anchor, top-right of the scene.
 (function () {
   'use strict';
   var root = (typeof window !== 'undefined') ? window : globalThis;
@@ -100,7 +123,7 @@
     var fogMult = (typeof d.fogMult === 'number') ? d.fogMult : 1;
     var value = (typeof d.value === 'number') ? d.value : th.findValue(kind, dChain, fogMult);
 
-    var line1 = 'FOUND THE ' + name + ' +' + th.fmt(value);
+    var line1 = 'FOUND ' + name + ' +' + th.fmt(value);
     var line2 = 'BANK ' + th.fmtSigned(holdCharts) + ' OR BURN ' + th.fmtSigned(nextFind);
     var sub = kind.toUpperCase() + ' ' + base + ' × CHAIN x' + dChain + ' × FOG ×' + fogMult.toFixed(2) +
       ' · BANKED ' + th.fmt(banked) + ' / ' + th.fmt(goal) +
@@ -112,9 +135,10 @@
 
     // Auto-fit shape (same as the crew strip in sceneComposer): start
     // high, step down only if the line would run past the plate in
-    // the widest fallback font. Line 1 starts 88px (width-limited to
-    // ~86px for the staged 26-char line); line 2 starts 56px; a live
-    // hold over +9,999 steps down instead of clipping.
+    // the widest fallback font. Line 1 starts 96px (P8: the 22-char
+    // staged line fits ~92px; P7's 26-char line capped at 78px);
+    // line 2 starts 56px; a live hold over +9,999 steps down instead
+    // of clipping.
     function fitWidth(text, px, fontFn) {
       var w = 0;
       ctx.font = fontFn(px);
@@ -122,7 +146,7 @@
       if (!w || w < text.length * 3) w = text.length * px * 0.6;
       return w;
     }
-    var size1 = 88;
+    var size1 = 96;
     while (size1 > 54 && fitWidth(line1, size1, th.headlineFont) > W - 32) size1 -= 2;
     var size2 = 56;
     while (size2 > 36 && fitWidth(line2, size2, th.headlineFont) > W - 32) size2 -= 2;
@@ -142,12 +166,54 @@
     // Sub-line — pricing formula + run proof.
     th.text(ctx, sub, CX, Y + 144, th.font(subSize, 800), th.C.cream, 'center', 'alphabetic');
 
+    // GOAL plate (P8, verdict L15): shot 1 needs a giant-number
+    // anchor to match CINDER's "THE ATLAS 43,818". The honest one is
+    // the win target — banked 775 / 1,000, win at 1,000 (crossed at
+    // sol 5, banked 1,007). One line, "GOAL" 20px + the target in
+    // auto-fit headline type from 52px, same baseline, centered as a
+    // group; dark plate + gold border, top-right of the scene
+    // (mirrors the fog label top-left). Both numbers come from the
+    // same state fields as the sub-line (goal / banked) — never
+    // literals, never the shot-4 final total 1,299.
+    var goalSize = 52;
+    var goalLabel = 'GOAL ';
+    var goalVal = th.fmt(goal);
+    function goalW(text, px, fontFn) {
+      var w = 0;
+      ctx.font = fontFn(px);
+      try { w = ctx.measureText(text).width || 0; } catch (e) { w = 0; }
+      if (!w || w < text.length * 3) w = text.length * px * 0.6;
+      return w;
+    }
+    var goalLabelW = goalW(goalLabel, 20, function (px) { return th.font(px, 800); });
+    while (goalSize > 36 &&
+      goalLabelW + goalW(goalVal, goalSize, th.headlineFont) > 258 - 32) goalSize -= 2;
+    var goalValW = goalW(goalVal, goalSize, th.headlineFont);
+    var goalTotalW = goalLabelW + goalValW;
+    var goalX = 1006, goalY = 170, goalWdt = 258, goalH = 60;
+    var goalStartX = goalX + (goalWdt - goalTotalW) / 2;
+    var goalBaseY = goalY + 44;
+    th.panel(ctx, goalX, goalY, goalWdt, goalH, {
+      fill: 'rgba(6, 28, 27, 0.94)', stroke: th.C.gold, strokeWidth: 2, radius: 12
+    });
+    ctx.save();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    ctx.font = th.font(20, 800);
+    ctx.fillStyle = th.C.gold;
+    ctx.fillText(goalLabel, goalStartX, goalBaseY);
+    ctx.font = th.headlineFont(goalSize);
+    ctx.fillStyle = th.C.gold;
+    ctx.fillText(goalVal, goalStartX + goalLabelW, goalBaseY);
+    ctx.restore();
+
     // Debug read-back for the capture harness.
     try {
       root.BOB._thesisHero = {
         fontPx: size1, headline: line1,
         line2FontPx: size2, line2: line2,
-        subFontPx: subSize, sub: sub
+        subFontPx: subSize, sub: sub,
+        goalFontPx: goalSize, goal: goalVal, goalTarget: goal
       };
     } catch (e) {}
   }
