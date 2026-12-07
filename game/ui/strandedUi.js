@@ -24,8 +24,13 @@
 //     header 20px bold coral: "WHY YOU STRANDED — FAILURE DIAGNOSTIC"
 //     headline 28px bold ink: "JUMPED 5 SYSTEMS ON 12 OIL — RAN DRY IN FOG TIER 4"
 //     line 20px ink (P32, was 19px): "AT LOAD: CHAIN x7 · 387 CHARTS IN HOLD (3/10)"
-//     line 19px ink (P32: 20px measures 957.1px — past the 930px inner
-//     width — so this line stays 19px): "FORECAST WARNED 3 SOLS AHEAD · LAST SAFE CHANCE: ..."
+//     line 20px ink (P33, was 19px): "FORECAST WARNED 3 SOLS AHEAD · LAST SAFE: ..."
+//       (P32 kept it at 19px — 20px measured 957.1px, 27px past the
+//       930px inner width. P33 drops the word "CHANCE": "LAST SAFE:"
+//       keeps the meaning and every number, and measures 866px at
+//       20px, 64px spare. The debrief postmortem keeps the full
+//       "LAST SAFE CHANCE:" wording — it fits at 17px there, and the
+//       two shots read standalone.)
 //     fix bar teal y ~556-600: "FIX: BANK AT CHAIN x6 WHEN OIL <20 (...)"
 //     20px bold gold (P32, was 19px).
 //   Buttons y 620-666 (46 tall): gold "[F] TOW TO NEAREST BEACON
@@ -482,6 +487,15 @@
     // so it stays 19px (909.2px, 21px spare); a weight bump was
     // measured too and is a no-op in the real render (identical
     // width at 600/700/800, same as the P25 weight finding).
+    // P33 (verdict L43): the FORECAST line DOES step now — the word
+    // "CHANCE" drops ("LAST SAFE CHANCE:" -> "LAST SAFE:", same
+    // meaning, same numbers): 866px at 20px in the real font, 64px
+    // spare in the 930px inner width. Vertical: 20px caps are 14px
+    // tall, baseline y548 puts ink y+534..y+548 — 12px under the AT
+    // LOAD line's ink bottom (y522, no descenders) and 8px over the
+    // fix bar (top y556). The debrief postmortem line 1 keeps the
+    // full "LAST SAFE CHANCE:" wording (813.5px at 17px in 1100px —
+    // it fits there, and each shot reads standalone).
     th.panel(ctx, 165, 435, 950, 180, {
       fill: th.C.cream, stroke: th.C.coral, strokeWidth: 1.5, radius: 10
     });
@@ -491,8 +505,8 @@
       185, 494, th.font(28, 800), th.C.ink, 'left', 'alphabetic');
     th.text(ctx, 'AT LOAD: CHAIN x' + chain + ' · ' + th.fmt(lost) + ' CHARTS IN HOLD (' + holdCount + '/' + holdMax + ')',
       185, 522, th.font(20, 600), th.C.inkSoft, 'left', 'alphabetic');
-    th.text(ctx, 'FORECAST WARNED ' + warned + ' SOLS AHEAD · LAST SAFE CHANCE: ' + lastSafe,
-      185, 548, th.font(19, 600), th.C.inkSoft, 'left', 'alphabetic');
+    th.text(ctx, 'FORECAST WARNED ' + warned + ' SOLS AHEAD · LAST SAFE: ' + lastSafe,
+      185, 548, th.font(20, 600), th.C.inkSoft, 'left', 'alphabetic');
     th.panel(ctx, 185, 556, 910, 44, {
       fill: th.C.teal, stroke: th.C.tealBright, strokeWidth: 1, radius: 8, shadow: false
     });

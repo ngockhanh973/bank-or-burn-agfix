@@ -290,7 +290,10 @@ async function main() {
     check('run A line WHAT BROKE (live chain/lost)', (d.lines || [])[0] || '', 'WHAT BROKE: STRANDED AT CHAIN x' + d.chain + ' — ' + d.lost + ' CHARTS LOST, OIL 0');
     const drawnA = captureStrandedText(s);
     check('run A drawn JUMPED headline', drawnA.indexOf('JUMPED 1 SYSTEMS ON 100 OIL — RAN DRY IN FOG TIER 2') !== -1, true);
-    check('run A drawn FORECAST headline', drawnA.indexOf('FORECAST WARNED 1 SOLS AHEAD · LAST SAFE CHANCE: BANK AT BRINEGATE BEFORE TIER 5') !== -1, true);
+    // P33 (verdict L43): the drawn WHY line drops "CHANCE" ("LAST SAFE:"
+    // so the line fits at 20px) — the diagnostic data (warnedSols,
+    // lastSafe) is unchanged; only the rendered copy shortened.
+    check('run A drawn FORECAST headline', drawnA.indexOf('FORECAST WARNED 1 SOLS AHEAD · LAST SAFE: BANK AT BRINEGATE BEFORE TIER 5') !== -1, true);
     const p = lastStrandPayload(s);
     console.log('  telemetry strand payload: ' + JSON.stringify(p));
     check('run A telemetry jumps', p && p.jumps, 1);
@@ -332,7 +335,9 @@ async function main() {
     check('run B diagnostic.warnedSols (= sol 5 - 1)', d.warnedSols, 4);
     const drawnB = captureStrandedText(s);
     check('run B drawn JUMPED headline', drawnB.indexOf('JUMPED 3 SYSTEMS ON 85 OIL — RAN DRY IN FOG TIER 5') !== -1, true);
-    check('run B drawn FORECAST headline', drawnB.indexOf('FORECAST WARNED 4 SOLS AHEAD · LAST SAFE CHANCE: BANK AT BRINEGATE BEFORE TIER 5') !== -1, true);
+    // P33 (verdict L43): same "CHANCE" drop as run A — rendered copy
+    // only; warnedSols / lastSafe in the diagnostic data are unchanged.
+    check('run B drawn FORECAST headline', drawnB.indexOf('FORECAST WARNED 4 SOLS AHEAD · LAST SAFE: BANK AT BRINEGATE BEFORE TIER 5') !== -1, true);
     const p = lastStrandPayload(s);
     console.log('  telemetry strand payload: ' + JSON.stringify(p));
     check('run B telemetry jumps', p && p.jumps, 3);

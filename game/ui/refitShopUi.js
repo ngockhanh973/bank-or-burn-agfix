@@ -19,6 +19,14 @@
 //   P32: rows 14 -> 15px (the P2 touch concern died with the P28
 //   status removal — the longest row is 231.7px at 15px in the
 //   328px inner width), 38 tall, step 46.
+//   P33: rows 15 -> 16px (longest row 247.2px at 16px in the real
+//   font, 81px spare in the 328px inner width; even with a LOCKED
+//   status on the right, ~55px, the gap is still ~6px — staged
+//   rows show no LOCKED). Row height and step stay 38/46: the
+//   16px caps are 12px tall, baseline y+24 puts ink y+12..y+24,
+//   centred in the row; the last row still ends y+278, 6px clear
+//   of the footer. The oil button steps 15 -> 16px with the rows
+//   (262.8px in the 328px button).
 //   Footer buttons: "BANK NOW (+387 SAFE)" gold fill, "PUSH ON
 //   (CHAIN x7)" teal outline — P2 labels 17px -> 20px, subs 13px,
 //   so the two decision numbers read at 384x240.
@@ -66,6 +74,11 @@
   // row would touch the right status) no longer applies: P28 removed
   // the "Tn INSTALLED" status, so only LOCKED ever renders at the
   // right and the staged rows show none.
+  // P33 (verdict L43, display-only): rows step 15 -> 16px (longest
+  // staged row 247.2px at 16px in the real font — 81px spare in the
+  // 328px inner width; with a LOCKED status the gap is ~6px, still
+  // no touch). Geometry unchanged: 38 tall, step 46, baseline y+24
+  // (16px caps are 12px tall, ink y+12..y+24, centred in the row).
   function refitRow(ctx, th, x, y, w, line, tiers) {
     var installedTier = 0, ti;
     for (ti = 0; ti < tiers.length; ti++) if (tiers[ti].installed) installedTier = tiers[ti].tier;
@@ -83,7 +96,7 @@
       strokeWidth: 1, radius: 7, shadow: false
     });
     var main = line + ': ' + (next ? next.name.toUpperCase() + ' — ' + next.price + ' CR' : 'ALL INSTALLED');
-    th.text(ctx, main, x + 10, y + 24, th.font(15, 800), th.C.cream, 'left', 'alphabetic');
+    th.text(ctx, main, x + 10, y + 24, th.font(16, 800), th.C.cream, 'left', 'alphabetic');
     // P28 (verdict L36): the "Tn INSTALLED" status is GONE — the next
     // buyable tier implies the installed one (T2 next => T1 installed;
     // T1 next => nothing installed), and the header "(2/12)" already
@@ -130,6 +143,12 @@
     var oil = th.num(state, ['oil'], R.oil);
     var oilMax = th.num(state, ['oilMax'], R.oilMax);
     var holdCharts = th.num(state, ['hold.charts', 'holdCharts'], R.holdCharts);
+    // P33 (verdict L43): the hold COUNT rides the BANK NOW sub below,
+    // so the decision shows the hold as a fraction, not just its value
+    // (+387). Same state fields as the shot-1 HOLD pill and the shot-3
+    // top strip (hold.count / hold.max, staged 3/10).
+    var holdCount = th.num(state, ['hold.count', 'holdCount'], R.holdCount);
+    var holdMax = th.num(state, ['hold.max', 'holdMax'], R.holdMax);
     var chain = th.num(state, ['chain', 'chainLevel'], R.chain);
     var nextFind = th.num(state, ['nextFind'], R.nextFind);
 
@@ -151,8 +170,10 @@
     // ("BUY +40 OIL · 25 CR · NOW 66/100" is 246.3px at 15px in the
     // real font, 82px spare in the 328px button). 16px (262.8px) also
     // fits, but 15px matches the rows below — one step, not two.
+    // P33 (verdict L43): the oil button steps 15 -> 16px with the
+    // rows (262.8px in the 328px button, 65px spare).
     th.button(ctx, x, rect.y + 44, w, 44, 'BUY +40 OIL · 25 CR · NOW ' + Math.round(oil) + '/' + oilMax,
-      null, { fill: th.C.tealPanel, stroke: th.C.tealBright, labelSize: 15, labelColor: th.C.cream });
+      null, { fill: th.C.tealPanel, stroke: th.C.tealBright, labelSize: 16, labelColor: th.C.cream });
 
     // 4 compact rows (fix 2+6, 05/12 — was 12 tier cards): P32 steps
     // rows y+104 -> y+102, 36 -> 38 tall, step 44 -> 46; the last ends
@@ -172,8 +193,14 @@
     // P28 (verdict L36): the BANK NOW sub drops "SAFE DEPOSIT · " —
     // the label already says "(+387 SAFE)". "CHAIN RESETS x1" is the
     // whole consequence; 219.6 -> 113.4px at 13px.
+    // P33 (verdict L43): the sub gains the hold COUNT — "3/10 IN HOLD ·
+    // CHAIN RESETS x1" (208.8px at 13px in the 328px button, 119px
+    // spare). Shot 2 showed the hold only as its value (+387, in the
+    // hero headline and this button's label); the fraction is the part
+    // leg 1 said never read as a cost. Same state fields as the
+    // shot-1 HOLD pill (hold.count / hold.max), no number changed.
     th.button(ctx, x, fy, w, 42, 'BANK NOW (' + th.fmtSigned(holdCharts) + ' SAFE)',
-      'CHAIN RESETS x1',
+      holdCount + '/' + holdMax + ' IN HOLD · CHAIN RESETS x1',
       { fill: th.C.gold, stroke: th.C.gold, labelSize: 20, labelColor: th.C.ink, subSize: 13, subColor: th.C.inkSoft });
     th.button(ctx, x, fy + 50, w, 42, 'PUSH ON (CHAIN x' + Math.min(8, chain + 1) + ')',
       'NEXT FIND ' + th.fmtSigned(nextFind) + ' · RISK -' + th.fmt(holdCharts),

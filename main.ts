@@ -786,6 +786,56 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // debrief 0.2 / 0.1pt / 0.1pt — all inside the delta gate, as scoped).
 // 375px PASS (headless-500px caveat as P19-P31). playtestCdp 4 PASS /
 // 6 FAIL, same 6 driver-gap FAILs as P29/P30/P31 (no regression).
+// P33 — SHOT 2 DECLUTTER (verdict L43, proxy — NOT real GLM): P32
+// BEATS the new CINDER ATLAS 01a24dc6 2-0 (margin 2 both legs), wins
+// 4/5 criteria, loses only criterion 3 (feel, margin 1 — art-driven,
+// the planet ring + cinematic rover scene; NOT fixable by a display
+// pass, so no art is redrawn here). Criterion 2 wins by margin 1 in
+// both legs. Both judges name the same three small fixes, and this
+// is the whole P33 scope, each with a measured go / no-go in the real
+// font (bob-measure-p33.mjs, 0 console errors):
+// (1) SHOT 2 refit rows step 15 -> 16px: longest staged row
+// "SCANNER: T2 BRASS — 150 CR" is 247.2px at 16px in the 328px inner
+// width (81px spare; with a LOCKED status on the right the gap is
+// still ~6px). Geometry stays 38 tall / step 46 / baseline y+24
+// (16px caps are 12px tall, ink y+12..y+24, centred in the row;
+// last row still ends y+278, 6px clear of the footer — row spacing
+// cannot grow: step 48 would end the last row on the footer). The
+// oil button steps 15 -> 16px with the rows (262.8px in 328px).
+// (2) SHOT 3 FORECAST line steps 19 -> 20px at last: the word
+// "CHANCE" drops ("LAST SAFE CHANCE:" -> "LAST SAFE:" — same meaning,
+// same numbers), so the line measures 866px at 20px in the 930px
+// inner width (64px spare; the "BY TIER 5" variant also fits at
+// 901.5px but keeps the longer word for less air). Vertical: 20px
+// caps are 14px tall, baseline y548 puts ink y+534..y+548 — 12px
+// under the AT LOAD ink bottom and 8px over the fix bar. The debrief
+// postmortem keeps the full "LAST SAFE CHANCE:" wording (813.5px at
+// 17px in 1100px — it fits there, and each shot reads standalone).
+// (3) SHOT 2 oil/hold costs read clearer. The 36px oil number is
+// FORBIDDEN to grow, so the cost line gets clearer two other ways:
+// the lead "BURN N CHARTS · " steps 16 -> 18px (lead + oil is 253px
+// in the 263px inner width, 10px spare — the longest live lead is
+// burn 3, and burn never exceeds 3 in the route data) and the oil
+// number turns gold, joining the big gold number above as the card's
+// second value number (label stays cream, number reads gold — the
+// same number/label pairing as the big line). And the BANK NOW sub
+// gains the hold count: "3/10 IN HOLD · CHAIN RESETS x1" (208.8px
+// at 13px in the 328px button, 119px spare) — shot 2 showed the hold
+// only as its value (+387); the fraction is the part leg 1 said
+// never read as a cost. Same state fields as the shot-1 HOLD pill.
+// Untouched in P33: every number/mechanic; +189; glint anchor
+// (780,470); headline +189 / formula plate / ship / TOTAL 30px /
+// standings numbers / oil 36px / 1,299 / banner STRANDED; "BANK
+// +387" in the formula plate; the debrief postmortem wording; the
+// legacy fallback decision renderer in loop.js (P2-era decision).
+// Baseline measured on the fresh P32 code (bob-measure-p33.mjs):
+// refit rows 200.9-231.7px at 15px, 214.3-247.2px at 16px; oil button
+// 246.3px at 15px, 262.8px at 16px; oil lead 144.9/153.9/163px at
+// 16/17/18px, "N OIL" 90px at 36px; BANK NOW sub 114.9px now,
+// 208.8px with the hold count, both at 13px; hero headline 788.9px
+// at 52px; FORECAST 909.2px at 19px vs 957.1px at 20px, shortened
+// "LAST SAFE:" 866px at 20px ("BY TIER 5" 901.5px, both words
+// dropped 810.4px).
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,

@@ -186,11 +186,23 @@
       // y+134 -> y+136 so the 36px caps top out at ~y+110 — 2px under
       // the big-number baseline (y+108) — and the baseline stays 5px
       // clear of the button top (y+141). No descenders in "N OIL".
+      // P33 (verdict L43, display-only): leg 1 still reads the oil
+      // cost as smaller than the hero numbers. The 36px oil number
+      // itself is FORBIDDEN to grow — so the line gets clearer two
+      // other ways, both measured in the real font (bob-measure-p33):
+      // the lead steps 16 -> 18px ("BURN 3 CHARTS · " 144.9 -> 163px;
+      // lead + oil is 253px in the 263px inner width, 10px spare —
+      // the longest live lead is burn 3, and burn never exceeds 3 in
+      // the route data) and the oil number turns GOLD (th.C.gold),
+      // joining the big gold number above as the card's second value
+      // number — the label stays cream, the number reads gold, the
+      // same number/label pairing as the big line. No number, size
+      // of the oil glyphs, or baseline changes.
       var oilLead = 'BURN ' + r.burn + ' CHART' + (r.burn === 1 ? '' : 'S') + ' · ';
       var oilBig = r.oil + ' OIL';
-      var oilLeadW = textWidth(oilLead, th.font(16, 700), 16);
-      th.text(ctx, oilLead, x + 14, y + 136, th.font(16, 700), th.C.cream, 'left', 'alphabetic');
-      th.text(ctx, oilBig, x + 14 + oilLeadW, y + 136, th.font(36, 800), th.C.cream, 'left', 'alphabetic');
+      var oilLeadW = textWidth(oilLead, th.font(18, 700), 18);
+      th.text(ctx, oilLead, x + 14, y + 136, th.font(18, 700), th.C.cream, 'left', 'alphabetic');
+      th.text(ctx, oilBig, x + 14 + oilLeadW, y + 136, th.font(36, 800), th.C.gold, 'left', 'alphabetic');
     }
     var b = BTN[i % 3];
     // P27 (verdict L35): the button is "JUMP TO <TARGET>" only — the
