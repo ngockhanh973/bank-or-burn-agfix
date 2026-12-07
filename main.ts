@@ -765,6 +765,27 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // 229.9/246.3/262.8px at 14/15/16px; timeline header 421.6/451.7/481.8px
 // at 14/15/16px; postmortem lines 765.7/593.1px at 16px, 813.5/630.2px
 // at 17px; FINDS ledger 761.4px at 24px.
+// Measured on the P32 capture (code 8cb9580): readback ALL PASS
+// (route C 273.7px / B 252px / A 201.9px in 287px at 52px; header
+// 246.6px in 301px; refit rows max 231.7px in 328px; oil button
+// 246.3px; WHY L1 476.3px at 20px, L2 909.2px at 19px, fix 670.3px
+// at 20px; timeline header 481.8px at 16px; postmortem 813.5px /
+// 630.2px at 17px; standings strip 988.4px at 16px, right edge x1058
+// — the live strip is "#1 YOU 1,299 · #2 VEXA MARLOWE 1,091 (SOL 6
+// +299) · #3 CORIN ASH 1,000 (SOL 6 +317) · #4 JUNO REYES 848 (SOL 6
+// +272)"). Eye-check on the 2x crops: route C "+624" + "WONDER · FOG
+// T5 ×2" clean, NEXT FIND clear above the 52px caps (2px gap), the
+// 36px oil number 1px under the big number's ink bottom — tight but
+// no touch anywhere; refit rows read with air, last row 6px clear of
+// the BANK NOW button; WHY panel and postmortem fit with room;
+// standings strip fully visible. Ink at 0.3x, all up: route-C band
+// +0.78pt, refit rows +0.49pt, WHY L1+fix +0.30pt, standings strip
+// +3.85pt. Capture 4/4, PNG 1280x720, 0 console errors. shotCheck
+// DELTA PASS 4/4 vs P31 (thesis dMean 0.1 / dScene 0.1pt / dFlat
+// 0.0pt; decision 0.2 / 0.3pt / 0.1pt; stranded 0.0 / 0.1pt / 0.0pt;
+// debrief 0.2 / 0.1pt / 0.1pt — all inside the delta gate, as scoped).
+// 375px PASS (headless-500px caveat as P19-P31). playtestCdp 4 PASS /
+// 6 FAIL, same 6 driver-gap FAILs as P29/P30/P31 (no regression).
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,
