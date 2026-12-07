@@ -21,7 +21,7 @@
 //   x 70: label 13px small caps muted, value 34px bold coloured.
 //     SOLS 6/6 · SITES 30/96 · BEST CHAIN x7 · REFITS 5/12 ·
 //     FEATS 40/60 · OIL BOUGHT 118 · CHARTS BURNED 15.
-//   Timeline panel x 70-1210, y 230-385 (155 tall): header 14px gold,
+//   Timeline panel x 70-1210, y 230-385 (155 tall): header 16px gold (P32, was 14px),
 //   horizontal line y ~300, 6 nodes. P2 (verdict L8): the node labels
 //   were 12-13px — the exact "shot 4 timeline đặc chữ nhỏ" complaint.
 //   Now "SOL n" 16px gold above (the win node reads "SOL 5 — WIN",
@@ -54,7 +54,7 @@
 //   still clears the ledger baseline by 5px. No panel moves.
 //   Postmortem cream panel x 70-1210, y 400-535 (135 tall): header
 //   14px bold coral, headline 24px bold ink (P2, was 20px), lines
-//   16px (was 14px), next-run 16px bold gold-dark.
+//   17px (P32, was 16px), next-run 17px bold gold-dark.
 //   Bottom row y 550-665 (115 tall): guide panel x 70-880 with three
 //   vector icons (flame / chain / beacon) + labels, arrows between;
 //   gold button x 900-1210: "NEW VOYAGE [R]" 24px bold ink +
@@ -220,8 +220,14 @@
     // safe reduction measured. Timeline stays 225/467/760/775/
     // 1.007/1.299 — the old 225/462/746/746/962/1.234 row is NOT the
     // current total.
+    // P32 (verdict L42, display-only): the timeline header steps
+    // 14 -> 16px — "VOYAGE TIMELINE — SOL 1 TO SOL 6 (THE LONG DARK
+    // ARC)" measures 481.8px at 16px in the real font, inside the
+    // 1140px panel with room to spare. Baselines untouched; the SOL
+    // labels sit at ty-24 (baseline 278), clear of the header's
+    // 16px caps (top ~246).
     th.text(ctx, 'VOYAGE TIMELINE — SOL 1 TO SOL ' + solsTotal + ' (THE LONG DARK ARC)',
-      90, 258, th.font(14, 800), th.C.gold, 'left', 'alphabetic');
+      90, 258, th.font(16, 800), th.C.gold, 'left', 'alphabetic');
     var tx0 = 150, tx1 = 1130, ty = 302;
     ctx.save();
     ctx.strokeStyle = 'rgba(245, 185, 66, 0.55)'; ctx.lineWidth = 2;
@@ -348,9 +354,19 @@
     th.text(ctx, 'POSTMORTEM & RUN DIAGNOSTIC', 90, 426, th.font(14, 800), th.C.coralDeep, 'left', 'alphabetic');
     th.text(ctx, 'LOST ' + th.fmt(pmLost) + ' CHARTS AT SOL ' + pmSol + ' — PUSHED TO x' + pmChain + ' IN FOG TIER ' + pmTier,
       90, 458, th.font(24, 800), th.C.ink, 'left', 'alphabetic');
+    // P32 (verdict L42): the two explanation lines step 16 -> 17px
+    // (813.5px / 630.2px in the real font, inside the 1100px inner
+    // width). The 24px headline above them is untouched, and the
+    // panel (400-535) does not move. NOT a merge with shot 3's WHY
+    // panel: the leg-2 judge read the "LOST 387" repeat across the
+    // two bottom panels of the 2x2 contact sheet, but the two panels
+    // belong to different shots (the failure, then the debrief recap)
+    // and both are full — deleting the loss from either would weaken
+    // that shot's standalone read, so the repeat stays and only the
+    // type grows.
     th.text(ctx, 'FORECAST WARNED ' + pmWarned + ' SOLS AHEAD · LAST SAFE CHANCE: ' + pmLastSafe,
-      90, 486, th.font(16, 600), th.C.inkSoft, 'left', 'alphabetic');
-    th.text(ctx, pmFix, 90, 514, th.font(16, 800), '#8A6D1B', 'left', 'alphabetic');
+      90, 486, th.font(17, 600), th.C.inkSoft, 'left', 'alphabetic');
+    th.text(ctx, pmFix, 90, 514, th.font(17, 800), '#8A6D1B', 'left', 'alphabetic');
 
     // Guide (3 vector icons) + New Voyage button.
     th.panel(ctx, 70, 550, 810, 115, {
@@ -413,7 +429,7 @@
       // 394px spare in the 1140px panel; the string carries no
       // descenders, so baseline y+708 stays 12px clear of the screen
       // bottom (720). Header stays 14px/800 gold.
-      th.text(ctx, 'RIVAL STANDINGS — FINAL', 70, 688, th.font(14, 800), th.C.gold, 'left', 'alphabetic');
+      th.text(ctx, 'RIVAL STANDINGS — FINAL', 70, 688, th.font(15, 800), th.C.gold, 'left', 'alphabetic');
       // P25 (verdict L33, display-only): strip rows step 14 -> 15px —
       // the only notch that fits. Measured on the REAL strip string
       // (bob-measure-total-p25.mjs, live fillText read-back): 1119.2px
@@ -423,12 +439,19 @@
       // Header stays 14px/800 gold; caps top 708-11=697, 9px under the
       // header baseline (688); no descenders, ink bottom 711, 9px clear
       // of the screen bottom (720). Ink-survival at 0.3x: 182 -> 187px.
-      th.text(ctx, parts.join('  ·  '), 70, 708, th.font(15, 700), th.C.cream, 'left', 'alphabetic');
       // P26: "(SOL 6 LAST BANK +299)" -> "(SOL 6 +299)" — drops
       // "LAST BANK " x3. Strip 1199.1 -> 926.6px at 15px, right edge
       // x995 (live ink), 284px margin (was 12px). Leg 1's "#3 cut"
       // was NOT reproduced: #3 is fully visible in the P25 PNG — the
       // strip was only flush to the edge. Header stays 14px/800.
+      // P32 (verdict L42, display-only): the strip rows step 15 -> 16px
+      // and the header 14 -> 15px. The P25 clip warning is spent: after
+      // the P26 shortening the live strip is 926.6px at 15px, so
+      // ~988px at 16px — right edge ~x1058, 222px clear of the screen
+      // edge (1280). Caps top 708-12=696, 8px under the header baseline
+      // (688); no descenders, ink bottom ~711, 9px clear of the screen
+      // bottom (720). Numbers unchanged — only the type grows.
+      th.text(ctx, parts.join('  ·  '), 70, 708, th.font(16, 700), th.C.cream, 'left', 'alphabetic');
     })();
   }
 

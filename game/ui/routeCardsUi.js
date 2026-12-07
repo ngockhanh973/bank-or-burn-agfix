@@ -3,7 +3,7 @@
 // P2 (verdict L8): the cards were the densest small text on shot 2 —
 // six rows per card at 11-16px, unreadable at 384x240. Each card now
 // has FOUR rows: title 18px, target 16px, ONE big next-find line
-// ("NEXT FIND" 13px over "+384" 44px gold + kind/fog suffix 14px),
+// ("NEXT FIND" 14px over "+384" 52px gold + kind/fog suffix 14px),
 // costs split (16px lead + 36px oil number, P23/P28), button. The "RISK · ◆ BEACON" line and the 10px
 // "Spends..." note are gone — the fog tier lives in the big line's
 // suffix and the beacon is on the star chart, so nothing the player
@@ -14,7 +14,9 @@
 // SITE LOST button.
 // Measured from shot 2 (1280x720): panel x 575-890 (315 wide),
 // y 117-707 (590 tall, shifted down 52px under the P2 hero header).
-// Header 15px bold gold: "PICK 1 OF 3 ROUTES (BURN CHARTS)".
+// Header 14px bold gold: "PICK 1 OF 3 ROUTES — PRESS 1/2/3" (P32:
+// the old "(BURN CHARTS)" tail said nothing about the input, and
+// keys 1/2/3 are the only way to pick a route in decision mode).
 // Three cards, each 177 tall, gap 8.
 // Route data comes from state.routes (array of 3: {key, name, target,
 // sites, burn, oil, sols, fogTier, fogMult, nextFind, kind}). Defaults are
@@ -91,10 +93,10 @@
       th.font(titleSize, 800), TITLE_COLORS[i % 3], 'left', 'alphabetic');
     th.text(ctx, '-> ' + r.target + ' (' + r.sites + ' sites)', x + 14, y + 52,
       th.font(17, 800), th.C.cream, 'left', 'alphabetic');
-    // The big next-find line: label above, value 48px (P5, was 44px),
+    // The big next-find line: label above, value 52px (P32, was 48px),
     // kind + fog tier as a 14px suffix on the same baseline. The
     // suffix is measured off the number so it never overlaps in the
-    // wide fallback font ("+624" 48px + " WONDER · FOG T5 (x2.00)"
+    // wide fallback font ("+624" 52px + " WONDER · FOG T5 ×2"
     // fits the 287px inner width; the longest live value "+9,999"
     // steps the number down to 34px instead of clipping). P4
     // (verdict L10): 40 -> 44px — the route numbers are the
@@ -104,10 +106,22 @@
     // below still steps it down when number + suffix exceed the inner
     // width), the "NEXT FIND" label 13 -> 14px. Staged "+624" +
     // "WONDER · FOG T5 (x2.00)" fits at 48px.
+// P32 (verdict L42, display-only): the big number 48 -> 52px and the
+    // suffix shortens "FOG T5 (x2.00)" -> "FOG T5 ×2" (same value, 2.00
+    // = 2 — the decimals carried no information). Measured in the real
+    // font (bob-measure-p32.mjs): "+624" 52px is 117.1px, the ×2 suffix
+    // 146.6px, so number + gap + suffix is 273.7px in the 287px inner
+    // width (13px spare); the old suffix at 48px already auto-stepped
+    // route C down to 44px (108.1 + 10 + 175 = 293.1 > 287). Vertical:
+    // 52px caps are 37px tall, caps top y+71 against the "NEXT FIND"
+    // baseline — so the label steps y+74 -> y+69 (ink 59-69, 4px under
+    // the target line's descenders at y+55, 2px over the caps top).
+    // 54px was measured and REJECTED: caps top y+70 leaves 0px to a
+    // y+70 label and forces the label to y+68, 3px under the target.
     var bigVal = th.fmtSigned(r.nextFind);
-    var bigSize = 48;
+    var bigSize = 52;
     var suffix = (r.kind ? r.kind.toUpperCase() + ' · ' : '') + 'FOG T' + r.fogTier +
-      ' (x' + Number(fogMult).toFixed(2) + ')';
+      ' ×' + Number(fogMult);
     function textWidth(s, f, px) {
       var wd = 0;
       ctx.font = f;
@@ -124,7 +138,7 @@
       return textWidth(bigVal, th.headlineFont(px), px);
     }
     while (bigSize > 30 && bigWidth(bigSize) + 10 + suffixW > w - 28) bigSize -= 2;
-    th.text(ctx, 'NEXT FIND', x + 14, y + 74, th.font(14, 800), th.C.gold, 'left', 'alphabetic');
+    th.text(ctx, 'NEXT FIND', x + 14, y + 69, th.font(14, 800), th.C.gold, 'left', 'alphabetic');
     th.text(ctx, bigVal, x + 14, y + 108, th.headlineFont(bigSize),
       taken ? th.C.muted : th.C.gold, 'left', 'alphabetic');
     th.text(ctx, suffix, x + 14 + bigWidth(bigSize) + 10, y + 108,
@@ -221,11 +235,18 @@
     th.panel(ctx, rect.x, rect.y, rect.w, rect.h, {
       fill: 'rgba(6, 28, 27, 0.55)', stroke: 'rgba(245, 185, 66, 0.95)', strokeWidth: 2, radius: 12
     });
-    // Header stays 14px: 311px in the wide fallback font at 15px,
-    // 10px past the panel edge — the VM has no Trebuchet MS, so the
-    // fallback width is the real width. 14px is 290px and fits with
-    // 11px to spare. The big numbers live in the cards, not here.
-    th.text(ctx, 'PICK 1 OF 3 ROUTES (BURN CHARTS)', rect.x + 14, rect.y + 26,
+    // Header stays 14px: "PICK 1 OF 3 ROUTES — PRESS 1/2/3" is 246.6px
+    // in the real font (P32, was "PICK 1 OF 3 ROUTES (BURN CHARTS)"
+    // at 258.2px), inside the 301px header width. P32 (verdict L42):
+    // both judges read the controls as unclear — only [F]/[R] were
+    // named anywhere and nothing said how to pick a route. The truth
+    // is keys 1/2/3 (loop.js decision branch: wasPressed('1'/'2'/'3')
+    // jumps to that route; a canvas click does NOT pick a route in
+    // decision mode — the decision block returns before the
+    // click-to-course code), so the header now says so and the
+    // "(BURN CHARTS)" tail goes — the burn cost still rides every
+    // card ("BURN N CHARTS · N OIL") and the shot-2 headline.
+    th.text(ctx, 'PICK 1 OF 3 ROUTES — PRESS 1/2/3', rect.x + 14, rect.y + 26,
       th.font(14, 800), th.C.gold, 'left', 'alphabetic');
     var cardH = 177, gap = 8, y = rect.y + 38, i;
     for (i = 0; i < 3 && i < routes.length; i++) {

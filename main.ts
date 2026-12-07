@@ -703,6 +703,68 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // bytes (source header 767,741 B, +832 vs P30 — the total is
 // unchanged because the dossier text is capped at 160 KiB and the
 // first 41 files are untouched by P31).
+// P32 — SHOT 2 DIAGNOSTIC (verdict L42, proxy — NOT real GLM): P31
+// BEATS the new CINDER ATLAS 01a24dc6 2-0 (margin 2 both legs), loses
+// only criterion 3 (feel, margin 1 — art-driven, NOT fixable by a
+// display-only pass, so no art is redrawn here). Both judges name the
+// same small fixes, and this is the whole P32 scope, each with a
+// measured go / no-go in the real font (bob-measure-p32.mjs):
+// (a) SHOT 2 route numbers grow: the big next-find number 48 -> 52px
+// and the suffix shortens "FOG T5 (x2.00)" -> "FOG T5 ×2" (same value
+// — 2.00 = 2, the decimals carried no information). Measured: "+624"
+// at 52px is 117.1px, the ×2 suffix 146.6px, total 273.7px in the
+// 287px inner width (13px spare); the old suffix already auto-stepped
+// route C down to 44px (108.1 + 10 + 175 = 293.1 > 287). The "NEXT
+// FIND" label steps y+74 -> y+69 (ink 59-69: 4px under the target
+// line's descenders at y+55, 2px over the 52px caps top at y+71).
+// 54px was measured and REJECTED (caps top y+70, 0px to a y+70 label).
+// Refit bay thins out: rows 14 -> 15px (longest row 231.7px in the
+// 328px inner width, and the P2 reason for stopping at 14px died with
+// the P28 status removal), rows 36 -> 38 tall, step 44 -> 46, start
+// y+104 -> y+102 (last row ends y+278, 6px clear of the footer);
+// the oil button label steps 14 -> 15px (246.3px in the 328px button).
+// The refit header stays 18px (324px in 328px — no room).
+// (b) SHOT 3 diagnostic: the WHY panel's AT LOAD line and FIX bar step
+// 19 -> 20px (476.3px / 670.3px, inside 930px / 910px). The FORECAST
+// line does NOT step: 20px measures 957.1px, 27px past the 930px inner
+// width, so it stays 19px (909.2px, 21px spare) — a weight bump was
+// measured too and is a no-op in the real render. The diagnostic
+// repeat across shots 3 and 4 is NOT merged: the leg-2 judge read the
+// "LOST 387" repeat across the two bottom panels of the 2x2 contact
+// sheet, but the panels belong to different shots (the failure, then
+// the debrief recap) and both are full — deleting the loss from either
+// would weaken that shot's standalone read.
+// (c) CONTROLS: the route header becomes "PICK 1 OF 3 ROUTES — PRESS
+// 1/2/3" (246.6px at 14px, inside 301px). The truth, verified in
+// loop.js: keys 1/2/3 pick routes in decision mode; a canvas click
+// does NOT (the decision block returns before click-to-course). The
+// "(BURN CHARTS)" tail goes — the burn cost still rides every card.
+// (d) SHOT 4: the timeline header steps 14 -> 16px (481.8px in 1140px),
+// the postmortem explanation lines step 16 -> 17px (813.5px / 630.2px
+// in 1100px), the rival standings strip steps 15 -> 16px and its
+// header 14 -> 15px (live strip 926.6px at 15px, so ~988px at 16px —
+// right edge ~x1058, 222px clear of the screen edge; the P25 clip
+// warning is spent after the P26 shortening). The FINDS ledger stays
+// 24px (bumped twice already; not the "text under the timeline").
+// Untouched in P32: every number/mechanic; +189; glint anchor
+// (780,470); headline +189 / formula plate / ship / TOTAL 30px /
+// standings numbers / oil 36px / 1,299 / banner STRANDED. In
+// particular "BANK +387" in the formula plate is NOT enlarged — the
+// plate line A is at its width ceiling (691.9px < 720px, P31 log).
+// The legacy fallback decision renderer in loop.js (drawDecisionScene,
+// used only when the scene composer is absent) is NOT touched — it
+// still draws the old header; the shipped game always uses the
+// composer, and the fallback differs from the composer in layout
+// throughout (a P2-era decision, not a P32 regression).
+// Baseline measured on the fresh P31 code (bob-measure-p32.mjs +
+// bob-measure-p32b.mjs, 0 console errors): big-number ascents 34/36/
+// 37/38px at 48/50/52/54px; target-line descent 3px; suffix widths
+// 175.0 orig / 146.6 ×2 / 166.1 ×2.00 / 150.0 at 12px; WHY L2 909.2px
+// at 19px (identical at weights 600/700/800) vs 957.1px at 20px;
+// refit rows 187.5-216.3px at 14px, 200.9-231.7px at 15px; oil button
+// 229.9/246.3/262.8px at 14/15/16px; timeline header 421.6/451.7/481.8px
+// at 14/15/16px; postmortem lines 765.7/593.1px at 16px, 813.5/630.2px
+// at 17px; FINDS ledger 761.4px at 24px.
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,

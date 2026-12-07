@@ -23,10 +23,11 @@
 //   WHY panel x 165-1115 (950 wide), y 435-615 (180 tall), cream fill:
 //     header 20px bold coral: "WHY YOU STRANDED — FAILURE DIAGNOSTIC"
 //     headline 28px bold ink: "JUMPED 5 SYSTEMS ON 12 OIL — RAN DRY IN FOG TIER 4"
-//     line 19px ink: "AT LOAD: CHAIN x7 · 387 CHARTS IN HOLD (3/10)"
-//     line 19px ink: "FORECAST WARNED 3 SOLS AHEAD · LAST SAFE CHANCE: ..."
+//     line 20px ink (P32, was 19px): "AT LOAD: CHAIN x7 · 387 CHARTS IN HOLD (3/10)"
+//     line 19px ink (P32: 20px measures 957.1px — past the 930px inner
+//     width — so this line stays 19px): "FORECAST WARNED 3 SOLS AHEAD · LAST SAFE CHANCE: ..."
 //     fix bar teal y ~556-600: "FIX: BANK AT CHAIN x6 WHEN OIL <20 (...)"
-//     19px bold gold.
+//     20px bold gold (P32, was 19px).
 //   Buttons y 620-666 (46 tall): gold "[F] TOW TO NEAREST BEACON
 //   (CONTINUE)" x 290-680, coral "[R] NEW RUN" x 700-990, 17px bold.
 // All numbers come from state.diagnostic / state (oil 0, hold 0 after
@@ -474,6 +475,13 @@
     // headline 28px, body/fix 19px (was 15/21/15/15). At the 0.3x
     // judging size that is ~6/8.4/5.7px instead of ~4.5/6.3/4.5px;
     // the banner above already carries the key numbers at 28-34px.
+    // P32 (verdict L42): the AT LOAD line and the FIX bar step
+    // 19 -> 20px (476.3px and 670.3px in the real font, inside the
+    // 930px / 910px widths). The FORECAST line does NOT step: at
+    // 20px it measures 957.1px — 27px past the 930px inner width —
+    // so it stays 19px (909.2px, 21px spare); a weight bump was
+    // measured too and is a no-op in the real render (identical
+    // width at 600/700/800, same as the P25 weight finding).
     th.panel(ctx, 165, 435, 950, 180, {
       fill: th.C.cream, stroke: th.C.coral, strokeWidth: 1.5, radius: 10
     });
@@ -482,14 +490,14 @@
     th.text(ctx, 'JUMPED ' + jumps + ' SYSTEMS ON ' + oilAtJump + ' OIL — RAN DRY IN FOG TIER ' + fogTier,
       185, 494, th.font(28, 800), th.C.ink, 'left', 'alphabetic');
     th.text(ctx, 'AT LOAD: CHAIN x' + chain + ' · ' + th.fmt(lost) + ' CHARTS IN HOLD (' + holdCount + '/' + holdMax + ')',
-      185, 522, th.font(19, 600), th.C.inkSoft, 'left', 'alphabetic');
+      185, 522, th.font(20, 600), th.C.inkSoft, 'left', 'alphabetic');
     th.text(ctx, 'FORECAST WARNED ' + warned + ' SOLS AHEAD · LAST SAFE CHANCE: ' + lastSafe,
       185, 548, th.font(19, 600), th.C.inkSoft, 'left', 'alphabetic');
     th.panel(ctx, 185, 556, 910, 44, {
       fill: th.C.teal, stroke: th.C.tealBright, strokeWidth: 1, radius: 8, shadow: false
     });
     th.text(ctx, 'FIX: BANK AT CHAIN x' + fixChain + ' WHEN OIL <' + fixOil + ' (BUY 40 OIL FOR 25 CREDITS)',
-      640, 584, th.font(19, 800), th.C.gold, 'center', 'alphabetic');
+      640, 584, th.font(20, 800), th.C.gold, 'center', 'alphabetic');
 
     // Buttons.
     th.button(ctx, 290, 620, 390, 46, '[F] TOW TO NEAREST BEACON (CONTINUE)', null,
