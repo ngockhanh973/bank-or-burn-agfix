@@ -836,6 +836,34 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // at 52px; FORECAST 909.2px at 19px vs 957.1px at 20px, shortened
 // "LAST SAFE:" 866px at 20px ("BY TIER 5" 901.5px, both words
 // dropped 810.4px).
+// Measured on the P33 capture (code ddbd2ea): readback ALL PASS
+// (refit rows max 247.2px at 16px in 328px; oil button 262.8px;
+// oil lines 253/253/241px in 263px at lead 18px + oil 36px; BANK NOW
+// sub 208.8px at 13px; route C 273.7px / B 252px / A 201.9px in 287px
+// at 52px; header 246.6px in 301px; live routes [0,384,624], route A
+// taken by Vexa Marlowe, live hold 3/10 · 387 charts; WHY L1 476.3px
+// at 20px, L2 866px at 20px, fix 670.3px at 20px; timeline header
+// 481.8px at 16px; postmortem 813.5px / 630.2px at 17px, full "LAST
+// SAFE CHANCE:" wording kept on shot 4; standings strip 988.4px at
+// 16px; debriefFinds 18/9/18/32/52; formula plate and glint anchor
+// (780,470) unchanged). The counters playtest needed its two drawn-
+// FORECAST assertions updated to the new "LAST SAFE:" copy (the
+// diagnostic data is unchanged — a rendered-copy change, not a
+// numbers change); after that, nodeHarness ALL PASS, numberSync
+// 115/115, fogSwallow ALL PASS, counters ALL PASS, readback ALL PASS,
+// 0 console errors. Eye-check on the 2x crops: refit rows read with
+// air at 16px, "3/10 IN HOLD · CHAIN RESETS x1" clear under BANK NOW,
+// the gold "4 OIL" / "6 OIL" pairs with the gold big number above,
+// FORECAST at 20px ends well inside the WHY panel, no touch anywhere.
+// Ink at 0.3x: refit rows +2.41pt, oil line +0.78pt, WHY band -0.25pt
+// (the shorter string loses 7 characters of ink at a bigger size —
+// expected, not a regression), BANK NOW band -0.06pt (flat). Capture
+// 4/4, PNG 1280x720, 0 console errors. shotCheck DELTA PASS 4/4 vs
+// P32 (thesis 0.0 / 0.0pt / 0.0pt; decision 0.1 / 0.1pt / 0.1pt;
+// stranded 0.0 / 0.0pt / 0.0pt; debrief 0.0 / 0.0pt / 0.0pt —
+// inside the delta gate, as scoped). 375px PASS (headless-500px
+// caveat as P19-P32). playtestCdp 4 PASS / 6 FAIL, same 6 driver-gap
+// FAILs as P29/P30/P31/P32 (no regression).
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,
