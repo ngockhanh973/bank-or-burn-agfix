@@ -429,7 +429,7 @@
       // 394px spare in the 1140px panel; the string carries no
       // descenders, so baseline y+708 stays 12px clear of the screen
       // bottom (720). Header stays 14px/800 gold.
-      th.text(ctx, 'RIVAL STANDINGS — FINAL', 70, 688, th.font(15, 800), th.C.gold, 'left', 'alphabetic');
+      th.text(ctx, 'RIVAL STANDINGS — FINAL', 70, 688, th.font(16, 800), th.C.gold, 'left', 'alphabetic');
       // P25 (verdict L33, display-only): strip rows step 14 -> 15px —
       // the only notch that fits. Measured on the REAL strip string
       // (bob-measure-total-p25.mjs, live fillText read-back): 1119.2px
@@ -451,7 +451,18 @@
       // edge (1280). Caps top 708-12=696, 8px under the header baseline
       // (688); no descenders, ink bottom ~711, 9px clear of the screen
       // bottom (720). Numbers unchanged — only the type grows.
-      th.text(ctx, parts.join('  ·  '), 70, 708, th.font(16, 700), th.C.cream, 'left', 'alphabetic');
+      // P34 (verdict L44, display-only): the strip is the run's one
+      // rivals-depth line (standings 1,091 / 1,000 / 848 + last-bank
+      // status), but at 16px it was still the shot-4 footnote the L44
+      // judges could not read in one glance. Rows step 16 -> 18px
+      // (live strip 1,111.9px, right edge x1181.9, 98px clear of the
+      // screen edge; 19px would be 1,173.7px with only 36px spare —
+      // too tight for a live value that grows a digit, so 18px is the
+      // notch) and the header 15 -> 16px. Caps top 708-13=695, 7px
+      // under the header baseline (688); ink bottom ~712, 8px clear
+      // of the screen bottom (720). Numbers unchanged — only the type
+      // grows.
+      th.text(ctx, parts.join('  ·  '), 70, 708, th.font(18, 700), th.C.cream, 'left', 'alphabetic');
     })();
   }
 

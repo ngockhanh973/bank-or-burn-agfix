@@ -864,6 +864,92 @@ cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
 // inside the delta gate, as scoped). 375px PASS (headless-500px
 // caveat as P19-P32). playtestCdp 4 PASS / 6 FAIL, same 6 driver-gap
 // FAILs as P29/P30/P31/P32 (no regression).
+// P34 — SHOT 2 RIVAL + SHOT 4 DEPTH LINE (verdict L44, proxy — NOT
+// real GLM): P33 BEATS the new CINDER ATLAS 01a24dc6 2-0 (margin 2
+// both legs), wins 4/5 criteria in leg 1 and 5/5 in leg 2, but loses
+// criterion 2 in leg 1 (margin 1) and wins criterion 1 by margin 1
+// in leg 1. The two fixable weaknesses both judges name, and this is
+// the whole P34 scope, each with a measured go / no-go in the real
+// font (bob-measure-p34.mjs, 0 console errors):
+// (1) SHOT 2 rival-taken line too small. The route-A title stepped
+// down to 18px ("ROUTE A — TAKEN BY VEXA" is 296px at 21px in the
+// 263px inner width) and the warn line stepped down to 11px (full
+// "VEXA MARLOWE TOOK DRIFTSPIRE — REROUTE" is 337.3px at 14px).
+// The taken title drops the "ROUTE " prefix ("A — TAKEN BY VEXA",
+// 216.6px at 21px) so it renders at the same 21px as B/C — the panel
+// header already says "PICK 1 OF 3 ROUTES", and the key letter +
+// TAKEN BY + rival name are all kept. The warn line drops to first
+// name only ("VEXA TOOK DRIFTSPIRE — REROUTE", 259.5px at 14px) so
+// it renders at 14px instead of 11px; the full name stays on the
+// button below and in the debrief standings strip. The taken-route
+// button starts 12 -> 14px ("VEXA MARLOWE TOOK DRIFTSPIRE" is
+// 247.1px at 14px in the 255px button inner width). Baselines
+// untouched (title y+26, warn y+134, button y+h-36); the step-down
+// loops still protect long live names/sites.
+// (2) SHOT 4 depth line. Feats/crew/rivals depth lived only in the
+// shot-4 footnote: the RIVAL STANDINGS strip (standings 1,091 /
+// 1,000 / 848 + SOL 6 last-bank status, real numbers from
+// rivalState.standings) steps 16 -> 18px (live strip 1,111.9px,
+// right edge x1181.9, 98px clear of the screen edge; 19px would be
+// 1,173.7px with only 36px spare — too tight for a live value that
+// grows a digit, so 18px is the notch) and its header 15 -> 16px.
+// Caps top 708-13=695, 7px under the header baseline (688); ink
+// bottom ~712, 8px clear of the screen bottom (720).
+// Untouched in P34: every number/mechanic; +189; glint anchor
+// (780,470); headline +189 / formula plate / ship / TOTAL 30px /
+// standings numbers / oil 36px / 1,299 / banner STRANDED; the fog
+// "SITE LOST" button; the star-chart "TAKEN BY VEXA" label
+// (fogSwallow asserts it verbatim); the debrief postmortem wording.
+// Baseline measured on the fresh P33 code (bob-measure-p34.mjs):
+// title "ROUTE A — TAKEN BY VEXA" 253.7/267.8/281.9/296px at
+// 18/19/20/21px, "A — TAKEN BY VEXA" 216.6px at 21px, "ROUTE A —
+// VEXA TOOK IT" 275px at 21px (does NOT fit the 263px inner width);
+// warn full 337.3px at 14px, warn short 259.5px at 14px / 278.1px at
+// 15px / 296.6px at 16px; button full 211.8/229.4/247.1px at
+// 12/13/14px in the 255px button inner width; live strip 988.4px at
+// 16px, 1,050.2px at 17px, 1,111.9px at 18px, 1,173.7px at 19px.
+// Measured on the P34 capture (code below): readback ALL PASS
+// (taken title "A — TAKEN BY VEXA" 216.6px at 21px in 263px; warn
+// short "VEXA TOOK DRIFTSPIRE — REROUTE" 259.5px at 14px in 263px;
+// taken button full name 247.1px at 14px in 255px; B/C titles still
+// 21px at 233.3/235.7px; live routes [0,384,624], route A taken by
+// Vexa Marlowe, live hold 3/10 · 387 charts; strip 1,111.9px at 18px
+// in 1280px, right edge x1181.9; standings banked 1299/1091/1000/848;
+// debriefFinds 18/9/18/32/52; formula plate and glint anchor
+// (780,470) unchanged; P33 carry-overs all still pass — refit rows
+// max 247.2px at 16px, oil lines 253/253/241px, BANK NOW sub 208.8px,
+// big C/B/A 273.7/252/201.9px at 52px, WHY L1/L2/fix 476.3/866/670.3px
+// at 20px, timeline header 481.8px at 16px, postmortem 813.5/630.2px
+// at 17px with the full "LAST SAFE CHANCE:" wording). nodeHarness
+// ALL PASS, numberSync 115/115, fogSwallow ALL PASS, counters ALL
+// PASS, readback ALL PASS, 0 console errors. Capture 4/4, PNG
+// 1280x720, 0 console errors. shotCheck DELTA PASS 4/4 vs P33
+// (thesis 2.8 / 2.9pt / 3.2pt; decision 1.1 / 1.8pt / 3.8pt;
+// stranded 3.6 / 1.7pt / 3.7pt; debrief 2.6 / 2.4pt / 3.1pt —
+// the unchanged shots carry the same delta as the changed ones:
+// capture-method noise, see the capture note below). 375px PASS
+// (headless-500px caveat as P19-P33). playtestCdp 4 PASS / 6 FAIL,
+// same 6 driver-gap FAILs as P29/P30/P31/P32/P33 (no regression).
+// Eye-check on the 2x crops: route card A reads "A — TAKEN BY VEXA"
+// 21px teal, coral warn "VEXA TOOK DRIFTSPIRE — REROUTE" 14px, grey
+// button "VEXA MARLOWE TOOK DRIFTSPIRE" 14px — no touch on the "+0"
+// big number or the button; the debrief strip reads full-width at
+// 18px with 98px clear of the right edge. Ink at 0.3x: route-A title
+// band -1.57pt and warn band +0.78pt (both strings are shorter, so
+// the band loses characters while the glyphs grow — the same pattern
+// as P33's WHY band; per-glyph size is up 18px->21px and 11px->14px),
+// button band +1.67pt, strip band +4.07pt.
+// Capture note (P34): verify/captureShots.js cannot run in this VM —
+// /opt/meta-chromium/chrome refuses to start ("Hatch WebGL domain
+// policy is required for browser startup") and the script connects
+// to the browser-level websocket, where Page.enable is not found
+// (-32601) on the Playwright Chrome. bob-capture-p34.mjs uses the
+// same CDP pattern as the measure/readback scripts (page target from
+// /json/list, Playwright Chrome) and scrolls the canvas to the
+// viewport top before each shot — the page is header (74px) + canvas
+// + controls (body 921px in a 720px viewport), so without the scroll
+// the raw screenshot shows the HTML header and cuts the canvas
+// bottom 80px, including the rival strip.
 if (existsSync(join(here, 'screenshots'))) {
   cpSync(join(here, 'screenshots'), join(outDir, 'screenshots'), {
     recursive: true,

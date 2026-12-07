@@ -81,12 +81,23 @@
     th.panel(ctx, x, y, w, h, {
       fill: th.C.panelDark, stroke: 'rgba(245, 185, 66, 0.4)', strokeWidth: 1.2, radius: 10, shadow: false
     });
-    var titleText = 'ROUTE ' + key + ' — ' + titleName;
+    var titleText = rivalTaker ? (key + ' — ' + titleName) : ('ROUTE ' + key + ' — ' + titleName);
+    // P34 (verdict L44, display-only): the taken route's title
+    // stepped down to 18px — "ROUTE A — TAKEN BY VEXA" is 296px at
+    // 21px in the 263px inner width, so the L44 judges could not read
+    // the rival-taken line in one glance at 384x240. The taken title
+    // drops the "ROUTE " prefix ("A — TAKEN BY VEXA", 216.6px at
+    // 21px) so it renders at the same 21px as B/C: the panel header
+    // already says "PICK 1 OF 3 ROUTES", and the key letter + TAKEN
+    // BY + rival name are all kept. The step-down loop below still
+    // protects a long live name (floor 15px).
     // P28 (verdict L36, leg 2 asked for a bigger card headline):
     // start 19 -> 21px — B/C render at 21 (233.3/235.7px in the 263px
-    // inner width); A ("ROUTE A — TAKEN BY VEXA", 296px at 21) still
-    // steps down to 18 as before. The step-down loop below keeps any
-    // long live name inside the card.
+    // inner width). P34 (verdict L44): A no longer steps down to 18 —
+    // the taken title drops the "ROUTE " prefix (see the P34 note at
+    // the titleText line above), so "A — TAKEN BY VEXA" renders at
+    // 21px like B/C. The step-down loop below keeps any long live
+    // name inside the card.
     var titleSize = 21;
     while (titleSize > 15 && textWidth(titleText, th.font(titleSize, 800), titleSize) > w - 28) titleSize -= 1;
     th.text(ctx, titleText, x + 14, y + 26,
@@ -145,7 +156,17 @@
       th.font(14, 700), taken ? th.C.muted : th.C.cream, 'left', 'alphabetic');
     if (taken) {
       if (rivalTaker) {
-        var warnText = rivalTaker.toUpperCase() + ' TOOK ' + takenSite + ' — REROUTE';
+        // P34 (verdict L44, display-only): the full warn line
+        // "VEXA MARLOWE TOOK DRIFTSPIRE — REROUTE" is 337.3px at 14px
+        // in the 263px inner width, so it stepped down to 11px —
+        // unreadable at 384x240. First name only ("VEXA TOOK
+        // DRIFTSPIRE — REROUTE", 259.5px at 14px) renders at 14px;
+        // the full name stays on the button below and in the debrief
+        // standings strip. Baseline y+134 unchanged: 14px caps top
+        // y+124 (16px clear of the big-number baseline) and the ink
+        // bottom is the baseline itself (no descenders), 7px clear
+        // of the button top (y+141).
+        var warnText = rivalFirst + ' TOOK ' + takenSite + ' — REROUTE';
         var warnSize = 14;
         while (warnSize > 11 && textWidth(warnText, th.font(warnSize, 800), warnSize) > w - 28) warnSize -= 1;
         th.text(ctx, warnText,
@@ -216,7 +237,13 @@
     if (taken) {
       if (rivalTaker) {
         var btnText = rivalTaker.toUpperCase() + ' TOOK ' + takenSite;
-        var btnSize = 12;
+        // P34 (verdict L44, display-only): the taken-route button
+        // starts 12 -> 14px ("VEXA MARLOWE TOOK DRIFTSPIRE" is
+        // 247.1px at 14px in the 255px button inner width) — same
+        // rival-taken message as the title + warn line above, same
+        // size step. The step-down loop still protects a long live
+        // site name (floor 10px).
+        var btnSize = 14;
         while (btnSize > 10 && textWidth(btnText, th.font(btnSize, 800), btnSize) > w - 20 - 16) btnSize -= 1;
         th.button(ctx, x + 10, y + h - 36, w - 20, 32, btnText, null,
           { fill: 'rgba(120, 130, 125, 0.22)', stroke: 'rgba(160, 165, 160, 0.45)', labelSize: btnSize, labelColor: '#9AA5A0' });
